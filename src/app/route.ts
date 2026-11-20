@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, getUnverifiedSessionUser } from "@/lib/auth";
 import { isAdminRole } from "@/lib/permissions";
 
 function redirectTo(path: string): NextResponse {
@@ -7,16 +7,20 @@ function redirectTo(path: string): NextResponse {
 }
 
 export async function GET() {
-  const user = await getCurrentUser();
-  if (user && isAdminRole(user.role)) {
-    return redirectTo("/admin");
+  const unverified = await getUnverifiedSessionUser();
+  if (unverified) {
+    return redirectTo(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
   }
 
-  return redirectTo("/closed");
+  const user = await getCurrentUser();
+  if (user) {
+    return redirectTo(isAdminRole(user.role) ? "/admin" : "/panel");
+  }
+
+  return redirectTo("/login");
 }
 
 export async function POST() {
   return GET();
 }
-
 

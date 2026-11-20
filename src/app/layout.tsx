@@ -21,7 +21,7 @@ const cairo = Cairo({
   display: "swap",
 });
 
-// خط لاتيني أنيق للتفاصيل البصرية الصغيرة (TECHNOLOGY COMMITTEE ...)
+// خط لاتيني أنيق للتفاصيل البصرية الصغيرة
 const outfit = Outfit({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600"],
@@ -31,32 +31,32 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "اللجنة التكنولوجية | تجربة جامعية مختلفة",
+  title: "النهاية والبداية | منصة الأنشطة والورش",
   description:
-    "خُض تجربة جديدة وعِش حياة جامعية بشكل مختلف — كورسات، ورش، ندوات، رحلات، حفلات ومسابقات. جميع برامجنا وأنشطتنا مجانية للطلاب.",
+    "منصة النهاية والبداية — مساحة مستقلة للورش التطبيقية، البرامج التعليمية، المسارات الإبداعية وتنمية المهارات.",
   keywords: [
-    "اللجنة التكنولوجية",
-    "Technology Committee",
-    "أنشطة طلابية",
-    "كورسات مجانية",
+    "النهاية والبداية",
+    "THE END & THE BEGINNING",
     "ورش عمل",
-    "تجربة جامعية",
+    "برامج تعليمية",
+    "تطوير المهارات",
+    "منصة تعليمية",
   ],
   icons: {
     icon: "/images/logo.png",
     apple: "/images/logo.png",
   },
   openGraph: {
-    title: "اللجنة التكنولوجية — TECHNOLOGY COMMITTEE",
+    title: "النهاية والبداية — THE END & THE BEGINNING",
     description:
-      "خُض تجربة جديدة وعِش حياة جامعية بشكل مختلف. جميع برامجنا وأنشطتنا مجانية للطلاب.",
+      "منصة النهاية والبداية — مساحة مستقلة للورش التطبيقية والبرامج التعليمية وتنمية المهارات.",
     type: "website",
     images: ["/images/logo.png"],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
+  themeColor: "#050a18",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
