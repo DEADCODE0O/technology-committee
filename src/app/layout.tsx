@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { cookies } from "next/headers";
-import { Cairo, Outfit } from "next/font/google";
 import { Toaster } from "sonner";
 import { getSiteTheme } from "@/lib/site-themes";
 import { SITE_THEMES } from "@/lib/site-theme-defs";
@@ -13,21 +11,6 @@ import { LanguageProvider } from "@/lib/i18n/context";
 import { getCurrentUser } from "@/lib/auth";
 import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
 import "./globals.css";
-
-// الخط العربي الأساسي للموقع
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  variable: "--font-cairo",
-  display: "swap",
-});
-
-// خط لاتيني أنيق للتفاصيل البصرية الصغيرة
-const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  variable: "--font-outfit",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
@@ -93,7 +76,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${cairo.variable} ${outfit.variable} font-sans antialiased bg-background text-foreground transition-colors duration-200`}
+        className="font-sans antialiased bg-background text-foreground transition-colors duration-200"
       >
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <LanguageProvider defaultLocale="ar">
