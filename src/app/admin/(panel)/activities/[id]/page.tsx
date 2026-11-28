@@ -56,6 +56,7 @@ export default async function AdminActivityDetailPage({
             },
           },
           attendance: { where: { present: true }, select: { id: true, sessionId: true } },
+          document: { select: { reportStatus: true } },
         },
       },
     },
@@ -116,6 +117,7 @@ export default async function AdminActivityDetailPage({
       registeredCount: s.registrations.length,
       presentCount: s.attendance.length,
       state,
+      reportStatus: s.document?.reportStatus ?? "PENDING",
     };
   });
 

@@ -14,6 +14,8 @@ import { SessionTeamsManager } from "@/components/admin/session-teams-manager";
 import { WhatsAppIcon, TelegramIcon } from "@/components/platform/community-links-card";
 import { ImageWithPreview } from "@/components/admin/image-preview-modal";
 import { SessionIntakeExplorer } from "@/components/admin/session-intake-explorer";
+import { SessionDocumentsPanel } from "@/components/admin/documents/session-documents-panel";
+import { loadSessionDocSource, normalizeReportStatus } from "@/lib/documents/server";
 
 export const dynamic = "force-dynamic";
 
@@ -22,10 +24,10 @@ export default async function AdminSessionPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; sub?: string }>;
 }) {
   const { id } = await params;
-  const { tab } = await searchParams;
+  const { tab, sub } = await searchParams;
   const user = await requireAdmin();
 
   const session = await db.session.findUnique({
@@ -36,6 +38,7 @@ export default async function AdminSessionPage({
         orderBy: [{ status: "asc" }, { createdAt: "asc" }],
         include: { attendance: true },
       },
+      document: { select: { reportStatus: true } },
     },
   });
   if (!session) notFound();
@@ -100,9 +103,17 @@ export default async function AdminSessionPage({
   });
 
   const seatsLabel = session.seats === 0 ? "∞" : session.seats;
+  const reportStatus = normalizeReportStatus(session.document?.reportStatus);
+  const needsPostSessionReport =
+    state === "COMPLETED" && session.status !== "CANCELLED" && reportStatus !== "COMPLETED";
+
   const TABS = [
     { key: "details", label: "بيانات الجلسة" },
     { key: "participants", label: `المشاركون (${registeredCount}/${seatsLabel})` },
+    {
+      key: "documents",
+      label: needsPostSessionReport ? "المستندات والتقرير ⚠️" : "المستندات والتقرير 📄",
+    },
     ...(formFields.length > 0
       ? [{ key: "intake", label: "🎯 استكشاف الاستجابات والمواهب" }]
       : []),
@@ -110,6 +121,7 @@ export default async function AdminSessionPage({
     { key: "teams", label: `فرق الورشة (${teams.length})` },
   ];
   const activeTab = TABS.some((t) => t.key === tab) ? (tab as string) : "details";
+  const docSource = activeTab === "documents" ? await loadSessionDocSource(session.id) : null;
   const participants: ParticipantRow[] = session.registrations.map((r) => ({
     id: r.id,
     fullName: r.fullName,
@@ -184,6 +196,7 @@ export default async function AdminSessionPage({
       (r) => r.status === "REGISTERED" && r.attendance.some((a) => a.sessionId === session.id && a.present)
     ).length,
     state,
+    reportStatus,
   };
 
   return (
@@ -216,6 +229,23 @@ export default async function AdminSessionPage({
             }`}>
               {state === "ONGOING" ? "جارية الآن" : state === "UPCOMING" ? "قادمة" : "منتهية"}
             </span>
+            {state === "COMPLETED" && session.status !== "CANCELLED" && (
+              reportStatus === "COMPLETED" ? (
+                <Link
+                  href={`/admin/sessions/${session.id}?tab=documents&sub=report`}
+                  className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold text-emerald-300 hover:bg-emerald-500/20"
+                >
+                  ✓ تم التقرير
+                </Link>
+              ) : (
+                <Link
+                  href={`/admin/sessions/${session.id}?tab=documents&sub=report`}
+                  className="rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/25"
+                >
+                  ⚠️ مطلوب التقرير
+                </Link>
+              )
+            )}
             {activity.publish === "UNLISTED" ? (
               <span className="rounded-full border border-violet-400/30 bg-violet-400/[0.1] px-3 py-1 text-[10px] font-extrabold text-violet-200">
                 مخفية عن المنصة (بالرابط الخاص فقط)
@@ -355,6 +385,14 @@ export default async function AdminSessionPage({
           participants={participants}
           canManage={canManage}
           hasFormFields={formFields.length > 0}
+        />
+      )}
+
+      {activeTab === "documents" && docSource && (
+        <SessionDocumentsPanel
+          source={docSource}
+          initialSubTab={sub === "report" ? "report" : "request"}
+          canManage={canManage}
         />
       )}
 

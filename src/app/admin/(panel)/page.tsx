@@ -2,9 +2,12 @@ import Link from "next/link";
 import {
   Users, FolderKanban, Clock, CheckCircle2, Zap, TrendingUp, ArrowLeft,
   CalendarDays, Sparkles, Hourglass, BarChart3, MessagesSquare, ShieldCheck,
+  AlertTriangle, Camera,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { getSessionState } from "@/lib/activities";
+import { formatCairoDate } from "@/lib/dates";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +33,7 @@ export default async function AdminDashboardPage() {
     upcomingList,
     weeklyRegistrations,
     newStudentsThisWeek,
+    pastSessionsForReports,
   ] = await Promise.all([
     db.user.count({ where: { role: "STUDENT" } }),
     db.program.count({ where: { status: "ACTIVE" } }),
@@ -49,7 +53,24 @@ export default async function AdminDashboardPage() {
     }),
     db.registration.count({ where: { createdAt: { gte: weekAgo } } }),
     db.studentProfile.count({ where: { createdAt: { gte: weekAgo } } }),
+    db.session.findMany({
+      where: {
+        startsAt: { lt: new Date() },
+        status: { not: "CANCELLED" },
+      },
+      orderBy: { startsAt: "desc" },
+      take: 25,
+      include: {
+        activity: { select: { title: true, type: true } },
+        document: { select: { reportStatus: true } },
+      },
+    }),
   ]);
+
+  const now = new Date();
+  const pendingReportSessions = pastSessionsForReports.filter(
+    (s) => getSessionState(s, now) === "COMPLETED" && s.document?.reportStatus !== "COMPLETED"
+  );
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -66,6 +87,50 @@ export default async function AdminDashboardPage() {
           + نشاط جديد
         </Link>
       </div>
+
+      {/* تنبيه المحاضرات المنتهية بانتظار التقرير (يظهر بعد انتهاء الجلسة فقط) */}
+      {pendingReportSessions.length > 0 && (
+        <section className="rounded-3xl border border-amber-500/35 bg-amber-500/[0.07] p-4 sm:p-5 space-y-3 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+                <AlertTriangle className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-sm font-black text-amber-200 sm:text-base">
+                  محاضرات منتهية بانتظار التقرير ({pendingReportSessions.length})
+                </h2>
+                <p className="text-[11px] text-amber-200/75">
+                  اضغط لرفع صور الورشة وتصدير PDF التقرير الرسمي واعتماده مباشرة من الموبايل
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {pendingReportSessions.slice(0, 6).map((s) => (
+              <Link
+                key={s.id}
+                href={`/admin/sessions/${s.id}?tab=documents&sub=report`}
+                className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/25 bg-card/80 px-3.5 py-3 transition hover:border-amber-400/50 hover:bg-amber-500/10"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-extrabold text-foreground sm:text-sm">
+                    {s.activity.title}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+                    {s.title} · {formatCairoDate(s.startsAt, { day: "numeric", month: "short" })}
+                  </p>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-amber-500 px-3 py-1.5 text-[11px] font-extrabold text-zinc-950">
+                  <Camera className="h-3.5 w-3.5" />
+                  إعداد التقرير
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* ── مركز الوصول السريع والعمليات اليومية (Mobile-First Quick Actions) ── */}
       <section className="rounded-3xl border border-gold/25 bg-gold/[0.03] p-4 sm:p-5 space-y-3 shadow-sm">
