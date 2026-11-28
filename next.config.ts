@@ -7,6 +7,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: process.env.VERCEL ? undefined : "standalone",
+  outputFileTracingIncludes: {
+    "/api/admin/doc-logo": ["./src/assets/official-committee-logo.png"],
+  },
   // الإنتاج يجب أن يفشل البناء عند وجود أخطاء TypeScript — لا تجاهل
   typescript: {
     ignoreBuildErrors: false,

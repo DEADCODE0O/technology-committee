@@ -27,7 +27,10 @@ export default async function AdminActivitiesPage({
         program: { select: { name: true, icon: true } },
         sessions: {
           orderBy: { startsAt: "desc" },
-          include: { registrations: { where: { status: "REGISTERED" }, select: { id: true } } },
+          include: {
+            registrations: { where: { status: "REGISTERED" }, select: { id: true } },
+            document: { select: { reportStatus: true } },
+          },
         },
       },
       orderBy: { createdAt: "desc" },
@@ -109,6 +112,12 @@ export default async function AdminActivitiesPage({
               .filter((x) => getSessionState(x, now) !== "COMPLETED")
               .sort((x, y) => x.startsAt.getTime() - y.startsAt.getTime())[0];
             const sessionLabel = a.type === "COURSE" ? (a.sessions.length === 1 ? "محاضرة" : "محاضرات") : (a.sessions.length === 1 ? "موعد" : "مواعيد");
+            const pendingReportsCount = a.sessions.filter(
+              (x) =>
+                x.status !== "CANCELLED" &&
+                getSessionState(x, now) === "COMPLETED" &&
+                x.document?.reportStatus !== "COMPLETED"
+            ).length;
             return (
               <li key={a.id} className="rounded-3xl border border-white/[0.07] bg-surface p-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -118,6 +127,14 @@ export default async function AdminActivitiesPage({
                       <Link href={`/admin/activities/${a.id}`} className="text-base font-extrabold text-zinc-100 hover:text-gold-light">
                         {a.title}
                       </Link>
+                      {pendingReportsCount > 0 && (
+                        <Link
+                          href={`/admin/activities/${a.id}`}
+                          className="rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-200 hover:bg-amber-500/25"
+                        >
+                          ⚠️ {pendingReportsCount} بانتظار التقرير
+                        </Link>
+                      )}
                       <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                         a.publish === "PUBLISHED" ? "border border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-300"
                         : a.publish === "UNLISTED" ? "border border-violet-400/25 bg-violet-400/[0.08] text-violet-300"

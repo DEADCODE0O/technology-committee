@@ -291,6 +291,22 @@ model Session {
   attendance    Attendance[]
   evaluations   SessionEvaluation[]
   teams         Team[]
+  document      SessionDocument?
+}
+
+// ─── مستندات الجلسة الرسمية (طلب إقامة نشاط + تقرير الورشة) ──
+
+model SessionDocument {
+  id                String    @id @default(cuid())
+  sessionId         String    @unique
+  session           Session   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  reportStatus      String    @default("PENDING") // PENDING | DRAFT | COMPLETED
+  reportCompletedAt DateTime?
+  reportImages      String? // JSON array: GalleryImage[] (Supabase Storage URLs + orientation + natural dims)
+  requestOverrides  String? // JSON object: custom text/header/signatures overrides for طلب إقامة نشاط
+  reportOverrides   String? // JSON object: custom text/presenter/elements/signatures overrides for تقرير الورشة
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }
 
 // أسئلة التسجيل الديناميكية — على مستوى النشاط (تُسأل مرة واحدة)

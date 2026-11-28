@@ -52,6 +52,7 @@ export type AdminSession = {
   registeredCount: number;
   presentCount: number;
   state: "UPCOMING" | "ONGOING" | "COMPLETED";
+  reportStatus?: string;
 };
 
 type FormState = {
@@ -327,6 +328,23 @@ export function SessionManager({
                   }`}>
                     {s.state === "ONGOING" ? "جارية" : s.state === "UPCOMING" ? "قادمة" : "منتهية"}
                   </span>
+                  {s.state === "COMPLETED" && s.status !== "CANCELLED" && (
+                    s.reportStatus === "COMPLETED" ? (
+                      <a
+                        href={`/admin/sessions/${s.id}?tab=documents&sub=report`}
+                        className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-300 hover:bg-emerald-500/20"
+                      >
+                        ✓ تم التقرير
+                      </a>
+                    ) : (
+                      <a
+                        href={`/admin/sessions/${s.id}?tab=documents&sub=report`}
+                        className="rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-200 hover:bg-amber-500/25"
+                      >
+                        ⚠️ مطلوب التقرير
+                      </a>
+                    )
+                  )}
                   {!s.registrationOpen && (
                     <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-300">التسجيل مغلق يدويًا</span>
                   )}
@@ -370,6 +388,7 @@ export function SessionManager({
               </div>
             </div>
             <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                <Link2Quick href={`/admin/sessions/${s.id}?tab=documents`} label="PDF الشُّعب" />
                 <Link2Quick href={`/admin/sessions/${s.id}`} label="إدارة" />
                 {canManage && (
                   <>
