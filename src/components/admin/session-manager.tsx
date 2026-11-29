@@ -286,11 +286,11 @@ export function SessionManager({
     <div className="space-y-4">
       {/* قائمة الجلسات */}
       {sessions.length === 0 && !adding && (
-        <div className="rounded-2xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-10 text-center">
-          <p className="text-sm font-bold text-zinc-300">
+        <div className="rounded-2xl border border-dashed border-gold/15 bg-muted/35 px-4 py-10 text-center">
+          <p className="text-sm font-bold text-foreground/80">
             {isCourse ? "لا توجد محاضرات بعد" : "لم يُحدد موعد الورشة بعد"}
           </p>
-          <p className="mt-1 text-xs text-zinc-500">
+          <p className="mt-1 text-xs text-muted-foreground">
             {isCourse
               ? "أضف محاضرات الكورس — لكل محاضرة مقاعدها ونافذة تسجيلها وعدّها التنازلي"
               : "حدد موعد الورشة ومقاعدها ونافذة تسجيلها — الطلاب يشوفون عدًّا تنازليًا"}
@@ -300,14 +300,14 @@ export function SessionManager({
 
       <ul className="space-y-2.5">
         {sessions.map((s) => (
-          <li key={s.id} className={`rounded-2xl border p-4 ${s.status === "CANCELLED" ? "border-red-400/20 bg-red-500/[0.03]" : s.state === "COMPLETED" ? "border-white/[0.06] bg-white/[0.02]" : "border-gold/20 bg-gold/[0.04]"}`}>
+          <li key={s.id} className={`rounded-2xl border p-4 ${s.status === "CANCELLED" ? "border-red-400/20 bg-red-500/[0.03]" : s.state === "COMPLETED" ? "border-border bg-muted/35" : "border-gold/20 bg-gold/[0.04]"}`}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0 flex-1">
                 {s.image && (
                   <button
                     type="button"
                     onClick={() => setPreviewImg({ src: s.image!, title: `${sessionWord}: ${s.title}` })}
-                    className="group relative shrink-0 w-24 aspect-video overflow-hidden rounded-xl border border-white/10 hover:border-gold/40 transition-colors cursor-pointer bg-black/40"
+                    className="group relative shrink-0 w-24 aspect-video overflow-hidden rounded-xl border border-border hover:border-gold/40 transition-colors cursor-pointer bg-black/40"
                     title="فحص وتكبير وتحميل صورة الجلسة"
                   >
                     <img src={resolveImageSrc(s.image) || s.image} alt={s.title} className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105" />
@@ -318,13 +318,13 @@ export function SessionManager({
                 )}
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className={`text-sm font-extrabold ${s.status === "CANCELLED" ? "text-zinc-400 line-through" : "text-zinc-100"}`}>
+                    <p className={`text-sm font-extrabold ${s.status === "CANCELLED" ? "text-muted-foreground line-through" : "text-foreground"}`}>
                       {isCourse && `${s.order}. `}{s.title}
                     </p>
                   <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                     s.state === "ONGOING" ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
-                    : s.state === "UPCOMING" ? "border border-white/10 bg-white/[0.03] text-zinc-400"
-                    : "border border-white/10 bg-white/[0.02] text-zinc-500"
+                    : s.state === "UPCOMING" ? "border border-border bg-muted/35 text-muted-foreground"
+                    : "border border-border bg-muted/35 text-muted-foreground"
                   }`}>
                     {s.state === "ONGOING" ? "جارية" : s.state === "UPCOMING" ? "قادمة" : "منتهية"}
                   </span>
@@ -349,7 +349,7 @@ export function SessionManager({
                     <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-300">التسجيل مغلق يدويًا</span>
                   )}
                 </div>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                   <span>{formatCairoDate(s.startsAt, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}</span>
                   {s.location && <span>📍 {s.location}</span>}
                   <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {s.registeredCount}/{s.seats}</span>
@@ -374,12 +374,12 @@ export function SessionManager({
                       </a>
                     )}
                     {s.materialUrl && (
-                      <a href={s.materialUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-zinc-300 hover:border-gold/30">
+                      <a href={s.materialUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/35 px-2.5 py-1 text-[10px] font-bold text-foreground/80 hover:border-gold/30">
                         📁 {s.materialLabel || "المواد"} {detectLinkType(s.materialUrl) === "DRIVE" ? "(درايف)" : ""}
                       </a>
                     )}
                     {s.onlineUrl && (
-                      <a href={s.onlineUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-zinc-300 hover:border-gold/30">
+                      <a href={s.onlineUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/35 px-2.5 py-1 text-[10px] font-bold text-foreground/80 hover:border-gold/30">
                         🔗 {s.onlineLabel || "أونلاين"}
                       </a>
                     )}
@@ -393,13 +393,13 @@ export function SessionManager({
                 {canManage && (
                   <>
                     <button onClick={() => setQrFor(qrFor === s.id ? null : s.id)} title="كود QR للجلسة"
-                      className={`rounded-lg border p-2 transition-colors ${qrFor === s.id ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-white/10 bg-white/[0.03] text-zinc-400 hover:text-gold-light"}`}>
+                      className={`rounded-lg border p-2 transition-colors ${qrFor === s.id ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-border bg-muted/35 text-muted-foreground hover:text-gold-light"}`}>
                       <QrCode className="h-4 w-4" />
                     </button>
-                    <button onClick={() => openEdit(s)} title="تعديل" className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-zinc-400 transition-colors hover:text-gold-light">
+                    <button onClick={() => openEdit(s)} title="تعديل" className="rounded-lg border border-border bg-muted/35 p-2 text-muted-foreground transition-colors hover:text-gold-light">
                       <Pencil className="h-4 w-4" />
                     </button>
-                    <button onClick={() => remove(s)} title="حذف" className="rounded-lg border border-white/10 bg-white/[0.03] p-2 text-zinc-400 transition-colors hover:text-red-300">
+                    <button onClick={() => remove(s)} title="حذف" className="rounded-lg border border-border bg-muted/35 p-2 text-muted-foreground transition-colors hover:text-red-300">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </>
@@ -419,7 +419,7 @@ export function SessionManager({
                       </p>
                       <p
                         dir="ltr"
-                        className="truncate rounded-lg border border-white/10 bg-black/30 px-2.5 py-1 font-mono text-[11px] text-zinc-300 select-all"
+                        className="truncate rounded-lg border border-border bg-black/30 px-2.5 py-1 font-mono text-[11px] text-foreground/80 select-all"
                       >
                         {sessionExternalUrl(s.externalToken)}
                       </p>
@@ -437,7 +437,7 @@ export function SessionManager({
                         href={sessionExternalUrl(s.externalToken)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2.5 text-[11px] font-bold text-zinc-200 hover:border-violet-400/35 hover:text-violet-200"
+                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white/[0.04] px-2.5 text-[11px] font-bold text-foreground/90 hover:border-violet-400/35 hover:text-violet-200"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         معاينة
@@ -449,7 +449,7 @@ export function SessionManager({
                             disabled={pending || extBusyId === s.id}
                             onClick={() => handleExternalLink(s, "regenerate")}
                             title="تغيير الرابط وإيقاف القديم"
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 text-[11px] font-bold text-zinc-300 hover:border-amber-400/35 hover:text-amber-200 disabled:opacity-50"
+                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted/35 px-2.5 text-[11px] font-bold text-foreground/80 hover:border-amber-400/35 hover:text-amber-200 disabled:opacity-50"
                           >
                             {extBusyId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                             تجديد
@@ -471,11 +471,11 @@ export function SessionManager({
                 ) : (
                   <>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold text-zinc-300">
+                      <p className="text-[11px] font-bold text-foreground/80">
                         رابط تسجيل مستقل (خارج المنصة):{" "}
-                        <span className="text-zinc-500">غير مفعّل</span>
+                        <span className="text-muted-foreground">غير مفعّل</span>
                       </p>
-                      <p className="text-[10px] text-zinc-500">
+                      <p className="text-[10px] text-muted-foreground">
                         أنشئ رابطًا مباشرًا يرسل للمشاركين للتسجيل بدون تسجيل دخول أو أي إشارة للمنصة.
                       </p>
                     </div>
@@ -503,8 +503,8 @@ export function SessionManager({
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-extrabold text-gold-light">كود حضور هذه الجلسة</p>
-                  <p className="mt-1 break-all rounded-lg bg-white/[0.03] px-2 py-1.5 text-[10px] text-zinc-500" dir="ltr">{sessionQrUrl(s.qrToken)}</p>
-                  <Button variant="outline" size="sm" onClick={() => window.print()} className="mt-2 rounded-lg border-white/15 text-xs text-zinc-300">
+                  <p className="mt-1 break-all rounded-lg bg-muted/35 px-2 py-1.5 text-[10px] text-muted-foreground" dir="ltr">{sessionQrUrl(s.qrToken)}</p>
+                  <Button variant="outline" size="sm" onClick={() => window.print()} className="mt-2 rounded-lg border-white/15 text-xs text-foreground/80">
                     <Printer className="h-3.5 w-3.5" /> طباعة
                   </Button>
                 </div>
@@ -521,14 +521,14 @@ export function SessionManager({
             {editing ? "تعديل الجلسة" : isCourse ? "محاضرة جديدة" : `تحديد ${sessionWord}`}
           </h3>
           <div className="space-y-2">
-            <Label className="text-sm font-bold text-zinc-200">
+            <Label className="text-sm font-bold text-foreground/90">
               {isCourse ? "عنوان المحاضرة" : "عنوان الجلسة (اختياري)"} {isCourse && <span className="text-gold">*</span>}
             </Label>
             <Input value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))}
               placeholder={isCourse ? "مثال: المدخل إلى الذكاء الاصطناعي" : activityTitle} />
           </div>
           <div className="space-y-2">
-            <Label className="text-sm font-bold text-zinc-200">
+            <Label className="text-sm font-bold text-foreground/90">
               صورة مخصصة للمحاضرة / الجلسة (اختياري)
             </Label>
             <Input
@@ -543,11 +543,11 @@ export function SessionManager({
                   <img
                     src={resolveImageSrc(form.image) || form.image}
                     alt="معاينة"
-                    className="w-20 aspect-video rounded-lg border border-white/10 object-cover object-center shrink-0 bg-black/40"
+                    className="w-20 aspect-video rounded-lg border border-border object-cover object-center shrink-0 bg-black/40"
                   />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-zinc-200">معاينة صورة الجلسة (16:9)</p>
-                    <p className="truncate text-[10px] text-zinc-500 max-w-[240px]" dir="ltr">{form.image}</p>
+                    <p className="text-xs font-bold text-foreground/90">معاينة صورة الجلسة (16:9)</p>
+                    <p className="truncate text-[10px] text-muted-foreground max-w-[240px]" dir="ltr">{form.image}</p>
                   </div>
                 </div>
                 <Button
@@ -564,19 +564,19 @@ export function SessionManager({
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-zinc-200">موعد الجلسة <span className="text-gold">*</span></Label>
+              <Label className="text-sm font-bold text-foreground/90">موعد الجلسة <span className="text-gold">*</span></Label>
               <Input type="datetime-local" dir="ltr" value={form.startsAt} onChange={(e) => setForm((p) => ({ ...p, startsAt: e.target.value }))} />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-zinc-200">النهاية (اختياري)</Label>
+              <Label className="text-sm font-bold text-foreground/90">النهاية (اختياري)</Label>
               <Input type="datetime-local" dir="ltr" value={form.endsAt} onChange={(e) => setForm((p) => ({ ...p, endsAt: e.target.value }))} />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-zinc-200">المكان</Label>
+              <Label className="text-sm font-bold text-foreground/90">المكان</Label>
               <Input value={form.location} onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))} placeholder="مثال: قاعة النشاط بالنادي" />
             </div>
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-zinc-200">المحاضر (اختياري)</Label>
+              <Label className="text-sm font-bold text-foreground/90">المحاضر (اختياري)</Label>
               <Input value={form.presenter} onChange={(e) => setForm((p) => ({ ...p, presenter: e.target.value }))} />
             </div>
           </div>
@@ -587,42 +587,42 @@ export function SessionManager({
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-zinc-300">فتح التسجيل (اختياري)</Label>
+                  <Label className="text-xs font-bold text-foreground/80">فتح التسجيل (اختياري)</Label>
                   {form.registrationOpensAt && (
                     <button
                       type="button"
                       onClick={() => setForm((p) => ({ ...p, registrationOpensAt: "" }))}
-                      className="text-[10px] text-zinc-500 hover:text-gold"
+                      className="text-[10px] text-muted-foreground hover:text-gold"
                     >
                       إلغاء الموعد
                     </button>
                   )}
                 </div>
                 <Input type="datetime-local" dir="ltr" value={form.registrationOpensAt} onChange={(e) => setForm((p) => ({ ...p, registrationOpensAt: e.target.value }))} />
-                <p className="text-[10px] text-zinc-500">قبلها يظهر للطالب «التسجيل يُفتح بعد» مع عد تنازلي</p>
+                <p className="text-[10px] text-muted-foreground">قبلها يظهر للطالب «التسجيل يُفتح بعد» مع عد تنازلي</p>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-zinc-300">إغلاق التسجيل (اختياري)</Label>
+                  <Label className="text-xs font-bold text-foreground/80">إغلاق التسجيل (اختياري)</Label>
                   {form.registrationClosesAt && (
                     <button
                       type="button"
                       onClick={() => setForm((p) => ({ ...p, registrationClosesAt: "" }))}
-                      className="text-[10px] text-zinc-500 hover:text-gold"
+                      className="text-[10px] text-muted-foreground hover:text-gold"
                     >
                       مفتوح زمنياً (بدون إغلاق)
                     </button>
                   )}
                 </div>
                 <Input type="datetime-local" dir="ltr" value={form.registrationClosesAt} onChange={(e) => setForm((p) => ({ ...p, registrationClosesAt: e.target.value }))} />
-                <p className="text-[10px] text-zinc-500">اتركه فارغاً إذا كانت الورشة غير ملزمة بوقت إغلاق</p>
+                <p className="text-[10px] text-muted-foreground">اتركه فارغاً إذا كانت الورشة غير ملزمة بوقت إغلاق</p>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-zinc-300">عدد المقاعد</Label>
-                  <label className="flex items-center gap-1.5 text-[10px] text-zinc-400 cursor-pointer">
+                  <Label className="text-xs font-bold text-foreground/80">عدد المقاعد</Label>
+                  <label className="flex items-center gap-1.5 text-[10px] text-muted-foreground cursor-pointer">
                     <input
                       type="checkbox"
                       checked={form.seats === "0"}
@@ -639,14 +639,14 @@ export function SessionManager({
                 ) : (
                   <Input type="number" min={1} max={1000} dir="ltr" value={form.seats} onChange={(e) => setForm((p) => ({ ...p, seats: e.target.value }))} />
                 )}
-                <p className="text-[10px] text-zinc-500">
+                <p className="text-[10px] text-muted-foreground">
                   {form.seats === "0" ? "لا يوجد سقف لعدد الطلاب المسجلين" : "يُغلق أو يحوّل لقائمة الانتظار عند الوصول لهذا العدد"}
                 </p>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-zinc-300">وضع إغلاق التسجيل والقيود</Label>
+              <Label className="text-xs font-bold text-foreground/80">وضع إغلاق التسجيل والقيود</Label>
               <Select value={form.closingMode} onValueChange={(val) => setForm((p) => ({ ...p, closingMode: val }))}>
                 <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -655,19 +655,19 @@ export function SessionManager({
                   ))}
                 </SelectContent>
               </Select>
-              <p className="text-[10px] leading-5 text-zinc-500">{CLOSING_MODES.find((m) => m.value === form.closingMode)?.hint}</p>
+              <p className="text-[10px] leading-5 text-muted-foreground">{CLOSING_MODES.find((m) => m.value === form.closingMode)?.hint}</p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-                <p className="text-xs font-bold text-zinc-200">التسجيل مفتوح</p>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3 py-2.5">
+                <p className="text-xs font-bold text-foreground/90">التسجيل مفتوح</p>
                 <Switch checked={form.registrationOpen} onCheckedChange={(chk) => setForm((p) => ({ ...p, registrationOpen: chk }))} />
               </div>
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-                <p className="text-xs font-bold text-zinc-200">السماح بالضيوف</p>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3 py-2.5">
+                <p className="text-xs font-bold text-foreground/90">السماح بالضيوف</p>
                 <Switch checked={form.allowGuests} onCheckedChange={(chk) => setForm((p) => ({ ...p, allowGuests: chk }))} />
               </div>
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
-                <p className="flex items-center gap-1 text-xs font-bold text-zinc-200"><ShieldCheck className="h-3.5 w-3.5 text-gold" /> تجاوز الإدارة</p>
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3 py-2.5">
+                <p className="flex items-center gap-1 text-xs font-bold text-foreground/90"><ShieldCheck className="h-3.5 w-3.5 text-gold" /> تجاوز الإدارة</p>
                 <Switch checked={form.allowAdminOverride} onCheckedChange={(chk) => setForm((p) => ({ ...p, allowAdminOverride: chk }))} />
               </div>
             </div>
@@ -678,7 +678,7 @@ export function SessionManager({
                     <Link2 className="h-3.5 w-3.5 text-violet-300" />
                     إنشاء رابط تسجيل مستقل (بدون دخول للمنصة)
                   </p>
-                  <p className="mt-0.5 text-[10px] leading-5 text-zinc-400">
+                  <p className="mt-0.5 text-[10px] leading-5 text-muted-foreground">
                     يفتح استمارة تسجيل معزولة تمامًا بدون تسجيل دخول أو إنشاء حساب أو شعار للمنصة.
                   </p>
                 </div>
@@ -695,30 +695,30 @@ export function SessionManager({
           </div>
 
           <div className="space-y-2">
-            <Label className="text-sm font-bold text-zinc-200">الوصف (اختياري — يظهر بدل وصف النشاط)</Label>
+            <Label className="text-sm font-bold text-foreground/90">الوصف (اختياري — يظهر بدل وصف النشاط)</Label>
             <Textarea rows={2} value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
           </div>
 
           {/* مواد الجلسة — رابط درايف */}
-          <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <p className="flex items-center gap-1.5 text-xs font-extrabold text-zinc-300">
+          <div className="space-y-3 rounded-2xl border border-border bg-muted/35 p-4">
+            <p className="flex items-center gap-1.5 text-xs font-extrabold text-foreground/80">
               <Link2 className="h-3.5 w-3.5 text-gold" /> مواد ومواقع الجلسة (اختياري)
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-400">رابط المواد (جوجل درايف أو غيره)</Label>
+                <Label className="text-xs text-muted-foreground">رابط المواد (جوجل درايف أو غيره)</Label>
                 <Input dir="ltr" value={form.materialUrl} onChange={(e) => setForm((p) => ({ ...p, materialUrl: e.target.value }))} placeholder="https://drive.google.com/file/d/..." className="text-xs" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-400">اسم الزر للطلاب</Label>
+                <Label className="text-xs text-muted-foreground">اسم الزر للطلاب</Label>
                 <Input value={form.materialLabel} onChange={(e) => setForm((p) => ({ ...p, materialLabel: e.target.value }))} placeholder="شرائح المحاضرة" className="text-xs" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-400">رابط البث (إن وجد)</Label>
+                <Label className="text-xs text-muted-foreground">رابط البث (إن وجد)</Label>
                 <Input dir="ltr" value={form.onlineUrl} onChange={(e) => setForm((p) => ({ ...p, onlineUrl: e.target.value }))} placeholder="https://meet.google.com/..." className="text-xs" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-400">اسم زر البث</Label>
+                <Label className="text-xs text-muted-foreground">اسم زر البث</Label>
                 <Input value={form.onlineLabel} onChange={(e) => setForm((p) => ({ ...p, onlineLabel: e.target.value }))} placeholder="انضم أونلاين" className="text-xs" />
               </div>
             </div>
@@ -731,21 +731,21 @@ export function SessionManager({
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-300">رابط مجموعة WhatsApp (اختياري)</Label>
+                <Label className="text-xs text-foreground/80">رابط مجموعة WhatsApp (اختياري)</Label>
                 <Input dir="ltr" value={form.whatsappUrl} onChange={(e) => setForm((p) => ({ ...p, whatsappUrl: e.target.value }))} placeholder="https://chat.whatsapp.com/..." className="text-xs" />
-                <p className="text-[10px] text-zinc-500">تواصل مباشر لطلاب هذه الجلسة أو المحاضرة</p>
+                <p className="text-[10px] text-muted-foreground">تواصل مباشر لطلاب هذه الجلسة أو المحاضرة</p>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs text-zinc-300">رابط قناة/مجموعة Telegram (اختياري)</Label>
+                <Label className="text-xs text-foreground/80">رابط قناة/مجموعة Telegram (اختياري)</Label>
                 <Input dir="ltr" value={form.telegramUrl} onChange={(e) => setForm((p) => ({ ...p, telegramUrl: e.target.value }))} placeholder="https://t.me/..." className="text-xs" />
-                <p className="text-[10px] text-zinc-500">قناة التنبيهات أو المناقشات للجلسة</p>
+                <p className="text-[10px] text-muted-foreground">قناة التنبيهات أو المناقشات للجلسة</p>
               </div>
             </div>
           </div>
 
           {editing && (
             <div className="space-y-2">
-              <Label className="text-sm font-bold text-zinc-200">حالة الجلسة</Label>
+              <Label className="text-sm font-bold text-foreground/90">حالة الجلسة</Label>
               <Select value={form.status} onValueChange={(val) => setForm((p) => ({ ...p, status: val }))}>
                 <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -761,7 +761,7 @@ export function SessionManager({
             <Button onClick={submit} disabled={pending} className="h-11 flex-1 rounded-xl bg-gradient-to-b from-gold-light to-gold text-sm font-extrabold text-night">
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : editing ? "حفظ" : isCourse ? "إضافة المحاضرة" : "حفظ الموعد"}
             </Button>
-            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }} className="h-11 rounded-xl border-white/15 text-sm text-zinc-300">
+            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }} className="h-11 rounded-xl border-white/15 text-sm text-foreground/80">
               إلغاء
             </Button>
           </div>

@@ -6,6 +6,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { revalidatePath } from "next/cache";
+import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { db } from "@/lib/db";
 import { requireActionUser, requireStudentAction } from "@/lib/auth";
 import { logAudit } from "@/lib/platform";
@@ -145,6 +146,7 @@ export async function sendNotification(
       },
     });
 
+    purgeCacheTag("notifications");
     revalidatePath("/admin/notifications");
     revalidatePath("/panel");
     revalidatePath("/notifications");
@@ -194,6 +196,7 @@ export async function deleteNotification(notificationId: string): Promise<{ ok: 
         },
       },
     });
+    purgeCacheTag("notifications");
     revalidatePath("/admin/notifications");
     revalidatePath("/panel");
     revalidatePath("/notifications");
@@ -287,6 +290,7 @@ export async function updateNotification(
       },
     });
 
+    purgeCacheTag("notifications");
     revalidatePath("/admin/notifications");
     revalidatePath("/panel");
     revalidatePath("/notifications");

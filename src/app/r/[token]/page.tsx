@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
@@ -12,7 +13,7 @@ import {
   Archive,
   ChevronRight,
 } from "lucide-react";
-import { db } from "@/lib/db";
+import { getCachedExternalSession } from "@/lib/cache/data-cache";
 import { GuestRegisterForm } from "@/components/platform/guest-register-form";
 import { type DynField } from "@/components/platform/session-register-form";
 import { Countdown } from "@/components/platform/countdown";
@@ -53,16 +54,15 @@ function formatTimeAr(d: Date): string {
   });
 }
 
+const loadExternalSession = cache(async (token: string) => getCachedExternalSession(token));
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ token: string }>;
 }): Promise<Metadata> {
   const { token } = await params;
-  const session = await db.session.findUnique({
-    where: { externalToken: token },
-    include: { activity: true },
-  });
+  const session = await loadExternalSession(token);
 
   if (
     !session ||
@@ -122,21 +122,7 @@ export default async function ExternalSessionRegistrationPage({
 }) {
   const { token } = await params;
 
-  const session = await db.session.findUnique({
-    where: { externalToken: token },
-    include: {
-      activity: {
-        include: {
-          program: true,
-          formFields: { orderBy: { order: "asc" } },
-        },
-      },
-      registrations: {
-        where: { status: "REGISTERED" },
-        select: { id: true },
-      },
-    },
-  });
+  const session = await loadExternalSession(token);
 
   if (
     !session ||
@@ -147,7 +133,7 @@ export default async function ExternalSessionRegistrationPage({
   }
 
   const activity = session.activity;
-  const registeredCount = session.registrations.length;
+  const registeredCount = session.registeredCount;
   const isUnlimitedSeats =
     session.seats <= 0 ||
     session.closingMode === "OPEN_UNLIMITED" ||

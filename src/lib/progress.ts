@@ -12,26 +12,25 @@ import { levelFromPoints, nextLevelProgress } from "./constants";
 
 export { levelFromPoints, nextLevelProgress };
 
-// ─── الموسم الجاري (كاش ذاكرة لمدة 5 دقائق لتفادي تكرار الاستعلام) ───
-
-let activeSeasonCache: { value: any; expiry: number } | null = null;
+// ─── الموسم الجاري (unstable_cache مشترك عبر Serverless لمدة 10 دقائق) ───
+const _getCachedActiveSeason = unstable_cache(
+  async () => {
+    const now = new Date();
+    return db.season.findFirst({
+      where: { status: "ACTIVE", startAt: { lte: now } },
+      orderBy: { startAt: "desc" },
+    });
+  },
+  ["active-season-v2"],
+  { revalidate: 600, tags: ["seasons", "leaderboard"] }
+);
 
 export async function getActiveSeason() {
-  const nowMs = Date.now();
-  if (activeSeasonCache && activeSeasonCache.expiry > nowMs) {
-    return activeSeasonCache.value;
-  }
-  const now = new Date();
-  const season = await db.season.findFirst({
-    where: { status: "ACTIVE", startAt: { lte: now } },
-    orderBy: { startAt: "desc" },
-  });
-  activeSeasonCache = { value: season, expiry: nowMs + 5 * 60 * 1000 };
-  return season;
+  return _getCachedActiveSeason();
 }
 
 export function clearActiveSeasonCache() {
-  activeSeasonCache = null;
+  // التحديث يتم عبر revalidateTag("seasons")
 }
 
 /** ختم الموسم على أي حدث نقاط — يُستدعى عند كل منح */
@@ -59,7 +58,7 @@ const _getCachedStudentProgress = (userId: string) =>
   unstable_cache(
     async () => {
       const season = await getActiveSeason();
-      const [allAgg, seasonAgg, attendance, tasksDone, quests] = await Promise.all([
+      const [allAgg, seasonAgg, attendance] = await Promise.all([
         db.pointEvent.aggregate({ where: { userId }, _sum: { points: true } }),
         season
           ? db.pointEvent.aggregate({ where: { userId, seasonId: season.id }, _sum: { points: true } })
@@ -68,17 +67,12 @@ const _getCachedStudentProgress = (userId: string) =>
           where: { present: true, registration: { userId } },
           select: { markedAt: true, createdAt: true },
         }),
-        db.taskAssignment.count({ where: { userId, status: "EVALUATED" } }),
-        db.questProgress.findMany({
-          where: { userId, completedAt: { not: null } },
-          select: { questId: true },
-        }),
       ]);
 
       const xp = allAgg._sum.points ?? 0;
       const { current, next, progress } = nextLevelProgress(xp);
       const dates = attendance
-        .map((a) => (a.markedAt ?? a.createdAt))
+        .map((a) => a.markedAt ?? a.createdAt)
         .map((d) => new Date(d).getTime());
 
       return {
@@ -90,13 +84,13 @@ const _getCachedStudentProgress = (userId: string) =>
         seasonName: season?.name ?? null,
         streakWeeks: computeStreakWeeks(dates),
         attendedCount: attendance.length,
-        tasksCompleted: tasksDone,
-        questsCompleted: quests.length,
+        tasksCompleted: 0,
+        questsCompleted: 0,
       };
     },
-    [`student-progress-${userId}`],
+    [`student-progress-v2-${userId}`],
     {
-      revalidate: 60, // كاش 60 ثانية يحمي من الاستعلامات مع كل نقرة للطالب
+      revalidate: 90,
       tags: [`user-${userId}`, `progress-${userId}`],
     }
   );

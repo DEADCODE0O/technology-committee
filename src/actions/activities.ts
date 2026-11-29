@@ -29,6 +29,7 @@ function refreshAll(ids?: { activityId?: string; sessionId?: string; externalTok
   purgeCacheTag("activities");
   purgeCacheTag("programs");
   if (ids?.activityId) purgeCacheTag(`activity-${ids.activityId}`);
+  if (ids?.sessionId) purgeCacheTag(`session-${ids.sessionId}`);
   revalidatePath("/admin/activities");
   revalidatePath("/admin/programs");
   revalidatePath("/activities");
@@ -41,6 +42,7 @@ function refreshAll(ids?: { activityId?: string; sessionId?: string; externalTok
   }
   for (const tok of ids?.externalTokens ?? []) {
     if (tok) {
+      purgeCacheTag(`ext-${tok}`);
       revalidatePath(`/r/${tok}`);
       revalidatePath(`/${tok}`);
     }

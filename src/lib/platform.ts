@@ -45,29 +45,24 @@ export async function logAudit(params: {
   }
 }
 
-// ─── الإعدادات (مفتاح/قيمة JSON مع قيم افتراضية + كاش ذاكرة 60 ثانية) ─────
-
-const settingsCache = new Map<string, { value: string | null; expiry: number }>();
-const SETTINGS_CACHE_TTL_MS = 60_000;
+// ─── الإعدادات (مفتاح/قيمة JSON مخبأة عبر Next.js Data Cache) ─────
 
 export async function getSettingCached(key: string): Promise<string | null> {
-  const cached = settingsCache.get(key);
-  if (cached && Date.now() < cached.expiry) {
-    return cached.value;
-  }
   try {
-    const row = await db.setting.findUnique({ where: { key } });
-    const val = row?.value ?? null;
-    settingsCache.set(key, { value: val, expiry: Date.now() + SETTINGS_CACHE_TTL_MS });
-    return val;
+    const { getCachedSettingValue } = await import("@/lib/cache/data-cache");
+    return await getCachedSettingValue(key);
   } catch {
     return null;
   }
 }
 
 export function invalidateSettingCache(key?: string) {
-  if (key) settingsCache.delete(key);
-  else settingsCache.clear();
+  import("@/lib/cache/data-cache")
+    .then(({ purgeCacheTag }) => {
+      purgeCacheTag("settings");
+      if (key) purgeCacheTag(`setting-${key}`);
+    })
+    .catch(() => {});
 }
 
 export type StudentCodeConfig = {
@@ -204,26 +199,13 @@ export async function getStudentLevel(userId: string): Promise<{ points: number;
   return { points, level: levelFromPoints(points) };
 }
 
-// ترتيب الطالب = 1 + عدد الطلاب الأعلى منه نقاطًا (كاش ذاكرة 60 ثانية لتفادي التكرار)
-let cachedRanks: { map: Map<string, number>; expiresAt: number } | null = null;
-
+// ترتيب الطالب من كاش المتصدرين الموحد (Next.js Data Cache — 120 ثانية)
 export async function getStudentRank(userId: string): Promise<number> {
   try {
-    const nowMs = Date.now();
-    if (cachedRanks && cachedRanks.expiresAt > nowMs) {
-      return cachedRanks.map.get(userId) ?? 1;
-    }
-    const grouped = await db.pointEvent.groupBy({
-      by: ["userId"],
-      _sum: { points: true },
-      orderBy: { _sum: { points: "desc" } },
-    });
-    const map = new Map<string, number>();
-    grouped.forEach((g, idx) => {
-      map.set(g.userId, idx + 1);
-    });
-    cachedRanks = { map, expiresAt: nowMs + 60 * 1000 };
-    return map.get(userId) ?? 1;
+    const { getCachedRankEntries } = await import("@/lib/cache/data-cache");
+    const entries = await getCachedRankEntries();
+    const found = entries.find((e) => e.userId === userId);
+    return found ? found.rank : entries.length + 1;
   } catch {
     return 1;
   }

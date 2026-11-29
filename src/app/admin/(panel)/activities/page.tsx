@@ -5,6 +5,7 @@ import { canUser, MODULES } from "@/lib/permissions";
 import { ACTIVITY_TYPE_ICONS, ACTIVITY_TYPE_LABELS, ACTIVITY_PUBLISH_LABELS, ACTIVITY_LEVEL_LABELS } from "@/lib/constants";
 import { getSessionState } from "@/lib/activities";
 import { formatCairoDate } from "@/lib/dates";
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -55,12 +56,18 @@ export default async function AdminActivitiesPage({
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-5">
+      <AdminSectionTabs
+        tabs={[
+          { label: "الأنشطة والورش", href: "/admin/activities", exact: true },
+          { label: "البرامج التعليمية", href: "/admin/programs" },
+        ]}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-zinc-50">الأنشطة</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            الكورس يضم محاضراته · الورشة لها موعدها — كل جلسة وحدة تسجيل مستقلة بمقاعدها وعدّها التنازلي
+          <h1 className="text-2xl font-extrabold text-foreground">الأنشطة والورش</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            إدارة الكورسات والورش والمحاضرات وتصدير كشوف الشُّعب وتقارير الورش
           </p>
         </div>
         {canManage && (
@@ -78,7 +85,7 @@ export default async function AdminActivitiesPage({
             className={`inline-flex h-9 items-center rounded-xl px-4 text-xs font-extrabold transition-colors ${
               (sp.type ?? "") === t.key
                 ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
-                : "border border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
+                : "border border-border bg-muted/35 text-muted-foreground hover:text-foreground/90"
             }`}>
             {t.label}
           </Link>
@@ -86,12 +93,12 @@ export default async function AdminActivitiesPage({
         {programs.length > 0 && (
           <>
             <span className="mx-1 text-zinc-700">|</span>
-            <Link href={qs(sp.type ?? "")} className={`inline-flex h-9 items-center rounded-xl px-3 text-xs font-bold ${!sp.program ? "border border-gold/40 bg-gold/[0.12] text-gold-light" : "border border-white/[0.07] text-zinc-400"}`}>
+            <Link href={qs(sp.type ?? "")} className={`inline-flex h-9 items-center rounded-xl px-3 text-xs font-bold ${!sp.program ? "border border-gold/40 bg-gold/[0.12] text-gold-light" : "border border-border text-muted-foreground"}`}>
               كل البرامج
             </Link>
             {programs.map((p) => (
               <Link key={p.id} href={qs(sp.type ?? "", p.id)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold ${sp.program === p.id ? "border border-gold/40 bg-gold/[0.12] text-gold-light" : "border border-white/[0.07] text-zinc-400"}`}>
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold ${sp.program === p.id ? "border border-gold/40 bg-gold/[0.12] text-gold-light" : "border border-border text-muted-foreground"}`}>
                 {p.icon} {p.name}
               </Link>
             ))}
@@ -100,9 +107,9 @@ export default async function AdminActivitiesPage({
       </div>
 
       {activities.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-14 text-center">
-          <p className="text-sm font-bold text-zinc-300">لا توجد أنشطة في هذا التصنيف</p>
-          {canManage && <p className="mt-1 text-xs text-zinc-500">ابدأ بإنشاء النشاط ثم أضف محاضراته أو مواعيده بنوافذ تسجيلها</p>}
+        <div className="rounded-3xl border border-dashed border-gold/15 bg-muted/35 px-4 py-14 text-center">
+          <p className="text-sm font-bold text-foreground/80">لا توجد أنشطة في هذا التصنيف</p>
+          {canManage && <p className="mt-1 text-xs text-muted-foreground">ابدأ بإنشاء النشاط ثم أضف محاضراته أو مواعيده بنوافذ تسجيلها</p>}
         </div>
       ) : (
         <ul className="space-y-3">
@@ -119,12 +126,12 @@ export default async function AdminActivitiesPage({
                 x.document?.reportStatus !== "COMPLETED"
             ).length;
             return (
-              <li key={a.id} className="rounded-3xl border border-white/[0.07] bg-surface p-5">
+              <li key={a.id} className="rounded-3xl border border-border bg-card p-5 shadow-2xs">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-lg">{ACTIVITY_TYPE_ICONS[a.type]}</span>
-                      <Link href={`/admin/activities/${a.id}`} className="text-base font-extrabold text-zinc-100 hover:text-gold-light">
+                      <Link href={`/admin/activities/${a.id}`} className="text-base font-extrabold text-foreground hover:text-gold-deep dark:hover:text-gold-light">
                         {a.title}
                       </Link>
                       {pendingReportsCount > 0 && (
@@ -138,16 +145,16 @@ export default async function AdminActivitiesPage({
                       <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
                         a.publish === "PUBLISHED" ? "border border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-300"
                         : a.publish === "UNLISTED" ? "border border-violet-400/25 bg-violet-400/[0.08] text-violet-300"
-                        : a.publish === "DRAFT" ? "border border-white/10 bg-white/[0.03] text-zinc-400"
-                        : "border border-white/10 bg-white/[0.02] text-zinc-500"
+                        : a.publish === "DRAFT" ? "border border-border bg-muted/35 text-muted-foreground"
+                        : "border border-border bg-muted/35 text-muted-foreground"
                       }`}>
                         {ACTIVITY_PUBLISH_LABELS[a.publish]?.split(" — ")[0] ?? a.publish}
                       </span>
-                      {a.level && <span className="rounded-full border border-white/10 bg-white/[0.02] px-2.5 py-0.5 text-[10px] font-bold text-zinc-500">{ACTIVITY_LEVEL_LABELS[a.level]}</span>}
+                      {a.level && <span className="rounded-full border border-border bg-muted/35 px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground">{ACTIVITY_LEVEL_LABELS[a.level]}</span>}
                       {a.program && <span className="rounded-full border border-gold/20 bg-gold/[0.05] px-2.5 py-0.5 text-[10px] font-bold text-gold-light">{a.program.icon} {a.program.name}</span>}
                     </div>
-                    <p className="mt-1.5 line-clamp-1 text-xs text-zinc-500">{a.teaser ?? a.description}</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-500">
+                    <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">{a.teaser ?? a.description}</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
                       <span>{a.sessions.length} {sessionLabel}</span>
                       <span>{totalRegs} تسجيلًا إجمالًا</span>
                       {nextSession && (

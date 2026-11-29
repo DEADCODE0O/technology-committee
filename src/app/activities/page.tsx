@@ -33,7 +33,8 @@ type SessionLite = {
   closingMode: string;
   registrationOpen: boolean;
   status: string;
-  registrations: { id: string }[];
+  registeredCount?: number;
+  registrations?: { id: string }[];
 };
 
 type ActivityWithSessions = {
@@ -73,7 +74,7 @@ function classifyActivity(a: ActivityWithSessions, now: Date): "OPEN" | "UPCOMIN
   const active = a.sessions.filter((s) => s.status !== "CANCELLED");
   if (active.length === 0) return "UPCOMING"; // نشاط بلا جلسات = قريبًا (تشويق)
   const hasOpen = active.some((s) => {
-    const registered = s.registrations.length;
+    const registered = s.registeredCount ?? s.registrations?.length ?? 0;
     return decideRegistration(
       {
         session: {
@@ -164,13 +165,12 @@ export default async function ActivitiesPage({
     return s ? `/activities?${s}` : "/activities";
   };
 
-  const unverified = await getUnverifiedSessionUser();
-  if (unverified) {
-    redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
-  }
-
   const user = await getCurrentUser();
   if (!user) {
+    const unverified = await getUnverifiedSessionUser();
+    if (unverified) {
+      redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
+    }
     redirect("/login?returnTo=/activities");
   }
   const isStudent = user.role === "STUDENT";
@@ -321,7 +321,7 @@ export default async function ActivitiesPage({
 
 function ActivityCard({ a, state, now }: { a: Card; state: "OPEN" | "UPCOMING" | "PAST"; now: Date }) {
   const s = a.focusSession;
-  const registered = s?.registrations.length ?? 0;
+  const registered = s?.registeredCount ?? s?.registrations?.length ?? 0;
   const seats = s?.seats ?? 0;
   const seatsLeft = Math.max(0, seats - registered);
   const occupancy = seats > 0 ? Math.min(1, registered / seats) : 0;

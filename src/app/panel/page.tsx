@@ -1,7 +1,13 @@
 import Link from "next/link";
 import {
-  Compass, Flame, Sparkles, MessageCircle, ArrowLeft,
-  GraduationCap, CalendarDays, CheckCircle2, ChevronLeft,
+  Compass,
+  CalendarDays,
+  ChevronLeft,
+  Clock,
+  MapPin,
+  Sparkles,
+  CheckCircle2,
+  Award,
 } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireStudent } from "@/lib/auth";
@@ -9,36 +15,27 @@ import { StudentShell } from "@/components/student/student-shell";
 import { NotificationBanner } from "@/components/platform/notification-banner";
 import { getStudentBadges } from "@/lib/student-badges";
 import { getStudentProgress } from "@/lib/progress";
-import { recordDailyActivity } from "@/lib/streak";
-import { getStudentFeed } from "@/actions/student-posts";
 import { getCharmHeartsVisible } from "@/lib/platform";
 import { parseTarget, studentMatchesTarget } from "@/lib/targeting";
-import { planMedia } from "@/lib/media";
-import { parseExternalLinks } from "@/lib/tasks";
-import { levelFromPoints } from "@/lib/constants";
+import { ACTIVITY_TYPE_ICONS } from "@/lib/constants";
+import { getSessionState, decideRegistration, sessionDisplayName } from "@/lib/activities";
+import { formatCairoDate } from "@/lib/dates";
 import { CommunityFeedView } from "@/components/community/community-feed-view";
 import { LeveledName } from "@/components/ui/leveled-name";
+import { WhatsAppIcon, TelegramIcon } from "@/components/platform/community-links-card";
 import { normalizeEndorsement } from "@/lib/endorsements";
-import { getCachedPublishedActivities, getCachedCommunityPosts } from "@/lib/cache/data-cache";
+import {
+  getCachedPublishedActivities,
+  getCachedCommunityPosts,
+  getCachedOpenSurveysStats,
+} from "@/lib/cache/data-cache";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "الرئيسية | مجتمع النهاية والبداية",
-  description: "المنصة الطلابية التفاعلية للتسجيل في الورش والكورسات والتواصل والمشاركة في مجتمع النهاية والبداية",
+  title: "الرئيسية | النهاية والبداية",
+  description: "لوحة الطالب — جلساتك القادمة والورش المفتوحة وإعلانات واستبيانات المنصة",
 };
-
-function timeAgo(d: Date): string {
-  const diff = Date.now() - d.getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "الآن";
-  if (mins < 60) return `منذ ${mins} دقيقة`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `منذ ${hours} ساعة`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `منذ ${days} يوم`;
-  return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long" }).format(d);
-}
 
 export default async function StudentDashboardPage() {
   const user = await requireStudent();
@@ -56,48 +53,158 @@ export default async function StudentDashboardPage() {
   };
 
   const [
-    streakData,
     progress,
     badges,
-    studentFeed,
     committeePostsRaw,
     heartsVisible,
-    openActivitiesCount,
-    myBadges,
+    publishedActivities,
+    openSurveysStats,
+    myRegistrations,
   ] = await Promise.all([
-    recordDailyActivity(user.id, user.lastActiveAt).catch(() => ({ currentStreak: 1, longestStreak: 1, isNewDay: false, bonusPointsEarned: 0 })),
-    getStudentProgress(user.id).catch(() => ({ xp: 0, level: 1, nextLevel: 2, progressToNext: 0, seasonXp: 0, seasonName: null, streakWeeks: 0, attendedCount: 0, tasksCompleted: 0, questsCompleted: 0 })),
+    getStudentProgress(user.id).catch(() => ({
+      xp: 0,
+      level: 1,
+      nextLevel: 2,
+      progressToNext: 0,
+      seasonXp: 0,
+      seasonName: null,
+      streakWeeks: 0,
+      attendedCount: 0,
+      tasksCompleted: 0,
+      questsCompleted: 0,
+    })),
     getStudentBadges(user),
-    getStudentFeed().catch(() => []),
     getCachedCommunityPosts().catch(() => []),
     getCharmHeartsVisible().catch(() => true),
-    getCachedPublishedActivities().then((a) => a.length).catch(() => 0),
-    db.studentBadge.findMany({
-      where: { userId: user.id },
-      include: { badge: true },
-    }).then((list) => list.map((b) => ({ id: b.badge.id, name: b.badge.name, icon: b.badge.icon }))).catch(() => []),
+    getCachedPublishedActivities().catch(() => []),
+    getCachedOpenSurveysStats().catch(() => []),
+    // تسجيلات الطالب في الجلسات الحالية والقادمة (استعلام خفيف مقيّد بـ userId)
+    db.registration
+      .findMany({
+        where: {
+          userId: user.id,
+          status: { in: ["REGISTERED", "WAITLISTED"] },
+          session: { status: { not: "CANCELLED" } },
+        },
+        orderBy: { session: { startsAt: "asc" } },
+        take: 10,
+        select: {
+          id: true,
+          status: true,
+          waitlistOrder: true,
+          attendance: { where: { present: true }, select: { id: true } },
+          session: {
+            select: {
+              id: true,
+              title: true,
+              order: true,
+              startsAt: true,
+              endsAt: true,
+              location: true,
+              whatsappUrl: true,
+              telegramUrl: true,
+              activity: {
+                select: {
+                  id: true,
+                  title: true,
+                  type: true,
+                  whatsappUrl: true,
+                  telegramUrl: true,
+                },
+              },
+            },
+          },
+        },
+      })
+      .catch(() => []),
   ]);
 
-  // تصفية المنشورات الرسمية المستهدفة للطالب بذكاء وفورية (0 استعلام لقاعدة البيانات)
-  let visibleCommitteePosts: any[] = committeePostsRaw;
-  const filtered: any[] = [];
-  for (const p of committeePostsRaw) {
-    if (!p.target) {
-      filtered.push(p);
-      continue;
-    }
-    const target = parseTarget(p.target);
-    if (studentMatchesTarget(user, target)) {
-      filtered.push(p);
-    }
-  }
-  visibleCommitteePosts = filtered;
+  const now = new Date();
 
-  // تعليقات الطالب قيد الانتظار
-  const myPendingComments = await db.comment.findMany({
-    where: { userId: user.id, status: "PENDING" },
-    orderBy: { createdAt: "asc" },
-  }).catch(() => []);
+  // تقسيم تسجيلات الطالب: الجارية/القادمة أولاً
+  const upcomingMySessions = myRegistrations.filter(
+    (r) => getSessionState(r.session, now) !== "COMPLETED"
+  );
+
+  // الورش والأنشطة المفتوحة للتسجيل الآن (من الكاش — 0 استعلام DB!)
+  const openActivities = publishedActivities
+    .map((a) => {
+      const openSession = a.sessions.find((s) => {
+        if (s.status === "CANCELLED") return false;
+        const regCount = s.registeredCount ?? 0;
+        return decideRegistration(
+          {
+            session: {
+              registrationOpensAt: s.registrationOpensAt,
+              registrationClosesAt: s.registrationClosesAt,
+              startsAt: s.startsAt,
+              endsAt: s.endsAt,
+              closingMode: s.closingMode,
+              registrationOpen: s.registrationOpen,
+            },
+            registeredCount: regCount,
+            seats: s.seats,
+          },
+          now
+        ).open;
+      });
+      return openSession ? { activity: a, session: openSession } : null;
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null)
+    .slice(0, 4);
+
+  // تصفية المنشورات الرسمية المستهدفة للطالب في الذاكرة
+  const visibleCommitteePosts = committeePostsRaw.filter((p: any) => {
+    if (!p.target) return true;
+    return studentMatchesTarget(user, parseTarget(p.target));
+  });
+
+  // جلب ردود الطالب الحالي فقط على الاستبيانات المفتوحة (فقط إذا وجدت استبيانات مفتوحة!)
+  const [mySurveyResponses, myPendingComments] = await Promise.all([
+    openSurveysStats.length > 0
+      ? db.dataResponse
+          .findMany({
+            where: {
+              userId: user.id,
+              requestId: { in: openSurveysStats.map((s) => s.surveyId) },
+            },
+            select: { requestId: true, answers: true },
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+    visibleCommitteePosts.length > 0
+      ? db.comment
+          .findMany({
+            where: { userId: user.id, status: "PENDING" },
+            orderBy: { createdAt: "asc" },
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+  ]);
+
+  const myResponseBySurveyId = new Map(mySurveyResponses.map((r) => [r.requestId, r.answers]));
+  const surveyDataMap = new Map<string, any>();
+  const surveyByTitleMap = new Map<string, any>();
+
+  for (const s of openSurveysStats) {
+    const rawAns = myResponseBySurveyId.get(s.surveyId);
+    let userAnswers: Record<string, any> = {};
+    if (rawAns) {
+      try {
+        userAnswers = JSON.parse(rawAns);
+      } catch {}
+    }
+    const hydrated = {
+      ...s,
+      hasVoted: Boolean(rawAns),
+      questions: s.questions.map((q) => ({
+        ...q,
+        userAnswer: userAnswers[q.id],
+      })),
+    };
+    surveyDataMap.set(s.surveyId, hydrated);
+    if (s.title) surveyByTitleMap.set(s.title.trim().toLowerCase(), hydrated);
+  }
 
   const myPendingByPost = new Map<string, typeof myPendingComments>();
   for (const c of myPendingComments) {
@@ -106,163 +213,9 @@ export default async function StudentDashboardPage() {
     myPendingByPost.set(c.postId, list);
   }
 
-  // استخراج الاستبيانات المرتبطة بالمنشورات إن وُجدت
-  const surveyIds: string[] = [];
-  visibleCommitteePosts.forEach((p) => {
-    if (p.type === "SURVEY" || (p.links && p.links.includes("DATA_REQUEST"))) {
-      try {
-        const parsedLinks = JSON.parse(p.links || "[]");
-        const found = parsedLinks.find((l: any) => l.label === "DATA_REQUEST" || l.label === "SURVEY");
-        if (found?.url) surveyIds.push(found.url);
-      } catch {}
-      if (p.links) {
-        const cuidMatch = p.links.match(/c[a-z0-9]{24}/g);
-        if (cuidMatch) cuidMatch.forEach((id: string) => surveyIds.push(id));
-      }
-    }
-  });
-
-  const surveyDataMap = new Map<string, any>();
-  const surveyByTitleMap = new Map<string, any>();
-
-  const surveys = await db.dataRequest.findMany({
-    where: {
-      OR: [
-        { id: { in: surveyIds.length > 0 ? surveyIds : ["__NONE__"] } },
-        { status: "OPEN" },
-      ],
-    },
-    include: {
-      responses: {
-        select: {
-          userId: true,
-          answers: true,
-        },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  }).catch(() => []);
-
-  surveys.forEach((s) => {
-    let fields: any[] = [];
-    try {
-      fields = JSON.parse(s.fields);
-    } catch {
-      fields = [];
-    }
-
-    const totalVotes = s.responses.length;
-    const userResp = user ? s.responses.find((r) => r.userId === user.id) : null;
-    let userAnswers: Record<string, any> = {};
-    if (userResp?.answers) {
-      try {
-        userAnswers = JSON.parse(userResp.answers);
-      } catch {}
-    }
-
-    const questions = fields.map((f, idx) => {
-      const qId = f.id || `q_${idx + 1}`;
-      const qType = f.type || "POLL_SINGLE";
-      const options: string[] = Array.isArray(f.options) ? f.options : [];
-      const allowOther = !!f.allowOther;
-
-      const optionCounts: Record<string, number> = {};
-      options.forEach((o) => (optionCounts[o] = 0));
-      if (allowOther) optionCounts["أخرى"] = 0;
-
-      let ratingSum = 0;
-      let ratingCount = 0;
-
-      s.responses.forEach((resp) => {
-        let ans: Record<string, any> = {};
-        try {
-          ans = JSON.parse(resp.answers);
-        } catch {}
-        const val = ans[qId];
-        if (val === undefined || val === null || val === "") return;
-
-        const recordVote = (v: string) => {
-          const str = String(v).trim();
-          if (str.startsWith("أخرى:") || str.startsWith("__OTHER__:") || str === "أخرى") {
-            optionCounts["أخرى"] = (optionCounts["أخرى"] || 0) + 1;
-          } else if (optionCounts[str] !== undefined) {
-            optionCounts[str] = (optionCounts[str] || 0) + 1;
-          } else {
-            optionCounts[str] = (optionCounts[str] || 0) + 1;
-          }
-        };
-
-        if (qType === "POLL_SINGLE") {
-          recordVote(val);
-        } else if (qType === "POLL_MULTI") {
-          const arr = Array.isArray(val) ? val : [val];
-          arr.forEach(recordVote);
-        } else if (qType === "RATING") {
-          const num = Number(val);
-          if (!isNaN(num) && num >= 1 && num <= 5) {
-            ratingSum += num;
-            ratingCount++;
-          }
-        }
-      });
-
-      const allOptionsToDisplay = [...options];
-      if (allowOther && !allOptionsToDisplay.includes("أخرى")) {
-        allOptionsToDisplay.push("أخرى");
-      }
-
-      const optionsStats = allOptionsToDisplay.map((opt) => ({
-        option: opt,
-        count: optionCounts[opt] || 0,
-        percentage: totalVotes > 0 ? Math.round(((optionCounts[opt] || 0) / totalVotes) * 100) : 0,
-        isOther: opt === "أخرى",
-      }));
-
-      return {
-        id: qId,
-        type: qType,
-        question: f.label || f.question || "سؤال",
-        description: f.description,
-        options,
-        allowOther,
-        optionsStats,
-        averageRating: ratingCount > 0 ? Math.round((ratingSum / ratingCount) * 10) / 10 : undefined,
-        userAnswer: userAnswers[qId],
-      };
-    });
-
-    let xpReward = 0;
-    try {
-      const parsedTarget = JSON.parse(s.target || "{}");
-      xpReward = typeof parsedTarget.xpReward === "number" ? Math.max(0, parsedTarget.xpReward) : 0;
-    } catch {}
-
-    const surveyObj = {
-      surveyId: s.id,
-      title: s.title,
-      description: s.description,
-      status: s.status,
-      deadline: s.deadline ? s.deadline.toISOString() : null,
-      totalVotes,
-      hasVoted: !!userResp,
-      xpReward,
-      questions,
-    };
-
-    surveyDataMap.set(s.id, surveyObj);
-    if (s.title) {
-      surveyByTitleMap.set(s.title.trim().toLowerCase(), surveyObj);
-    }
-  });
-
   const formattedCommitteePosts = visibleCommitteePosts.map((p: any) => {
-    const authorPoints = p.createdBy?.pointEvents?.reduce((acc: number, e: { points: number }) => acc + e.points, 0) ?? 0;
-    const authorLevel = levelFromPoints(authorPoints);
-
     let surveyData = null;
     if (p.type === "SURVEY" || (p.links && p.links.includes("DATA_REQUEST"))) {
-      // 1. محاولة المطابقة المباشرة عبر معرّف الرابط
       try {
         const parsed = JSON.parse(p.links || "[]");
         const found = parsed.find((l: any) => l.label === "DATA_REQUEST" || l.label === "SURVEY");
@@ -270,64 +223,28 @@ export default async function StudentDashboardPage() {
           surveyData = surveyDataMap.get(found.url);
         }
       } catch {}
-
-      // 2. محاولة البحث عن CUID داخل نص الروابط
-      if (!surveyData && p.links) {
-        const matches = p.links.match(/c[a-z0-9]{24}/g);
-        if (matches) {
-          for (const m of matches) {
-            if (surveyDataMap.has(m)) {
-              surveyData = surveyDataMap.get(m);
-              break;
-            }
-          }
-        }
-      }
-
-      // 3. محاولة المطابقة الدقيقة بعنوان الاستبيان
       if (!surveyData && p.title) {
-        const normalizedTitle = p.title.trim().toLowerCase();
-        if (surveyByTitleMap.has(normalizedTitle)) {
-          surveyData = surveyByTitleMap.get(normalizedTitle);
-        }
+        const norm = p.title.trim().toLowerCase();
+        surveyData = surveyByTitleMap.get(norm) ?? null;
       }
-
-      // 4. محاولة المطابقة التقريبية بالكلمات المفتاحية
-      if (!surveyData && p.title) {
-        for (const [titleKey, sData] of surveyByTitleMap.entries()) {
-          if (titleKey.includes(p.title.trim().toLowerCase()) || p.title.trim().toLowerCase().includes(titleKey)) {
-            surveyData = sData;
-            break;
-          }
-        }
-      }
-
-      // 5. استخدام أحدث استبيان متاح تلقائيًا
       if (!surveyData && surveyDataMap.size > 0) {
         surveyData = Array.from(surveyDataMap.values())[0];
       }
     }
 
-    const commentsForStudent = (p.comments || []).map((c: any) => {
-      const commentUserPoints = c.user?.pointEvents?.reduce((acc: number, e: { points: number }) => acc + e.points, 0) ?? 0;
-      return {
-        id: c.id,
-        author: c.user?.profile?.fullName ?? "طالب",
-        body: c.body,
-        createdAt: c.createdAt.toISOString(),
-        mine: c.userId === user.id,
-        pending: false,
-        parentId: c.parentId,
-        avatarUrl: c.user?.avatarUrl,
-        avatarFrameId: c.user?.avatarFrameId,
-        level: levelFromPoints(commentUserPoints),
-        badges: c.user?.badges?.map((b: any) => ({
-          id: b.badge.id,
-          name: b.badge.name,
-          icon: b.badge.icon,
-        })) ?? [],
-      };
-    });
+    const commentsForStudent = (p.comments || []).map((c: any) => ({
+      id: c.id,
+      author: c.user?.profile?.fullName ?? "طالب",
+      body: c.body,
+      createdAt: c.createdAt.toISOString(),
+      mine: c.userId === user.id,
+      pending: false,
+      parentId: c.parentId,
+      avatarUrl: c.user?.avatarUrl,
+      avatarFrameId: c.user?.avatarFrameId,
+      level: 1,
+      badges: [],
+    }));
 
     const myPending = myPendingByPost.get(p.id) ?? [];
     const allComments = [
@@ -343,11 +260,10 @@ export default async function StudentDashboardPage() {
         avatarUrl: user.avatarUrl,
         avatarFrameId: user.avatarFrameId,
         level: progress.level,
-        badges: myBadges,
+        badges: [],
       })),
     ];
 
-    // حساب إحصاءات التقديرات الخمسة
     const reactionCounts: Record<string, number> = {
       ROCKET: 0,
       IDEA: 0,
@@ -356,12 +272,10 @@ export default async function StudentDashboardPage() {
       GEM: 0,
     };
     let myReactionKind: string | null = null;
-    for (const r of (p.reactions || [])) {
+    for (const r of p.reactions || []) {
       const norm = normalizeEndorsement(r.kind);
       reactionCounts[norm] = (reactionCounts[norm] || 0) + 1;
-      if (r.userId === user.id) {
-        myReactionKind = norm;
-      }
+      if (r.userId === user.id) myReactionKind = norm;
     }
 
     return {
@@ -372,11 +286,11 @@ export default async function StudentDashboardPage() {
       type: p.type,
       pinned: p.pinned,
       createdAt: p.createdAt.toISOString(),
-      author: p.createdBy ? (p.createdBy.displayName || p.createdBy.email.split("@")[0]) : "النهاية والبداية",
+      author: p.createdBy ? p.createdBy.displayName || p.createdBy.email.split("@")[0] : "النهاية والبداية",
       authorRole: p.createdBy?.role,
       authorAvatar: p.createdBy?.avatarUrl,
       authorFrameId: p.createdBy?.avatarFrameId,
-      authorLevel,
+      authorLevel: 1,
       reactionCounts,
       myReactionKind,
       reactionsCount: p.reactions?.length ?? 0,
@@ -397,13 +311,10 @@ export default async function StudentDashboardPage() {
         level: progress.level,
       }}
       active="dashboard"
-      pendingCount={badges.pendingCount}
       unreadCount={badges.unreadCount}
-      openTaskCount={badges.openTaskCount}
-      unreadMessagesCount={badges.unreadMessagesCount}
     >
       <div className="space-y-6 max-w-4xl mx-auto">
-        {/* إعلانات مهمة مثبتة إن وجدت */}
+        {/* 1) إعلانات مهمة مثبتة */}
         {badges.pinnedBanners.length > 0 && (
           <div className="space-y-2">
             {badges.pinnedBanners.map((banner) => (
@@ -412,75 +323,218 @@ export default async function StudentDashboardPage() {
           </div>
         )}
 
-        {/* ── الشريط الترحيبي الذكي والروابط الأساسية ── */}
-        <section className="relative overflow-hidden rounded-3xl border border-gold/25 bg-card/80 dark:bg-card/60 p-5 sm:p-6 shadow-md backdrop-blur-md">
-          <div className="gold-glow-bg pointer-events-none absolute inset-x-0 -top-24 h-48 opacity-30" aria-hidden="true" />
-          
-          <div className="relative flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 text-center sm:text-start">
-              <div>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <span className="text-sm font-bold text-muted-foreground">أهلاً بك،</span>
-                  <LeveledName
-                    name={user.displayName || profile.fullName || "طالبنا المتميز"}
-                    level={progress.level}
-                    size="md"
-                    showLevelChip={true}
-                  />
-                  {streakData.currentStreak > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-black text-amber-500">
-                      <Flame className="h-3.5 w-3.5 fill-amber-500" />
-                      {streakData.currentStreak} يوم حماسة
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  مجتمعك الطلابي التفاعلي — تواصل مع زملائك، شارك منشوراتك، وقدّم في الورش والكورسات.
-                </p>
+        {/* 2) بطاقة ترحيب مضغوطة + ملخص التقدم */}
+        <section className="relative overflow-hidden rounded-3xl border border-gold/25 bg-card p-5 shadow-sm">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-bold text-muted-foreground">أهلاً بك،</span>
+                <LeveledName
+                  name={user.displayName || profile.fullName || "طالبنا المتميز"}
+                  level={progress.level}
+                  size="md"
+                  showLevelChip={true}
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <Sparkles className="h-3.5 w-3.5 text-gold" />
+                  {progress.xp} نقطة XP
+                </span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1">
+                  <Award className="h-3.5 w-3.5 text-emerald-500" />
+                  {progress.attendedCount} ورش محضورة
+                </span>
               </div>
             </div>
 
-            {/* بطاقات الإجراءات السريعة في الصدارة */}
-            <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
-              {/* بطاقة استكشف الورش والكورسات */}
-              <Link
-                href="/activities"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-gold to-gold-light px-4 py-2.5 text-xs font-black text-night hover:brightness-105 transition-all shadow-md group"
-              >
-                <Compass className="h-4 w-4 transition-transform group-hover:rotate-45" />
-                <span>استكشف الورش والكورسات ({openActivitiesCount})</span>
-                <ChevronLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-              </Link>
-
-              {/* بطاقة الرسائل السريعة */}
-              <Link
-                href="/messages"
-                className="relative inline-flex items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-3.5 py-2.5 text-xs font-bold text-foreground hover:border-gold/50 hover:bg-muted transition-all shadow-sm"
-                title="الرسائل والمحادثات"
-              >
-                <MessageCircle className="h-4 w-4 text-gold" />
-                <span className="hidden sm:inline">الرسائل</span>
-                {badges.unreadMessagesCount > 0 && (
-                  <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-black text-white animate-pulse">
-                    {badges.unreadMessagesCount}
-                  </span>
-                )}
-              </Link>
-            </div>
+            <Link
+              href="/activities"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-gold to-gold-light px-5 text-xs font-black text-night shadow-sm transition hover:brightness-105 shrink-0"
+            >
+              <Compass className="h-4 w-4" />
+              <span>تصفح كل الورش ({publishedActivities.length})</span>
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </Link>
           </div>
         </section>
 
-        {/* ── محتوى المجتمع التفاعلي بالكامل (القلب النابض للمنصة) ── */}
-        <section className="space-y-4">
-          <CommunityFeedView
-            studentPosts={studentFeed}
-            committeePosts={formattedCommitteePosts}
-            currentUserId={user.id}
-            currentUserRole={user.role}
-            isStudent={true}
-            heartsVisible={heartsVisible}
-          />
+        {/* 3) القسم الأهم للطالب: جلساتك القادمة وتسجيلاتك */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-base font-black text-foreground">
+              <CalendarDays className="h-5 w-5 text-gold" />
+              جلساتك القادمة وتسجيلاتك
+            </h2>
+            {upcomingMySessions.length > 0 && (
+              <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-[11px] font-extrabold text-gold-deep dark:text-gold">
+                {upcomingMySessions.length}
+              </span>
+            )}
+          </div>
+
+          {upcomingMySessions.length === 0 ? (
+            <div className="rounded-3xl border border-dashed border-border bg-card/60 p-6 text-center space-y-2">
+              <p className="text-sm font-bold text-foreground">لم تسجّل في أي ورشة قادمة بعد</p>
+              <p className="text-xs text-muted-foreground">
+                سجّل في الورش المفتوحة أدناه وستظهر مواعيدها وروابط جروباتها هنا فورًا.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {upcomingMySessions.map((reg) => {
+                const s = reg.session;
+                const sState = getSessionState(s, now);
+                const label = sessionDisplayName(s, s.activity.type);
+                const wa = s.whatsappUrl || s.activity.whatsappUrl;
+                const tg = s.telegramUrl || s.activity.telegramUrl;
+                const isRegistered = reg.status === "REGISTERED";
+
+                return (
+                  <div
+                    key={reg.id}
+                    className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs transition hover:border-gold/40"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-muted-foreground truncate">
+                          {ACTIVITY_TYPE_ICONS[s.activity.type]} {s.activity.title}
+                        </span>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                            sState === "ONGOING"
+                              ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300"
+                              : isRegistered
+                                ? "bg-gold/15 text-gold-deep dark:text-gold"
+                                : "bg-amber-500/15 text-amber-600 dark:text-amber-300"
+                          }`}
+                        >
+                          {sState === "ONGOING"
+                            ? "جارية الآن ●"
+                            : isRegistered
+                              ? "مقعدك مؤكد ✓"
+                              : `قائمة الانتظار #${reg.waitlistOrder ?? ""}`}
+                        </span>
+                      </div>
+
+                      <Link
+                        href={`/sessions/${s.id}`}
+                        className="block text-sm font-extrabold text-foreground hover:text-gold-deep dark:hover:text-gold"
+                      >
+                        {label}
+                      </Link>
+
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-gold" />
+                          {formatCairoDate(s.startsAt, {
+                            weekday: "short",
+                            day: "numeric",
+                            month: "short",
+                            hour: "numeric",
+                            minute: "2-digit",
+                            hour12: true,
+                          })}
+                        </span>
+                        {s.location && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="h-3.5 w-3.5 text-gold" />
+                            {s.location}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <Link
+                        href={`/sessions/${s.id}`}
+                        className="inline-flex h-9 flex-1 items-center justify-center rounded-xl border border-border bg-muted/50 px-3 text-xs font-bold text-foreground hover:border-gold/40"
+                      >
+                        تفاصيل الجلسة
+                      </Link>
+                      {isRegistered && wa && (
+                        <a
+                          href={wa}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-bold text-white hover:bg-emerald-700"
+                        >
+                          <WhatsAppIcon className="h-3.5 w-3.5" />
+                          واتساب
+                        </a>
+                      )}
+                      {isRegistered && tg && (
+                        <a
+                          href={tg}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-700"
+                        >
+                          <TelegramIcon className="h-3.5 w-3.5" />
+                          تليجرام
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </section>
+
+        {/* 4) الورش المفتوحة للتسجيل الآن */}
+        {openActivities.length > 0 && (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-base font-black text-foreground">
+                <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+                مفتوح للتسجيل الآن
+              </h2>
+              <Link href="/activities" className="text-xs font-bold text-gold-deep dark:text-gold hover:underline">
+                عرض الكل ←
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {openActivities.map(({ activity: a, session: s }) => (
+                <Link
+                  key={a.id}
+                  href={`/sessions/${s.id}`}
+                  className="group flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs transition hover:border-gold/45"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="truncate text-sm font-extrabold text-foreground group-hover:text-gold-deep dark:group-hover:text-gold">
+                      {ACTIVITY_TYPE_ICONS[a.type]} {a.title}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {s.title} ·{" "}
+                      {formatCairoDate(s.startsAt, { day: "numeric", month: "long" })}
+                    </p>
+                  </div>
+                  <span className="shrink-0 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-extrabold text-emerald-600 dark:text-emerald-300">
+                    سجّل الآن
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* 5) إعلانات واستبيانات المنصة الرسمية (بدون منشورات الطلاب الفارغة) */}
+        {formattedCommitteePosts.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="text-base font-black text-foreground">إعلانات واستبيانات المنصة</h2>
+            <CommunityFeedView
+              studentPosts={[]}
+              committeePosts={formattedCommitteePosts}
+              currentUserId={user.id}
+              currentUserRole={user.role}
+              isStudent={true}
+              heartsVisible={heartsVisible}
+            />
+          </section>
+        )}
       </div>
     </StudentShell>
   );

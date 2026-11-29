@@ -25,58 +25,21 @@ export default async function ProfilePage() {
   const profile = user.profile!;
 
   const [
-    userRow,
     progress,
     rank,
     badges,
-    rewards,
-    questRows,
-    teamMembership,
     attendedHistory,
     avatarFramesVisible,
     heartsVisible,
     studentBadges,
   ] = await Promise.all([
-    db.user.findUnique({
-      where: { id: user.id },
-      select: {
-        avatarUrl: true,
-        avatarFrameId: true,
-        provider: true,
-        displayName: true,
-        username: true,
-        bio: true,
-        unexcusedAbsences: true,
-        attendanceRestricted: true,
-      },
-    }),
     getStudentProgress(user.id),
     getStudentRank(user.id),
     db.studentBadge.findMany({ where: { userId: user.id }, include: { badge: true }, orderBy: { awardedAt: "desc" } }),
-    db.studentReward.findMany({
-      where: { userId: user.id, revokedAt: null },
-      include: { reward: true },
-      orderBy: { awardedAt: "desc" },
-    }),
-    db.questProgress.findMany({
-      where: { userId: user.id },
-      include: { quest: true },
-    }),
-    db.teamMember.findFirst({
-      where: { userId: user.id },
-      include: {
-        team: {
-          include: {
-            _count: { select: { members: true } },
-            achievements: { orderBy: { awardedAt: "desc" }, take: 3 },
-          },
-        },
-      },
-    }),
     db.registration.findMany({
       where: { userId: user.id },
       include: {
-        attendance: true,
+        attendance: { where: { present: true }, select: { present: true } },
         session: {
           select: {
             id: true,
@@ -94,7 +57,19 @@ export default async function ProfilePage() {
     getStudentBadges(user),
   ]);
 
-  const activeQuests = questRows.filter((q) => q.quest.active);
+  const userRow = {
+    avatarUrl: user.avatarUrl,
+    avatarFrameId: user.avatarFrameId,
+    provider: user.provider,
+    displayName: user.displayName,
+    username: user.username,
+    bio: user.bio,
+    unexcusedAbsences: user.unexcusedAbsences ?? 0,
+    attendanceRestricted: user.attendanceRestricted ?? false,
+  };
+  const rewards: never[] = [];
+  const activeQuests: never[] = [];
+  const teamMembership = null;
   const attendedList = attendedHistory.filter((r) => r.attendance.some((a: { present: boolean }) => a.present));
   const accountFlair = getAccountFlair(progress.level);
 

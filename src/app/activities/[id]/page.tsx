@@ -43,7 +43,7 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
   // كل جلسة بحالتها وقرار تسجيلها
   const sessions = activity.sessions.map((s) => {
     const state = getSessionState(s, now);
-    const registered = s.registrations.length;
+    const registered = s.registeredCount ?? 0;
     const decision = decideRegistration({
       session: {
         registrationOpensAt: s.registrationOpensAt,
@@ -67,12 +67,13 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
   const totalSeats = sessions.reduce((sum, s) => sum + s.seats, 0);
   const totalRegistered = sessions.reduce((sum, s) => sum + s.registered, 0);
 
-  const unverified = await getUnverifiedSessionUser();
-  if (unverified) {
-    redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
-  }
-
   const user = await getCurrentUser();
+  if (!user) {
+    const unverified = await getUnverifiedSessionUser();
+    if (unverified) {
+      redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
+    }
+  }
   const isStudent = !!user && user.role === "STUDENT";
 
   let shellUser: {
@@ -104,7 +105,15 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
     pendingCount = badges.pendingCount;
   }
 
-  const isRegisteredForActivity = !!user && activity.sessions.some((s) => s.registrations.some((r) => r.userId === user.id));
+  const sessionIds = activity.sessions.map((s) => s.id);
+  const myRegInActivity =
+    user && sessionIds.length > 0
+      ? await db.registration.findFirst({
+          where: { userId: user.id, sessionId: { in: sessionIds }, status: "REGISTERED" },
+          select: { id: true },
+        })
+      : null;
+  const isRegisteredForActivity = Boolean(myRegInActivity);
 
   const detailContent = (
     <>

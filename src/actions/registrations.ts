@@ -7,6 +7,7 @@
 
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { db } from "@/lib/db";
 import { requireStudentAction, requireActionUser, getCurrentUser } from "@/lib/auth";
 import { logAudit } from "@/lib/platform";
@@ -16,6 +17,10 @@ import { isValidArabicFullName, normalizePhone } from "@/lib/validation";
 import { decideRegistration, waitlistAvailable, getSessionState } from "@/lib/activities";
 
 function refresh(sessionId: string, activityId?: string, externalToken?: string | null) {
+  purgeCacheTag("activities");
+  purgeCacheTag(`session-${sessionId}`);
+  if (activityId) purgeCacheTag(`activity-${activityId}`);
+  if (externalToken) purgeCacheTag(`ext-${externalToken}`);
   revalidatePath(`/sessions/${sessionId}`);
   if (externalToken) revalidatePath(`/r/${externalToken}`);
   if (activityId) revalidatePath(`/activities/${activityId}`);

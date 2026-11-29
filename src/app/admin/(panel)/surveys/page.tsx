@@ -1,3 +1,4 @@
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import { BarChart3 } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
@@ -74,6 +75,7 @@ export default async function AdminSurveysPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      <AdminSectionTabs tabs={[{ label: "منشورات المجتمع", href: "/admin/community", exact: true }, { label: "الاستبيانات", href: "/admin/surveys" }, { label: "الإشعارات", href: "/admin/notifications" }]} />
       <div>
         <div className="flex items-center gap-2.5">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gold/15 text-gold border border-gold/30">

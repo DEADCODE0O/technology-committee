@@ -26,12 +26,6 @@ export function AnalyticsNavTabs() {
       exact: false,
     },
     {
-      label: "بوصلة الرغبات والتوجهات",
-      href: "/admin/analytics/demands",
-      icon: <Compass className="h-4 w-4" />,
-      exact: false,
-    },
-    {
       label: "محاكي المفاضلة والقرارات",
       href: "/admin/analytics/decisions",
       icon: <Scale className="h-4 w-4" />,

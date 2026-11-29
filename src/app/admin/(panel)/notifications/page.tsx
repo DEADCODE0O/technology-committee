@@ -1,3 +1,4 @@
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { canUser, MODULES } from "@/lib/permissions";
@@ -28,6 +29,7 @@ export default async function AdminNotificationsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <AdminSectionTabs tabs={[{ label: "منشورات المجتمع", href: "/admin/community", exact: true }, { label: "الاستبيانات", href: "/admin/surveys" }, { label: "الإشعارات", href: "/admin/notifications" }]} />
       <div>
         <h1 className="text-2xl font-extrabold text-zinc-50">الإشعارات</h1>
         <p className="mt-1 text-sm leading-6 text-zinc-500">

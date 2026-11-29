@@ -10,7 +10,6 @@ import { AttendanceBoard, type AttendanceRowData } from "@/components/admin/atte
 import { getSessionState, decideRegistration, sessionDisplayName, parseFormFieldOptions } from "@/lib/activities";
 import { ACTIVITY_TYPE_ICONS, ACTIVITY_TYPE_LABELS, ACTIVITY_TYPE_SESSION_WORD } from "@/lib/constants";
 import { formatCairoDate } from "@/lib/dates";
-import { SessionTeamsManager } from "@/components/admin/session-teams-manager";
 import { WhatsAppIcon, TelegramIcon } from "@/components/platform/community-links-card";
 import { ImageWithPreview } from "@/components/admin/image-preview-modal";
 import { SessionIntakeExplorer } from "@/components/admin/session-intake-explorer";
@@ -64,38 +63,6 @@ export default async function AdminSessionPage({
     seats: session.seats,
   });
 
-  const teams = await db.team.findMany({
-    where: { sessionId: session.id },
-    include: {
-      members: {
-        include: {
-          user: {
-            include: { profile: true },
-          },
-        },
-      },
-    },
-    orderBy: { createdAt: "asc" },
-  });
-
-  const candidateStudents = session.registrations
-    .filter((r) => r.status === "REGISTERED" && r.userId)
-    .map((r) => {
-      const attended = r.attendance.some((a) => a.sessionId === session.id && a.present);
-      const teamMembership = teams.find((t) => t.members.some((m) => m.userId === r.userId));
-      return {
-        userId: r.userId!,
-        fullName: r.fullName,
-        email: r.email,
-        phone: r.phone,
-        gender: r.gender,
-        grade: r.grade,
-        section: r.section,
-        attended,
-        teamId: teamMembership?.id ?? null,
-      };
-    });
-
   // بيانات حقول الاستمارة
   const formFields = await db.formField.findMany({
     where: { activityId: activity.id },
@@ -115,10 +82,9 @@ export default async function AdminSessionPage({
       label: needsPostSessionReport ? "المستندات والتقرير ⚠️" : "المستندات والتقرير 📄",
     },
     ...(formFields.length > 0
-      ? [{ key: "intake", label: "🎯 استكشاف الاستجابات والمواهب" }]
+      ? [{ key: "intake", label: "🎯 الاستجابات" }]
       : []),
     { key: "attendance", label: "الحضور وQR" },
-    { key: "teams", label: `فرق الورشة (${teams.length})` },
   ];
   const activeTab = TABS.some((t) => t.key === tab) ? (tab as string) : "details";
   const docSource = activeTab === "documents" ? await loadSessionDocSource(session.id) : null;
@@ -210,22 +176,22 @@ export default async function AdminSessionPage({
                 src={session.image || activity.image}
                 alt={session.title || activity.title}
                 title={`صورة الجلسة: ${session.title || activity.title}`}
-                className="group relative w-36 aspect-video overflow-hidden rounded-2xl border border-white/10 cursor-pointer shadow-lg bg-black/40"
+                className="group relative w-36 aspect-video overflow-hidden rounded-2xl border border-border cursor-pointer shadow-lg bg-black/40"
                 imgClassName="h-full w-full object-cover object-center transition-transform group-hover:scale-105"
               />
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <Link href={`/admin/activities/${activity.id}`} className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-zinc-500 hover:text-gold-light">
+            <Link href={`/admin/activities/${activity.id}`} className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-gold-light">
               ← {activity.title}
             </Link>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xl">{ACTIVITY_TYPE_ICONS[activity.type]}</span>
-            <h1 className="text-2xl font-extrabold text-zinc-50">{sessionLabel}</h1>
+            <h1 className="text-2xl font-extrabold text-foreground">{sessionLabel}</h1>
             <span className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
               state === "ONGOING" ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
-              : state === "UPCOMING" ? "border border-white/10 bg-white/[0.03] text-zinc-400"
-              : "border border-white/10 bg-white/[0.02] text-zinc-500"
+              : state === "UPCOMING" ? "border border-border bg-muted/35 text-muted-foreground"
+              : "border border-border bg-muted/35 text-muted-foreground"
             }`}>
               {state === "ONGOING" ? "جارية الآن" : state === "UPCOMING" ? "قادمة" : "منتهية"}
             </span>
@@ -267,7 +233,7 @@ export default async function AdminSessionPage({
               </a>
             )}
           </div>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>{formatCairoDate(session.startsAt, { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true })}</span>
             {session.location && <span>📍 {session.location}</span>}
             <span>👥 {registeredCount}/{session.seats}</span>
@@ -329,7 +295,7 @@ export default async function AdminSessionPage({
       )}
 
       {/* التابات */}
-      <nav className="flex flex-wrap gap-2 border-b border-white/[0.06] pb-3" role="tablist">
+      <nav className="flex flex-wrap gap-2 border-b border-border pb-3" role="tablist">
         {TABS.map((t) => (
           <Link
             key={t.key}
@@ -339,7 +305,7 @@ export default async function AdminSessionPage({
             className={`inline-flex h-10 items-center rounded-xl px-4 text-xs font-extrabold transition-colors ${
               activeTab === t.key
                 ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
-                : "border border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:text-zinc-200"
+                : "border border-border bg-muted/35 text-muted-foreground hover:text-foreground/90"
             }`}
           >
             {t.label}
@@ -360,7 +326,7 @@ export default async function AdminSessionPage({
             defaultLocation={session.location ?? ""}
           />
         ) : (
-          <p className="rounded-2xl border border-white/[0.07] bg-surface p-6 text-center text-sm text-zinc-500">
+          <p className="rounded-2xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">
             صلاحية العرض فقط — بيانات الجلسة تحتاج صلاحية الإدارة
           </p>
         )
@@ -374,7 +340,7 @@ export default async function AdminSessionPage({
 
       {activeTab === "participants" && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-bold text-zinc-500">كشف النادي = المشاركون الفعليون المرسلون للنادي قبل النشاط (بحالة الحضور النهائية)</p>
+          <p className="text-xs font-bold text-muted-foreground">كشف النادي = المشاركون الفعليون المرسلون للنادي قبل النشاط (بحالة الحضور النهائية)</p>
           <ManifestExportButton sessionId={session.id} activityTitle={`${activity.title} — ${session.title}`} />
         </div>
       )}
@@ -424,46 +390,6 @@ export default async function AdminSessionPage({
           sessionState={state}
           rows={attendanceRows}
           canManage={canAttendance}
-        />
-      )}
-
-      {activeTab === "teams" && (
-        <SessionTeamsManager
-          sessionId={session.id}
-          activityId={activity.id}
-          sessionTitle={sessionLabel}
-          activityTitle={activity.title}
-          teams={teams.map((t) => ({
-            id: t.id,
-            name: t.name,
-            description: t.description,
-            color: t.color,
-            icon: t.icon,
-            whatsappUrl: t.whatsappUrl,
-            telegramUrl: t.telegramUrl,
-            members: t.members.map((m) => ({
-              userId: m.userId,
-              role: m.role,
-              user: {
-                id: m.user.id,
-                displayName: m.user.displayName,
-                email: m.user.email,
-                level: 1,
-                avatarUrl: m.user.avatarUrl,
-                avatarFrameId: m.user.avatarFrameId,
-                profile: m.user.profile
-                  ? {
-                      fullName: m.user.profile.fullName,
-                      phone: m.user.profile.phone,
-                      gender: m.user.profile.gender,
-                      grade: m.user.profile.grade,
-                      section: m.user.profile.section,
-                    }
-                  : null,
-              },
-            })),
-          }))}
-          candidates={candidateStudents}
         />
       )}
     </div>

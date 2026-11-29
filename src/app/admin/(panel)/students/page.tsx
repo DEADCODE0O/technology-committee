@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { SuspendToggle, ImpersonateStudentButton, VerifyStudentDirectlyButton, ResendStudentOtpButton } from "@/components/admin/student-actions";
 import { ContactsExportModal } from "@/components/admin/contacts-export-modal";
 import { AvatarWithFrame } from "@/components/ui/avatar-with-frame";
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -116,17 +117,25 @@ export default async function AdminStudentsPage({
     return `/api/admin/students/export${params.toString() ? `?${params.toString()}` : ""}`;
   };
 
+  const hasAdvancedFilter = Boolean(grade || section || gender || status || attendance || talent || minPoints);
+
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
+    <div className="mx-auto max-w-7xl space-y-5">
+      <AdminSectionTabs
+        tabs={[
+          { label: "شؤون الطلاب", href: "/admin/students", exact: true },
+          { label: "بنك المواهب", href: "/admin/talents" },
+        ]}
+      />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-        <h1 className="text-2xl font-extrabold text-zinc-50">إدارة الطلاب</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          <Users className="inline h-4 w-4 text-gold/60" /> {total.toLocaleString("ar-EG")} طالبًا مطابقًا — ابحث بالاسم أو الهاتف أو البريد أو الكود، وصنّف بالفرقة والشعبة والجنس والحضور والمواهب والتفوق
-        </p>
+          <h1 className="text-2xl font-extrabold text-foreground">إدارة الطلاب</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            <Users className="inline h-4 w-4 text-gold/70" /> {total.toLocaleString("ar-EG")} طالبًا مطابقًا
+          </p>
         </div>
         {canManage && (
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <ContactsExportModal
               currentFilters={{
                 q,
@@ -136,86 +145,96 @@ export default async function AdminStudentsPage({
                 status,
               }}
             />
-            <a href={buildExportHref()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-gold/30 bg-gold/[0.08] px-4 text-xs font-extrabold text-gold-light hover:bg-gold/[0.14]">
+            <a href={buildExportHref()} className="inline-flex h-10 items-center gap-2 rounded-xl border border-gold/30 bg-gold/[0.08] px-4 text-xs font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.14]">
               <Download className="h-4 w-4" />
-              تصدير النتائج Excel
+              تصدير Excel
             </a>
           </div>
         )}
       </div>
 
-      {/* البحث والفلاتر */}
-      <form method="GET" action="/admin/students" className="grid grid-cols-1 gap-3 rounded-3xl border border-white/[0.06] bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2 lg:col-span-2">
-          <label className="mb-1.5 block text-xs font-bold text-zinc-500">بحث</label>
-          <div className="relative">
-            <Search className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600" />
-            <Input name="q" defaultValue={q} placeholder="اسم / هاتف / بريد / كود..." className="h-11 rounded-xl pe-9" />
+      {/* بحث فوري + فلاتر متقدمة قابلة للطي على الموبايل */}
+      <form method="GET" action="/admin/students" className="rounded-3xl border border-border bg-card p-4 space-y-3 shadow-2xs">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input name="q" defaultValue={q} placeholder="ابحث بالاسم، الهاتف، البريد، أو الكود..." className="h-11 rounded-xl pe-9" />
           </div>
-        </div>
-        <FilterSelect name="grade" label="الفرقة" value={grade} options={GRADES.map((g) => ({ value: g.value, label: g.label }))} />
-        <FilterSelect name="section" label="الشعبة" value={section} options={SECTIONS.map((s) => ({ value: s.value, label: s.label }))} />
-        <FilterSelect name="gender" label="الجنس" value={gender} options={GENDERS.map((g) => ({ value: g.value, label: g.label }))} />
-        <FilterSelect
-          name="attendance"
-          label="الحضور"
-          value={attendance}
-          options={[
-            { value: "ATTENDED", label: "حضروا ورشة واحدة على الأقل" },
-            { value: "NOT_ATTENDED", label: "لم يحضروا أي ورشة" },
-          ]}
-        />
-        <FilterSelect
-          name="talent"
-          label="المواهب"
-          value={talent}
-          options={[
-            { value: "HAS", label: "لديهم مواهب" },
-            { value: "VERIFIED", label: "مواهب موثقة (الموهوبون)" },
-            { value: "NONE", label: "بدون مواهب" },
-          ]}
-        />
-        <div>
-          <label className="mb-1.5 block text-xs font-bold text-zinc-500">المتفوقون (نقاط ≥)</label>
-          <Input dir="ltr" name="minPoints" type="number" min={1} defaultValue={minPoints || ""} placeholder="مثال: 100" className="h-11 rounded-xl text-start" />
-        </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-bold text-zinc-500">الحالة</label>
-          <input type="hidden" name="status" value={status} id="status-hidden" />
-          <SelectStatusParam defaultValue={status} />
-        </div>
-        <div className="flex items-end">
-          <Button type="submit" className="h-11 w-full rounded-xl bg-gradient-to-b from-gold-light to-gold px-5 text-xs font-extrabold text-night">
-            تطبيق الفلاتر
+          <Button type="submit" className="h-11 shrink-0 rounded-xl bg-gradient-to-b from-gold-light to-gold px-6 text-xs font-extrabold text-night">
+            بحث وتطبيق
           </Button>
         </div>
+
+        <details open={hasAdvancedFilter} className="group">
+          <summary className="cursor-pointer select-none text-xs font-bold text-muted-foreground hover:text-foreground">
+            فلاتر متقدمة (الفرقة · الشعبة · الجنس · الحضور · المواهب · النقاط)
+            {hasAdvancedFilter && (
+              <span className="ms-2 rounded-full bg-gold/15 px-2 py-0.5 text-[10px] font-black text-gold-deep dark:text-gold">
+                مفعّلة
+              </span>
+            )}
+          </summary>
+          <div className="mt-3 grid grid-cols-1 gap-3 border-t border-border pt-3 sm:grid-cols-2 lg:grid-cols-4">
+            <FilterSelect name="grade" label="الفرقة" value={grade} options={GRADES.map((g) => ({ value: g.value, label: g.label }))} />
+            <FilterSelect name="section" label="الشعبة" value={section} options={SECTIONS.map((s) => ({ value: s.value, label: s.label }))} />
+            <FilterSelect name="gender" label="الجنس" value={gender} options={GENDERS.map((g) => ({ value: g.value, label: g.label }))} />
+            <FilterSelect
+              name="attendance"
+              label="الحضور"
+              value={attendance}
+              options={[
+                { value: "ATTENDED", label: "حضروا ورشة واحدة على الأقل" },
+                { value: "NOT_ATTENDED", label: "لم يحضروا أي ورشة" },
+              ]}
+            />
+            <FilterSelect
+              name="talent"
+              label="المواهب"
+              value={talent}
+              options={[
+                { value: "HAS", label: "لديهم مواهب" },
+                { value: "VERIFIED", label: "مواهب موثقة (الموهوبون)" },
+                { value: "NONE", label: "بدون مواهب" },
+              ]}
+            />
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-muted-foreground">المتفوقون (نقاط ≥)</label>
+              <Input dir="ltr" name="minPoints" type="number" min={1} defaultValue={minPoints || ""} placeholder="مثال: 100" className="h-11 rounded-xl text-start" />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-bold text-muted-foreground">الحالة</label>
+              <input type="hidden" name="status" value={status} id="status-hidden" />
+              <SelectStatusParam defaultValue={status} />
+            </div>
+          </div>
+        </details>
       </form>
 
       {/* الجدول */}
       {students.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-gold/15 bg-white/[0.01] px-6 py-16 text-center">
-          <p className="text-lg font-bold text-zinc-300">مفيش نتائج</p>
-          <p className="mt-2 text-sm text-zinc-500">جرب كلمات بحث مختلفة أو شيل الفلاتر</p>
+        <div className="rounded-3xl border border-dashed border-gold/15 bg-muted/35 px-6 py-16 text-center">
+          <p className="text-lg font-bold text-foreground/80">مفيش نتائج</p>
+          <p className="mt-2 text-sm text-muted-foreground">جرب كلمات بحث مختلفة أو شيل الفلاتر</p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-3xl border border-white/[0.06]">
+        <div className="overflow-hidden rounded-3xl border border-border">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-sm">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-white/[0.02] text-xs">
-                  <th className="px-4 py-3.5 text-start font-bold text-zinc-500">الطالب</th>
-                  <th className="px-4 py-3.5 text-start font-bold text-zinc-500">التواصل</th>
-                  <th className="px-4 py-3.5 text-start font-bold text-zinc-500">الفرقة / الشعبة</th>
-                  <th className="px-4 py-3.5 text-start font-bold text-zinc-500">النشاط</th>
-                  <th className="px-4 py-3.5 text-start font-bold text-zinc-500">الحالة</th>
-                  <th className="px-4 py-3.5 text-start font-bold text-zinc-500"></th>
+                <tr className="border-b border-border bg-muted/35 text-xs">
+                  <th className="px-4 py-3.5 text-start font-bold text-muted-foreground">الطالب</th>
+                  <th className="px-4 py-3.5 text-start font-bold text-muted-foreground">التواصل</th>
+                  <th className="px-4 py-3.5 text-start font-bold text-muted-foreground">الفرقة / الشعبة</th>
+                  <th className="px-4 py-3.5 text-start font-bold text-muted-foreground">النشاط</th>
+                  <th className="px-4 py-3.5 text-start font-bold text-muted-foreground">الحالة</th>
+                  <th className="px-4 py-3.5 text-start font-bold text-muted-foreground"></th>
                 </tr>
               </thead>
               <tbody>
                 {students.map((s) => {
                   const points = s.pointEvents.reduce((sum, e) => sum + e.points, 0);
                   return (
-                    <tr key={s.id} className="border-b border-white/[0.04] transition-colors hover:bg-white/[0.02]">
+                    <tr key={s.id} className="border-b border-white/[0.04] transition-colors hover:bg-muted/35">
                       <td className="px-4 py-3.5">
                         <Link href={`/admin/students/${s.id}`} className="group flex items-center gap-3">
                           <AvatarWithFrame
@@ -225,12 +244,12 @@ export default async function AdminStudentsPage({
                             size="xs"
                           />
                           <div className="min-w-0">
-                            <p className="truncate font-bold text-zinc-100 group-hover:text-gold-light">{s.profile?.fullName ?? s.email}</p>
+                            <p className="truncate font-bold text-foreground group-hover:text-gold-light">{s.profile?.fullName ?? s.email}</p>
                             {s.profile?.studentCode && <p className="text-[10px] text-zinc-600" dir="ltr">كود: {s.profile.studentCode}</p>}
                           </div>
                         </Link>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-zinc-400">
+                      <td className="px-4 py-3.5 text-xs text-muted-foreground">
                         <p dir="ltr" className="text-start">{s.profile?.phone ?? "—"}</p>
                         <p dir="ltr" className="truncate text-start text-zinc-600">
                           {s.email}
@@ -260,7 +279,7 @@ export default async function AdminStudentsPage({
                           )}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 text-xs text-zinc-400">
+                      <td className="px-4 py-3.5 text-xs text-muted-foreground">
                         {GRADE_LABELS[s.profile?.grade ?? ""] ?? "—"}
                         <span className="text-zinc-600"> / {SECTION_LABELS[s.profile?.section ?? ""] ?? "—"}</span>
                         <p className="text-zinc-600">{GENDER_LABELS[s.profile?.gender ?? ""] ?? ""}</p>
@@ -325,7 +344,7 @@ export default async function AdminStudentsPage({
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-2">
           {page > 1 && (
-            <Link href={buildHref({ page: page - 1 })} className="flex h-10 items-center gap-1 rounded-xl border border-white/[0.1] px-4 text-xs font-bold text-zinc-300 hover:border-gold/30">
+            <Link href={buildHref({ page: page - 1 })} className="flex h-10 items-center gap-1 rounded-xl border border-white/[0.1] px-4 text-xs font-bold text-foreground/80 hover:border-gold/30">
               <ChevronRight className="h-4 w-4" />
               السابق
             </Link>
@@ -334,7 +353,7 @@ export default async function AdminStudentsPage({
             {page} / {totalPages}
           </span>
           {page < totalPages && (
-            <Link href={buildHref({ page: page + 1 })} className="flex h-10 items-center gap-1 rounded-xl border border-white/[0.1] px-4 text-xs font-bold text-zinc-300 hover:border-gold/30">
+            <Link href={buildHref({ page: page + 1 })} className="flex h-10 items-center gap-1 rounded-xl border border-white/[0.1] px-4 text-xs font-bold text-foreground/80 hover:border-gold/30">
               التالي
               <ChevronLeft className="h-4 w-4" />
             </Link>
@@ -348,7 +367,7 @@ export default async function AdminStudentsPage({
 function FilterSelect({ name, label, value, options }: { name: string; label: string; value: string; options: { value: string; label: string }[] }) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-bold text-zinc-500">{label}</label>
+      <label className="mb-1.5 block text-xs font-bold text-muted-foreground">{label}</label>
       <input type="hidden" name={name} value={value} id={`${name}-hidden`} />
       <FilterSelectProxy selectName={name} value={value} options={options} />
     </div>

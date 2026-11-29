@@ -3,15 +3,16 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { logAudit } from "@/lib/platform";
+import { purgeCacheTag } from "@/lib/cache/data-cache";
+import { deleteSupabaseStorageObjects } from "@/lib/supabase/storage";
 import { rateLimit, clientIp, waitMessage } from "@/lib/rate-limit";
 
 // ═══════════════════════════════════════════════════════════════
-//  POST /api/profile/upload-avatar — رفع صورة شخصية للطالب
-//  تدعم الرفع المباشر وتعمل على Supabase Storage أو uploads/ محلياً
+//  POST /api/profile/upload-avatar — رفع صورة شخصية مضغوطة للطالب
+//  حد أقصى 150KB (WebP 256×256) + حذف الصيغ القديمة لحماية باقة Supabase المجانية
 // ═══════════════════════════════════════════════════════════════
 
-const MAX_SIZE = 1.5 * 1024 * 1024; // 1.5MB حد أقصى (العميل يقوم بالضغط المسبق إلى 25-35KB WebP)
+const MAX_SIZE = 150 * 1024; // 150KB حد أقصى (العميل يضغطها إلى ~15-30KB WebP)
 
 const SIGNATURES = [
   { ext: "webp", mime: "image/webp", bytes: [0x52, 0x49, 0x46, 0x46] },
@@ -59,7 +60,7 @@ export async function POST(req: NextRequest) {
 
   if (file.size <= 0 || file.size > MAX_SIZE) {
     return NextResponse.json(
-      { error: "حجم الصورة يجب ألا يتجاوز 1.5 ميجابايت لحماية خطة التخزين المجانية" },
+      { error: "حجم الصورة يجب ألا يتجاوز 150 كيلوبايت لحماية خطة التخزين المجانية" },
       { status: 400 }
     );
   }
@@ -102,6 +103,12 @@ export async function POST(req: NextRequest) {
       );
 
       if (res.ok) {
+        // حذف أي صيغ سابقة لنفس الطالب من Supabase Storage (مثل png/jpg قديمة) لمنع تراكم ملفات يتيمة
+        const oldPaths = (["webp", "jpg", "png", "gif"] as const)
+          .filter((ext) => ext !== detected.ext)
+          .map((ext) => `user-avatars/${userFileBase}.${ext}`);
+        await deleteSupabaseStorageObjects(oldPaths, bucket).catch(() => {});
+
         // نضع معامل كاش بستر حتى يتم تحديث الصورة فوراً في المتصفح
         finalUrl = `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/${bucket}/${storagePath}?v=${timestamp}`;
       }
@@ -141,15 +148,7 @@ export async function POST(req: NextRequest) {
     where: { id: user.id },
     data: { avatarUrl: finalUrl },
   });
-
-  await logAudit({
-    actor: user,
-    action: "AVATAR_IMAGE_UPDATED",
-    entity: "USER",
-    entityId: user.id,
-    summary: "رفع صورة شخصية مخصصة ومضغوطة بنجاح",
-    details: { url: finalUrl, sizeBytes: bytes.length, format: detected.ext },
-  });
+  purgeCacheTag(`user-${user.id}`);
 
   return NextResponse.json({
     ok: true,

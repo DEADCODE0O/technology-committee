@@ -1,3 +1,4 @@
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import { ScrollText, User as UserIcon, FolderKanban, Zap, Settings as SettingsIcon, Palette, GraduationCap, UserCog, ClipboardList, Undo2, Ban, ClipboardCheck, MessagesSquare, Trophy, Swords, Rocket, Search, X } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
@@ -254,6 +255,7 @@ export default async function AdminAuditPage({
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
+      <AdminSectionTabs tabs={[{ label: "إعدادات المنصة", href: "/admin/settings", exact: true }, { label: "إدارة المشرفين", href: "/admin/admins" }, { label: "سجل التدقيق", href: "/admin/audit" }]} />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-foreground">
@@ -289,44 +291,44 @@ export default async function AdminAuditPage({
       </div>
 
       {/* ── الفلاتر ── */}
-      <form method="GET" className="grid gap-3 rounded-3xl border border-white/[0.08] bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="فلاتر التدقيق">
+      <form method="GET" className="grid gap-3 rounded-3xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="فلاتر التدقيق">
         <div className="space-y-1">
-          <label htmlFor="f-q" className="text-[11px] font-extrabold text-zinc-400">بحث نصي</label>
-          <input id="f-q" name="q" defaultValue={f.q ?? ""} placeholder="ملخص · سبب · إجراء..." className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 text-sm" />
+          <label htmlFor="f-q" className="text-[11px] font-extrabold text-muted-foreground">بحث نصي</label>
+          <input id="f-q" name="q" defaultValue={f.q ?? ""} placeholder="ملخص · سبب · إجراء..." className="h-10 w-full rounded-lg border border-border bg-muted/35 px-3 text-sm" />
         </div>
         <div className="space-y-1">
-          <label htmlFor="f-actor" className="text-[11px] font-extrabold text-zinc-400">المنفّذ (بريد)</label>
-          <input id="f-actor" name="actor" dir="ltr" defaultValue={f.actor ?? ""} placeholder="admin@..." className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 text-start text-sm" />
+          <label htmlFor="f-actor" className="text-[11px] font-extrabold text-muted-foreground">المنفّذ (بريد)</label>
+          <input id="f-actor" name="actor" dir="ltr" defaultValue={f.actor ?? ""} placeholder="admin@..." className="h-10 w-full rounded-lg border border-border bg-muted/35 px-3 text-start text-sm" />
         </div>
         <div className="space-y-1">
-          <label htmlFor="f-action" className="text-[11px] font-extrabold text-zinc-400">الإجراء</label>
-          <input id="f-action" name="action" dir="ltr" defaultValue={f.action ?? ""} placeholder="TASK_PUBLISHED" className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 text-start text-sm" />
+          <label htmlFor="f-action" className="text-[11px] font-extrabold text-muted-foreground">الإجراء</label>
+          <input id="f-action" name="action" dir="ltr" defaultValue={f.action ?? ""} placeholder="TASK_PUBLISHED" className="h-10 w-full rounded-lg border border-border bg-muted/35 px-3 text-start text-sm" />
         </div>
         <div className="space-y-1">
-          <label htmlFor="f-entity" className="text-[11px] font-extrabold text-zinc-400">الكيان</label>
-          <select id="f-entity" name="entity" defaultValue={f.entity ?? ""} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-sm">
+          <label htmlFor="f-entity" className="text-[11px] font-extrabold text-muted-foreground">الكيان</label>
+          <select id="f-entity" name="entity" defaultValue={f.entity ?? ""} className="h-10 w-full rounded-lg border border-border bg-muted/35 px-2.5 text-sm">
             {FILTER_ENTITIES.map((e) => (
               <option key={e} value={e}>{e === "" ? "— الكل —" : e}</option>
             ))}
           </select>
         </div>
         <div className="space-y-1">
-          <label htmlFor="f-entityId" className="text-[11px] font-extrabold text-zinc-400">معرّف الكيان</label>
-          <input id="f-entityId" name="entityId" dir="ltr" defaultValue={f.entityId ?? ""} placeholder="cuid..." className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 text-start text-sm" />
+          <label htmlFor="f-entityId" className="text-[11px] font-extrabold text-muted-foreground">معرّف الكيان</label>
+          <input id="f-entityId" name="entityId" dir="ltr" defaultValue={f.entityId ?? ""} placeholder="cuid..." className="h-10 w-full rounded-lg border border-border bg-muted/35 px-3 text-start text-sm" />
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div className="space-y-1">
-            <label htmlFor="f-from" className="text-[11px] font-extrabold text-zinc-400">من تاريخ</label>
-            <input id="f-from" name="from" type="date" dir="ltr" defaultValue={f.from ?? ""} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-start text-sm" />
+            <label htmlFor="f-from" className="text-[11px] font-extrabold text-muted-foreground">من تاريخ</label>
+            <input id="f-from" name="from" type="date" dir="ltr" defaultValue={f.from ?? ""} className="h-10 w-full rounded-lg border border-border bg-muted/35 px-2.5 text-start text-sm" />
           </div>
           <div className="space-y-1">
-            <label htmlFor="f-to" className="text-[11px] font-extrabold text-zinc-400">إلى تاريخ</label>
-            <input id="f-to" name="to" type="date" dir="ltr" defaultValue={f.to ?? ""} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-start text-sm" />
+            <label htmlFor="f-to" className="text-[11px] font-extrabold text-muted-foreground">إلى تاريخ</label>
+            <input id="f-to" name="to" type="date" dir="ltr" defaultValue={f.to ?? ""} className="h-10 w-full rounded-lg border border-border bg-muted/35 px-2.5 text-start text-sm" />
           </div>
         </div>
         <div className="space-y-1">
-          <label htmlFor="f-success" className="text-[11px] font-extrabold text-zinc-400">الحالة</label>
-          <select id="f-success" name="success" defaultValue={f.success ?? ""} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-sm">
+          <label htmlFor="f-success" className="text-[11px] font-extrabold text-muted-foreground">الحالة</label>
+          <select id="f-success" name="success" defaultValue={f.success ?? ""} className="h-10 w-full rounded-lg border border-border bg-muted/35 px-2.5 text-sm">
             <option value="">— الكل —</option>
             <option value="1">ناجحة</option>
             <option value="0">فاشلة</option>
@@ -337,7 +339,7 @@ export default async function AdminAuditPage({
             <Search className="h-3.5 w-3.5" /> تصفية
           </button>
           {hasFilters && (
-            <a href="/admin/audit" className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/10 px-3 text-xs font-bold text-zinc-400 hover:border-red-400/30 hover:text-red-300">
+            <a href="/admin/audit" className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border px-3 text-xs font-bold text-muted-foreground hover:border-red-400/30 hover:text-red-300">
               <X className="h-3.5 w-3.5" /> مسح
             </a>
           )}
@@ -345,12 +347,12 @@ export default async function AdminAuditPage({
       </form>
 
       {logs.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-gold/15 bg-white/[0.01] px-6 py-16 text-center">
-          <p className="text-lg font-bold text-zinc-300">{hasFilters ? "لا نتائج مطابقة للفلاتر" : "السجل فاضي"}</p>
-          {hasFilters && <p className="mt-2 text-sm text-zinc-500">جرب تخفيف الفلاتر أو مسحها</p>}
+        <div className="rounded-3xl border border-dashed border-gold/15 bg-muted/35 px-6 py-16 text-center">
+          <p className="text-lg font-bold text-foreground/80">{hasFilters ? "لا نتائج مطابقة للفلاتر" : "السجل فاضي"}</p>
+          {hasFilters && <p className="mt-2 text-sm text-muted-foreground">جرب تخفيف الفلاتر أو مسحها</p>}
         </div>
       ) : (
-        <ol className="relative space-y-3 border-s border-white/[0.08] ps-5">
+        <ol className="relative space-y-3 border-s border-border ps-5">
           {logs.map((log) => {
             const undoable = isUndoableAction(log.action);
             const undone = undoneIds.has(log.id);
@@ -372,11 +374,11 @@ export default async function AdminAuditPage({
                     : !log.success
                       ? "border-red-400/25 bg-red-500/[0.04]"
                       : undone
-                        ? "border-white/[0.04] bg-white/[0.01] opacity-70"
-                        : "border-white/[0.06] bg-surface"
+                        ? "border-white/[0.04] bg-muted/35 opacity-70"
+                        : "border-border bg-surface"
                 }`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className={`min-w-0 flex-1 text-sm font-bold ${undone ? "text-zinc-500 line-through decoration-zinc-600" : "text-zinc-200"}`}>
+                    <p className={`min-w-0 flex-1 text-sm font-bold ${undone ? "text-muted-foreground line-through decoration-zinc-600" : "text-foreground/90"}`}>
                       {log.summary}
                     </p>
                     <div className="flex shrink-0 items-center gap-2">
@@ -385,12 +387,12 @@ export default async function AdminAuditPage({
                           ? "border-sky-400/30 bg-sky-400/[0.08] text-sky-300"
                           : !log.success
                             ? "border-red-400/30 bg-red-500/[0.06] text-red-300"
-                            : "border-white/10 bg-white/[0.02] text-zinc-500"
+                            : "border-border bg-muted/35 text-muted-foreground"
                       }`}>
                         {ACTION_LABELS[log.action] ?? log.action}
                       </span>
                       {undone && (
-                        <span className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] font-bold text-zinc-500">
+                        <span className="flex items-center gap-1 rounded-full border border-border bg-muted/35 px-2 py-0.5 text-[10px] font-bold text-muted-foreground">
                           <Ban className="h-3 w-3" /> مُتراجع عنها
                         </span>
                       )}
@@ -407,26 +409,26 @@ export default async function AdminAuditPage({
                   {hasDetails && (
                     <details className="mt-2">
                       <summary className="cursor-pointer text-[11px] font-extrabold text-gold/70 hover:text-gold">تفاصيل الحدث ▾</summary>
-                      <div className="mt-2 space-y-2 rounded-xl bg-black/30 p-3 text-[11px] leading-6 text-zinc-400">
-                        {log.reason && <p><span className="font-extrabold text-zinc-300">السبب:</span> {log.reason}</p>}
-                        {log.correlationId && <p dir="ltr"><span className="font-extrabold text-zinc-300">Correlation:</span> {log.correlationId}</p>}
-                        {log.entityId && <p dir="ltr"><span className="font-extrabold text-zinc-300">Entity ID:</span> {log.entityId}</p>}
+                      <div className="mt-2 space-y-2 rounded-xl bg-black/30 p-3 text-[11px] leading-6 text-muted-foreground">
+                        {log.reason && <p><span className="font-extrabold text-foreground/80">السبب:</span> {log.reason}</p>}
+                        {log.correlationId && <p dir="ltr"><span className="font-extrabold text-foreground/80">Correlation:</span> {log.correlationId}</p>}
+                        {log.entityId && <p dir="ltr"><span className="font-extrabold text-foreground/80">Entity ID:</span> {log.entityId}</p>}
                         {before !== null && (
                           <div>
                             <p className="font-extrabold text-red-300/80">قبل:</p>
-                            <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-white/[0.03] p-2 text-[10px] text-zinc-500">{JSON.stringify(before, null, 2)}</pre>
+                            <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-muted/35 p-2 text-[10px] text-muted-foreground">{JSON.stringify(before, null, 2)}</pre>
                           </div>
                         )}
                         {after !== null && (
                           <div>
                             <p className="font-extrabold text-emerald-300/80">بعد:</p>
-                            <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-white/[0.03] p-2 text-[10px] text-zinc-500">{JSON.stringify(after, null, 2)}</pre>
+                            <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-muted/35 p-2 text-[10px] text-muted-foreground">{JSON.stringify(after, null, 2)}</pre>
                           </div>
                         )}
                         {details !== null && (
                           <div>
-                            <p className="font-extrabold text-zinc-300">تفاصيل إضافية:</p>
-                            <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-white/[0.03] p-2 text-[10px] text-zinc-500">{JSON.stringify(details, null, 2)}</pre>
+                            <p className="font-extrabold text-foreground/80">تفاصيل إضافية:</p>
+                            <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-muted/35 p-2 text-[10px] text-muted-foreground">{JSON.stringify(details, null, 2)}</pre>
                           </div>
                         )}
                       </div>
@@ -442,7 +444,7 @@ export default async function AdminAuditPage({
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-3 text-xs">
           {page > 1 && (
-            <a href={keep({ page: String(page - 1) })} className="rounded-xl border border-white/[0.1] px-4 py-2 font-bold text-zinc-300 hover:border-gold/30">
+            <a href={keep({ page: String(page - 1) })} className="rounded-xl border border-white/[0.1] px-4 py-2 font-bold text-foreground/80 hover:border-gold/30">
               الأحدث
             </a>
           )}
@@ -450,7 +452,7 @@ export default async function AdminAuditPage({
             {page} / {totalPages}
           </span>
           {page < totalPages && (
-            <a href={keep({ page: String(page + 1) })} className="rounded-xl border border-white/[0.1] px-4 py-2 font-bold text-zinc-300 hover:border-gold/30">
+            <a href={keep({ page: String(page + 1) })} className="rounded-xl border border-white/[0.1] px-4 py-2 font-bold text-foreground/80 hover:border-gold/30">
               الأقدم
             </a>
           )}

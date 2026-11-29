@@ -1,3 +1,4 @@
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import Link from "next/link";
 import { Palette, Sparkles, EyeOff, Settings, Info, Compass, BarChart3 } from "lucide-react";
 import { db } from "@/lib/db";
@@ -80,6 +81,7 @@ export default async function AdminTalentsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
+      <AdminSectionTabs tabs={[{ label: "شؤون الطلاب", href: "/admin/students", exact: true }, { label: "بنك المواهب", href: "/admin/talents" }]} />
       {/* ترويسة الصفحة */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
