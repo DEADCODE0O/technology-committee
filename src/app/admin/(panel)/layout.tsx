@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   LogOut,
@@ -17,9 +18,15 @@ import { ADMIN_NAV_ITEMS, type AdminNavItem } from "@/components/admin/admin-nav
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
 
+  const hdrs = await headers();
+  const ua = hdrs.get("user-agent") || "";
+  const isAdminApk = /EBAppMode\/admin/i.test(ua);
+  const isStudentApk = /EBAppMode\/student/i.test(ua);
+
   // guard عام: أدمن أو تحويل
+  if (isStudentApk) redirect("/panel");
   if (!user) redirect("/login?returnTo=/admin");
-  if (!isAdminRole(user.role)) redirect("/panel");
+  if (!isAdminRole(user.role)) redirect(isAdminApk ? "/admin-only" : "/panel");
   await requireAdmin();
 
   // تصفية العناصر المتاحة للمشرف حسب الصلاحيات الدقيقة
@@ -63,14 +70,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
           {/* بيانات المشرف وأدوات الهيدر */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <Link
-              href="/panel"
-              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-gold/40 bg-gold/10 px-3 text-xs font-bold text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/20 shadow-sm"
-              title="الانتقال إلى منصة الطالب"
-            >
-              <GraduationCap className="h-4 w-4 text-gold" />
-              <span>منصة الطالب</span>
-            </Link>
+            {!isAdminApk && (
+              <Link
+                href="/panel"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-xl border border-gold/40 bg-gold/10 px-3 text-xs font-bold text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/20 shadow-sm"
+                title="الانتقال إلى منصة الطالب"
+              >
+                <GraduationCap className="h-4 w-4 text-gold" />
+                <span>منصة الطالب</span>
+              </Link>
+            )}
             <ThemeToggle />
             <div className="hidden text-end sm:block">
               <p className="max-w-[160px] truncate text-xs font-bold text-foreground/80" dir="ltr">

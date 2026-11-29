@@ -75,6 +75,46 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(cb);
   }
 
+  // 0.5) عزل صارم على مستوى السيرفر بين تطبيق الطلاب وتطبيق الإدارة (Native Android Super-Shell)
+  const ua = request.headers.get("user-agent") || "";
+  const appModeHeader = request.headers.get("x-eb-app-mode") || "";
+  const isStudentApk = appModeHeader === "student" || /EBAppMode\/student/i.test(ua);
+  const isAdminApk = appModeHeader === "admin" || /EBAppMode\/admin/i.test(ua);
+  const pathNow = request.nextUrl.pathname;
+
+  if (isStudentApk && (pathNow === "/admin" || pathNow.startsWith("/admin/"))) {
+    const dest = request.nextUrl.clone();
+    dest.pathname = "/panel";
+    dest.search = "";
+    return NextResponse.redirect(dest);
+  }
+
+  if (isAdminApk) {
+    const studentOnlyPrefixes = [
+      "/panel",
+      "/activities",
+      "/workshops",
+      "/tasks",
+      "/leaderboard",
+      "/community",
+      "/chat",
+      "/friends",
+      "/messages",
+      "/profile",
+      "/talents",
+      "/welcome",
+    ];
+    if (
+      pathNow === "/" ||
+      studentOnlyPrefixes.some((p) => pathNow === p || pathNow.startsWith(`${p}/`))
+    ) {
+      const dest = request.nextUrl.clone();
+      dest.pathname = "/admin";
+      dest.search = "";
+      return NextResponse.redirect(dest);
+    }
+  }
+
   // 1) تجاوز أي طلبات تحميل مسبق في الخلفية (Prefetch أو RSC navigation) لحماية Egress المصادقة تماماً
   const purpose =
     request.headers.get("purpose") ||

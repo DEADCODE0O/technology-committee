@@ -123,7 +123,7 @@ export function AvatarWithFrame({
       {frame && framesVisible !== false && (
         <div
           className={`avatar-frame-layer pointer-events-none absolute z-10 flex items-center justify-center select-none overflow-visible ${
-            frame.imageSrc ? "inset-[-36%]" : "inset-[-18%]"
+            frame.imageSrc ? "inset-[-22%]" : "inset-[-14%]"
           }`}
           aria-hidden="true"
         >

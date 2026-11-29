@@ -9,6 +9,7 @@
 
 import { toast } from "sonner";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { getAndroidAppMode } from "@/lib/native-download";
 
 export function GoogleButton({
   label,
@@ -34,7 +35,10 @@ export function GoogleButton({
         ? returnTo
         : "/panel";
     document.cookie = `oauth_return_to=${encodeURIComponent(safeReturnTo)}; max-age=600; path=/; SameSite=Lax`;
-    const callback = `${window.location.origin}/auth/callback`;
+    const appMode = getAndroidAppMode();
+    const callback = appMode
+      ? `${window.location.origin}/auth/callback?mobileApp=${appMode}`
+      : `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
