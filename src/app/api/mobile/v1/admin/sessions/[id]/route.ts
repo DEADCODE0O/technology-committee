@@ -6,6 +6,7 @@ import { getSessionState } from "@/lib/activities";
 import { externalLinkForToken } from "@/lib/automation/operations";
 import { groupParticipantsByDivision } from "@/lib/documents/divisions";
 import { loadSessionDocSource } from "@/lib/documents/server";
+import { resolveReportFields, resolveRequestFields } from "@/lib/documents/session-doc-builder";
 import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { jsonErr, jsonOk, requireMobileAdmin } from "@/lib/mobile-auth";
 
@@ -68,6 +69,9 @@ export async function GET(
   const presentCount = participants.filter((p) => p.present === true).length;
   const absentCount = participants.filter((p) => p.present === false).length;
 
+  const requestFields = resolveRequestFields(docSource);
+  const reportFields = resolveReportFields(docSource);
+
   return jsonOk({
     session: {
       id: session.id,
@@ -75,6 +79,7 @@ export async function GET(
       activityTitle: session.activity.title,
       activityType: session.activity.type,
       activityDescription: session.activity.description,
+      activityImage: session.activity.image,
       title: session.title,
       startsAt: session.startsAt.toISOString(),
       endsAt: session.endsAt?.toISOString() ?? null,
@@ -98,6 +103,8 @@ export async function GET(
     },
     participants,
     brandingDefaults: docSource.brandingDefaults,
+    requestFields,
+    reportFields,
     divisionsAll,
     divisionsAttended,
   });
