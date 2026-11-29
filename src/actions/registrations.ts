@@ -15,6 +15,7 @@ import { MODULES, isAdminRole } from "@/lib/permissions";
 import { rateLimit, clientIp, waitMessage } from "@/lib/rate-limit";
 import { isValidArabicFullName, normalizePhone } from "@/lib/validation";
 import { decideRegistration, waitlistAvailable, getSessionState } from "@/lib/activities";
+import { findActiveRegistrationBlock } from "@/lib/registration-blocks";
 
 function refresh(sessionId: string, activityId?: string, externalToken?: string | null) {
   purgeCacheTag("activities");
@@ -128,7 +129,21 @@ export async function registerToSession(
     }
 
     const adminBypass = isAdminRole(user.role) && session.allowAdminOverride;
-    const isAttendanceRestricted = user.attendanceRestricted || (user.unexcusedAbsences ?? 0) >= 3;
+    const activeBlock = !adminBypass
+      ? await findActiveRegistrationBlock({ userId: user.id, phone: user.profile?.phone })
+      : null;
+    if (activeBlock?.mode === "BLOCK") {
+      return {
+        ok: false,
+        error: activeBlock.reason
+          ? `تم تقييد تسجيلك مؤقتًا: ${activeBlock.reason}`
+          : "تم تقييد تسجيلك في الورش حاليًا — تواصل مع إدارة المنصة.",
+      };
+    }
+    const isAttendanceRestricted =
+      user.attendanceRestricted ||
+      (user.unexcusedAbsences ?? 0) >= 3 ||
+      activeBlock?.mode === "WAITLIST";
 
     const txResult = await db.$transaction(async (tx) => {
       // قفل حصري على صف الجلسة لمنع أي سباق تزامني (Race Condition) عند امتلاء المقاعد
@@ -458,6 +473,17 @@ export async function guestRegisterToSession(
     }
     const phone = normalizePhone(input.phone || "");
     if (!/^01[0125][0-9]{8}$/.test(phone)) return { ok: false, error: "رقم هاتف غير صحيح — مثال: 01012345678" };
+
+    // فحص الحظر الذكي برقم الهاتف (يشمل التسجيل عبر الرابط المستقل)
+    const phoneBlock = await findActiveRegistrationBlock({ phone });
+    if (phoneBlock?.mode === "BLOCK") {
+      return {
+        ok: false,
+        error: phoneBlock.reason
+          ? `تم تقييد التسجيل لهذا الرقم: ${phoneBlock.reason}`
+          : "تم تقييد التسجيل لهذا الرقم حاليًا بسبب تكرار عدم الحضور.",
+      };
+    }
     if (input.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) {
       return { ok: false, error: "بريد إلكتروني غير صحيح" };
     }
@@ -510,7 +536,11 @@ export async function guestRegisterToSession(
       });
       if (dup) return { ok: false as const, error: "هذا الرقم مسجل بالفعل في هذه الجلسة" };
 
-      const isFull = registered >= session.seats;
+      const hasSeatLimit =
+        session.seats > 0 &&
+        session.closingMode !== "OPEN_UNLIMITED" &&
+        session.closingMode !== "BY_DATE";
+      const isFull = (hasSeatLimit && registered >= session.seats) || phoneBlock?.mode === "WAITLIST";
       const waitlistOrder = isFull
         ? (await tx.registration.count({ where: { sessionId: input.sessionId, status: "WAITLISTED" } })) + 1
         : null;

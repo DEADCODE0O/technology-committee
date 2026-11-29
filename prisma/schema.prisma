@@ -189,7 +189,9 @@ model Activity {
   legacyWorkshopId String?  @unique
   type             String   @default("WORKSHOP") // COURSE | WORKSHOP | EVENT | COMPETITION | VISIT | ORGANIZATION | OTHER
   programId        String?
-  program          Program? @relation(fields: [programId], references: [id])
+  program          Program?      @relation(fields: [programId], references: [id])
+  termId           String?
+  term             AcademicTerm? @relation(fields: [termId], references: [id], onDelete: SetNull)
   title            String
   teaser           String? // رسالة التشويق قبل كشف التفاصيل
   description      String
@@ -214,6 +216,7 @@ model Activity {
 
   @@index([type, publish])
   @@index([programId])
+  @@index([termId])
 }
 
 // ─── التنفيذ / الدفعة (Run) ──────────────────────────────────
@@ -281,8 +284,10 @@ model Session {
 
   excelTemplateUrl  String?
   excelTemplateName String?
-  qrToken           String   @unique @default(cuid()) // QR حضور خاص بالجلسة
-  externalToken     String?  @unique // رابط تسجيل مستقل خارجي (بدون دخول للمنصة)
+  qrToken           String    @unique @default(cuid()) // QR حضور خاص بالجلسة
+  checkinOpen       Boolean   @default(false) // فتح التحضير المباشر داخل القاعة
+  qrRotatedAt       DateTime? // وقت آخر تجديد للرمز
+  externalToken     String?   @unique // رابط تسجيل مستقل خارجي (بدون دخول للمنصة)
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
@@ -1129,4 +1134,90 @@ model DemandPollVote {
   @@index([pollId])
   @@index([userId])
 }
+
+// ─── الحظر والتقييد الذكي للتسجيل (بالحساب وبرقم الهاتف معًا) ─────
+model RegistrationBlock {
+  id          String    @id @default(cuid())
+  userId      String?
+  phone       String?   // رقم الهاتف الموحّد (01xxxxxxxxx) لمنع التسجيل حتى من الرابط المستقل
+  fullName    String?
+  reason      String?
+  mode        String    @default("BLOCK") // BLOCK | WAITLIST
+  expiresAt   DateTime? // null = دائم حتى فكه يدويًا
+  active      Boolean   @default(true)
+  blockedById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([phone, active])
+  @@index([userId, active])
+  @@index([active, createdAt])
+}
+
+// ─── الأعوام والفصول الدراسية (الأترام) ────────────────────────────
+model AcademicTerm {
+  id               String         @id @default(cuid())
+  name             String         // مثال: «2026/2027 — الترم الثاني»
+  academicYear     String         // مثال: "2026-2027"
+  termNumber       Int            @default(1) // 1 = ترم أول | 2 = ترم ثاني | 3 = صيفي
+  startsAt         DateTime       // تاريخ بداية أنشطة الترم (لحساب الأسابيع تلقائيًا)
+  endsAt           DateTime?
+  weeksCount       Int            @default(12)
+  excludedWeekdays String         @default("[5]") // JSON أيام الإجازة الافتراضية (5 = الجمعة)
+  blockedRanges    String?        // JSON [{label, start, end}] مثل أسبوع الميدتيرم والإجازات الرسمية
+  isActive         Boolean        @default(false)
+  archivedAt       DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  activities       Activity[]
+  planItems        TermPlanItem[]
+
+  @@index([isActive])
+  @@index([academicYear, termNumber])
+}
+
+// ─── بنود خطة الترم الذكية ───────────────────────────────────────
+model TermPlanItem {
+  id          String       @id @default(cuid())
+  termId      String
+  term        AcademicTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+  title       String
+  type        String       @default("WORKSHOP") // WORKSHOP | COURSE | EVENT
+  weekNumber  Int          @default(1)
+  dayOfWeek   Int          @default(2) // 0=الأحد .. 6=السبت
+  plannedDate DateTime
+  startTime   String       @default("12:00")
+  location    String?
+  presenter   String?
+  seats       Int          @default(0)
+  notes       String?
+  status      String       @default("PLANNED") // PLANNED | LAUNCHED | COMPLETED | CANCELLED
+  activityId  String?
+  sessionId   String?
+  order       Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([termId, plannedDate])
+  @@index([termId, weekNumber])
+}
+
+// ─── اشتراكات الإشعارات الفورية (Web Push VAPID + Android FCM) ────
+model PushSubscription {
+  id         String    @id @default(cuid())
+  userId     String?
+  platform   String    @default("WEB") // WEB | ANDROID_FCM
+  endpoint   String    @unique
+  p256dh     String?
+  auth       String?
+  fcmToken   String?
+  userAgent  String?
+  lastUsedAt DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([platform])
+}
+
 

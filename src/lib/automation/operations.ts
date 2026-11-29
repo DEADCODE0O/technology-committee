@@ -103,6 +103,11 @@ export async function quickCreateWorkshopCore(input: QuickWorkshopInput) {
   const description = (input.description || "").trim() || `ورشة عمل: ${title}`;
   const sessionTitle = (input.sessionTitle || "").trim() || (type === "COURSE" ? "المحاضرة الأولى" : title);
 
+  const activeTerm = await db.academicTerm.findFirst({
+    where: { isActive: true },
+    select: { id: true },
+  });
+
   const activity = await db.activity.create({
     data: {
       title,
@@ -110,6 +115,7 @@ export async function quickCreateWorkshopCore(input: QuickWorkshopInput) {
       description,
       presenter,
       publish,
+      termId: activeTerm?.id ?? null,
       whatsappUrl: (input.whatsappUrl || "").trim() || null,
       telegramUrl: (input.telegramUrl || "").trim() || null,
       sessions: {

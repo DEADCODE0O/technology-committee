@@ -50,7 +50,7 @@ export function DataResponseForm({
       <div className="rounded-3xl border border-gold/30 bg-gold/[0.06] p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-gold" />
         <p className="mt-3 text-lg font-extrabold text-gold-light">تم إرسال بياناتك</p>
-        <p className="mt-1.5 text-sm text-zinc-400">شكرًا لك — بياناتك وصلت لإدارة المنصة</p>
+        <p className="mt-1.5 text-sm text-muted-foreground">شكرًا لك — بياناتك وصلت لإدارة المنصة</p>
       </div>
     );
   }
@@ -77,7 +77,7 @@ export function DataResponseForm({
     <div className="space-y-4">
       {fields.map((f) => (
         <div key={f.id} className="space-y-1.5">
-          <Label className="text-sm font-bold text-zinc-200">
+          <Label className="text-sm font-bold text-foreground/90">
             {f.label} {f.required && <span className="text-gold">*</span>}
           </Label>
 
@@ -97,7 +97,7 @@ export function DataResponseForm({
               value={(answers[f.id] as string) ?? ""}
               onChange={(e) => setAns(f.id, e.target.value)}
               disabled={disabled}
-              className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm text-zinc-200 placeholder:text-zinc-600"
+              className="w-full rounded-xl border border-border bg-muted/35 px-4 py-2.5 text-sm text-foreground/90 placeholder:text-zinc-600"
             />
           )}
           {(f.type === "PHONE" || f.type === "EMAIL") && (
@@ -115,11 +115,11 @@ export function DataResponseForm({
             </Select>
           )}
           {f.type === "CHECKBOX" && (f.options ?? []).length > 0 && (
-            <div className="grid grid-cols-1 gap-2 rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 rounded-xl border border-border bg-muted/35 p-3 sm:grid-cols-2">
               {(f.options ?? []).map((o) => {
                 const checked = Array.isArray(answers[f.id]) && (answers[f.id] as string[]).includes(o);
                 return (
-                  <label key={o} className="flex cursor-pointer items-center gap-2.5 text-sm text-zinc-300">
+                  <label key={o} className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground/80">
                     <Checkbox checked={checked} onCheckedChange={() => toggleMulti(f.id, o)} disabled={disabled} />
                     {o}
                   </label>

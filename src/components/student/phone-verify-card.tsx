@@ -96,8 +96,8 @@ export function PhoneVerifyCard({
           <MessageSquare className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-extrabold text-zinc-100">وثّق رقم هاتفك</p>
-          <p className="mt-0.5 truncate text-xs text-zinc-500" dir="ltr">{phone}</p>
+          <p className="text-sm font-extrabold text-foreground">وثّق رقم هاتفك</p>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground" dir="ltr">{phone}</p>
         </div>
       </div>
 
@@ -139,14 +139,14 @@ export function PhoneVerifyCard({
           </div>
 
           {devCode && (
-            <p className="rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-xs font-bold text-zinc-400">
+            <p className="rounded-lg border border-border bg-muted/35 px-3 py-2 text-center text-xs font-bold text-muted-foreground">
               وضع التطوير (بلا مزوّد SMS): الكود هو{" "}
               <span className="text-gold-light" dir="ltr">{devCode}</span>
             </p>
           )}
 
           {attemptsLeft !== null && attemptsLeft > 0 && (
-            <p className="text-center text-[11px] text-zinc-500">
+            <p className="text-center text-[11px] text-muted-foreground">
               متبقٍ {attemptsLeft} محاولات قبل إبطال الكود
             </p>
           )}
@@ -155,7 +155,7 @@ export function PhoneVerifyCard({
             type="button"
             onClick={requestCode}
             disabled={countdown > 0 || pending}
-            className="flex w-full items-center justify-center gap-1.5 text-xs font-bold text-zinc-500 transition-colors hover:text-gold-light disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-1.5 text-xs font-bold text-muted-foreground transition-colors hover:text-gold-light disabled:opacity-50"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             {countdown > 0 ? `إعادة الإرسال بعد ${countdown} ثانية` : "إعادة إرسال الكود"}

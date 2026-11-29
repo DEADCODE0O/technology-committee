@@ -123,8 +123,9 @@ export default async function AdminStudentsPage({
     <div className="mx-auto max-w-7xl space-y-5">
       <AdminSectionTabs
         tabs={[
-          { label: "شؤون الطلاب", href: "/admin/students", exact: true },
-          { label: "بنك المواهب", href: "/admin/talents" },
+          { label: "دليل الطلاب", href: "/admin/students", exact: true },
+          { label: "رادار الغياب والحظر", href: "/admin/students/absences" },
+          { label: "المواهب", href: "/admin/talents" },
         ]}
       />
       <div className="flex flex-wrap items-end justify-between gap-4">

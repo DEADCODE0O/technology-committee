@@ -11,6 +11,7 @@ import {
   Bell,
   Trophy,
   ShieldCheck,
+  QrCode,
 } from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { AvatarWithFrame } from "@/components/ui/avatar-with-frame";
@@ -113,6 +114,16 @@ export function StudentShell({
                 <span>الإدارة</span>
               </Link>
             )}
+
+            <Link
+              href="/checkin/scan"
+              aria-label="مسح QR الحضور"
+              title="مسح كود حضور الورشة (QR)"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-2.5 sm:px-3 text-xs font-extrabold text-emerald-700 dark:text-emerald-300 transition hover:bg-emerald-500/20"
+            >
+              <QrCode className="h-4 w-4 shrink-0" />
+              <span className="hidden xs:inline sm:inline">مسح QR</span>
+            </Link>
 
             <Link
               href="/notifications"

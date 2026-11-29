@@ -48,8 +48,8 @@ export function StudentCodeGateForm({ hint, pattern }: { hint: string; pattern: 
           <IdCard className="h-5 w-5" />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-extrabold text-zinc-100">كود الطالب</p>
-          <p className="mt-1 text-xs leading-6 text-zinc-500">{hint}</p>
+          <p className="text-sm font-extrabold text-foreground">كود الطالب</p>
+          <p className="mt-1 text-xs leading-6 text-muted-foreground">{hint}</p>
         </div>
       </div>
       <div className="flex flex-col gap-2.5 sm:flex-row">
