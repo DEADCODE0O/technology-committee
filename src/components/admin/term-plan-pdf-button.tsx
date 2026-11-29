@@ -9,6 +9,7 @@ import {
   type PlanItemLike,
 } from "@/lib/terms/planner-utils";
 import { ACTIVITY_TYPE_LABELS } from "@/lib/constants";
+import { saveOrDownloadBlob } from "@/lib/native-download";
 
 export function TermPlanPdfButton({
   termName,
@@ -179,8 +180,13 @@ export function TermPlanPdfButton({
         heightLeft -= pageH;
       }
 
-      pdf.save(`خطة-${termName.replace(/\s+/g, "-")}.pdf`);
-      toast.success("تم تصدير PDF خطة الترم بنجاح ✓");
+      const pdfBlob = pdf.output("blob");
+      await saveOrDownloadBlob(
+        pdfBlob,
+        `خطة-${termName.replace(/\s+/g, "-")}.pdf`,
+        "application/pdf"
+      );
+      toast.success("تم تجهيز PDF خطة الترم بنجاح ✓");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "تعذّر إنشاء ملف PDF للخطة");
     } finally {
