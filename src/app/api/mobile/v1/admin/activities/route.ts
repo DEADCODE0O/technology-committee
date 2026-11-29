@@ -36,9 +36,13 @@ export async function GET(req: NextRequest) {
     activities: activities.map((a) => ({
       id: a.id,
       title: a.title,
+      description: a.description,
       type: a.type,
       publish: a.publish,
       presenter: a.presenter,
+      image: a.image,
+      whatsappUrl: a.whatsappUrl,
+      telegramUrl: a.telegramUrl,
       termName: a.term?.name ?? null,
       createdAt: a.createdAt.toISOString(),
       sessions: a.sessions.map((s) => ({
