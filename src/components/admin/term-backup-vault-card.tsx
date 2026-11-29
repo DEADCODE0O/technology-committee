@@ -16,7 +16,7 @@ import {
   getVaultStats,
   importFullTermBackupZip,
   type VaultStats,
-} from "@/lib/documents/local-vault";
+} from "@/lib/documents/photo-vault";
 import { Button } from "@/components/ui/button";
 
 export function TermBackupVaultCard({
