@@ -5,6 +5,7 @@ import { canUser, MODULES } from "@/lib/permissions";
 import { PointRuleEditor } from "@/components/admin/point-rule-editor";
 import { BulkPointsForm, DeletePointEventButton, ReversePointEventButton } from "@/components/admin/points-tools";
 import { ensureDefaults } from "@/actions/admin";
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +24,20 @@ export default async function AdminPointsPage() {
   });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-6xl space-y-5">
+      <AdminSectionTabs
+        tabs={[
+          { label: "نظام النقاط", href: "/admin/points", exact: true },
+          { label: "الشارات والأوسمة", href: "/admin/badges" },
+        ]}
+      />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-zinc-50">
+          <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-foreground">
             <Zap className="h-6 w-6 text-gold" />
             نظام النقاط
           </h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             قواعد قابلة للتعديل + منح وخصم جماعي لمجموعات + التراجع عن أي منح/خصم بحدث معاكس — كل شيء موثق في سجل العمليات
           </p>
         </div>
@@ -39,29 +46,29 @@ export default async function AdminPointsPage() {
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-2">
         {/* القواعد */}
-        <section className="min-w-0 rounded-3xl border border-white/[0.06] bg-surface p-5">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-zinc-100">
+        <section className="min-w-0 rounded-3xl border border-border bg-surface p-5">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-foreground">
             <Zap className="h-5 w-5 text-gold/80" />
             قواعد النقاط
           </h2>
-          <p className="mb-4 rounded-xl border border-gold/15 bg-gold/[0.04] px-4 py-3 text-[11px] leading-5 text-zinc-500">
+          <p className="mb-4 rounded-xl border border-gold/15 bg-gold/[0.04] px-4 py-3 text-[11px] leading-5 text-muted-foreground">
             قاعدة «حضور ورشة» تُطبق تلقائيًا عند تسجيل الحضور (يدويًا أو QR) — مرة واحدة لكل طالب في كل ورشة.
           </p>
           <PointRuleEditor rules={rules.map((r) => ({ action: r.action, label: r.label, points: r.points, active: r.active }))} canManage={canManage} />
         </section>
 
         {/* آخر الأحداث */}
-        <section className="min-w-0 rounded-3xl border border-white/[0.06] bg-surface p-5">
-          <h2 className="mb-4 text-base font-extrabold text-zinc-100">آخر عمليات النقاط</h2>
+        <section className="min-w-0 rounded-3xl border border-border bg-surface p-5">
+          <h2 className="mb-4 text-base font-extrabold text-foreground">آخر عمليات النقاط</h2>
           {recentEvents.length === 0 ? (
             <p className="text-xs text-zinc-600">مفيش عمليات بعد</p>
           ) : (
             <ul className="max-h-[430px] space-y-2 overflow-y-auto">
               {recentEvents.map((e) => (
-                <li key={e.id} className="flex items-start justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
+                <li key={e.id} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-muted/35 px-3.5 py-2.5">
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-zinc-200">{e.user.profile?.fullName ?? e.user.email}</p>
-                    <p className="mt-0.5 truncate text-[10px] text-zinc-500">
+                    <p className="truncate text-xs font-bold text-foreground/90">{e.user.profile?.fullName ?? e.user.email}</p>
+                    <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
                       {e.reason}{e.session ? ` · ${e.session.activity.title} — ${e.session.title}` : ""} · {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(e.createdAt)}
                     </p>
                   </div>

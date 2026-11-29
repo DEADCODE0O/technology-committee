@@ -672,14 +672,16 @@ export const getUnverifiedSessionUser = cache(async function getUnverifiedSessio
 export async function requireStudent(
   opts?: { skipProfileCheck?: boolean; skipRequiredGate?: boolean }
 ): Promise<SessionUser> {
-  // فحص ما إذا كان المستخدم مسجلاً بالبريد وبانتظار تأكيد OTP — قفل المنصة عليه فوراً وتحويله لصفحة التحقق
-  const unverified = await getUnverifiedSessionUser();
-  if (unverified) {
-    redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
-  }
-
+  // فحص المستخدم الحالي المخبأ أولاً (يوفر استعلام DB غير مخبأ في كل زيارة طالب!)
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) {
+    // فقط عند غياب جلسة نشطة نفحص إن كان الحساب بانتظار تأكيد OTP
+    const unverified = await getUnverifiedSessionUser();
+    if (unverified) {
+      redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
+    }
+    redirect("/login");
+  }
   // السماح للطلاب والمشرفين الذين يملكون ملف طالب بالوصول للوحة ومنصة الطالب بكامل مزاياها
   if (user.role === ROLES.STUDENT || user.profile) {
     if (!opts?.skipProfileCheck && !user.profile) redirect("/profile/complete");
@@ -722,14 +724,14 @@ export async function requireActionUser(module?: Module, action: Action = "manag
 export async function requireStudentAction(
   opts?: { skipRequiredGate?: boolean }
 ): Promise<SessionUser> {
-  // فحص الجلسة المعلقة بالـ OTP ومنع أي إجراء خادم
-  const unverified = await getUnverifiedSessionUser();
-  if (unverified) {
-    throw new Error("يجب تأكيد البريد الإلكتروني برمز الـ OTP أولاً قبل إكمال أي عملية");
-  }
-
   const user = await getCurrentUser();
-  if (!user) throw new Error("انتهت الجلسة — سجّل دخولك مرة أخرى");
+  if (!user) {
+    const unverified = await getUnverifiedSessionUser();
+    if (unverified) {
+      throw new Error("يجب تأكيد البريد الإلكتروني برمز الـ OTP أولاً قبل إكمال أي عملية");
+    }
+    throw new Error("انتهت الجلسة — سجّل دخولك مرة أخرى");
+  }
   if (user.status === "SUSPENDED" || user.status === "PENDING_VERIFICATION") throw new Error("حسابك غير مفعل أو يتطلب تأكيد البريد الإلكتروني أولاً");
   if (user.role !== ROLES.STUDENT && !user.profile) throw new Error("هذه العملية للطلاب فقط");
   if (!opts?.skipRequiredGate) {

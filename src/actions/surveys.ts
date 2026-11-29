@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { db } from "@/lib/db";
 import { requireAdmin, requireActionUser, getCurrentUser } from "@/lib/auth";
 import { MODULES } from "@/lib/permissions";
@@ -134,6 +135,7 @@ export async function submitSurveyVote(
 
     revalidatePath("/community");
     revalidatePath("/panel");
+    purgeCacheTag("surveys");
     revalidatePath("/admin/surveys");
     revalidatePath(`/admin/surveys/${surveyId}`);
 
@@ -223,6 +225,7 @@ export async function createSurvey(
 
     revalidatePath("/community");
     revalidatePath("/panel");
+    purgeCacheTag("surveys");
     revalidatePath("/admin/surveys");
     return { ok: true, surveyId: request.id };
   } catch (err: any) {
@@ -306,6 +309,7 @@ export async function updateSurvey(
     });
 
     revalidatePath("/community");
+    purgeCacheTag("surveys");
     revalidatePath("/admin/surveys");
     revalidatePath(`/admin/surveys/${input.id}`);
     return { ok: true };
@@ -347,6 +351,7 @@ export async function toggleSurveyPin(
     });
 
     revalidatePath("/community");
+    purgeCacheTag("surveys");
     revalidatePath("/admin/surveys");
     return { ok: true };
   } catch (err: any) {
@@ -923,6 +928,7 @@ export async function toggleSurveyStatus(
     });
 
     revalidatePath("/community");
+    purgeCacheTag("surveys");
     revalidatePath("/admin/surveys");
     revalidatePath(`/admin/surveys/${surveyId}`);
     return { ok: true };
@@ -960,6 +966,7 @@ export async function deleteSurvey(surveyId: string): Promise<{ ok: boolean; err
     });
 
     revalidatePath("/community");
+    purgeCacheTag("surveys");
     revalidatePath("/admin/surveys");
     return { ok: true };
   } catch (err: any) {

@@ -79,8 +79,14 @@ interface SessionDocumentsPanelProps {
   canManage: boolean;
 }
 
-/** ضغط صور كاميرا الموبايل على العميل قبل الرفع لضمان سرعة الرفع وجودة طباعة A4 */
-async function compressImageForReport(file: File): Promise<{
+/** ضغط صور الورشة على العميل:
+ *  - الوضع المحلي (0 بايت تخزين): 1600px JPEG/WebP عالي الوضوح للطباعة الفورية داخل المتصفح
+ *  - الوضع السحابي المؤقت: 1400px WebP q=0.72 (~65-90KB بدل 340KB = أصغر بـ 4-5 أضعاف!)
+ */
+async function compressImageForReport(
+  file: File,
+  mode: "local" | "cloud"
+): Promise<{
   blob: Blob;
   filename: string;
   naturalWidth: number;
@@ -91,7 +97,7 @@ async function compressImageForReport(file: File): Promise<{
     const img = new Image();
     img.onload = () => {
       try {
-        const MAX_DIM = 2200;
+        const MAX_DIM = mode === "cloud" ? 1400 : 1600;
         let targetW = img.naturalWidth;
         let targetH = img.naturalHeight;
 
@@ -119,6 +125,10 @@ async function compressImageForReport(file: File): Promise<{
         ctx.fillRect(0, 0, targetW, targetH);
         ctx.drawImage(img, 0, 0, targetW, targetH);
 
+        const mime = mode === "cloud" ? "image/webp" : "image/jpeg";
+        const quality = mode === "cloud" ? 0.72 : 0.84;
+        const ext = mode === "cloud" ? "webp" : "jpg";
+
         canvas.toBlob(
           (blob) => {
             URL.revokeObjectURL(objectUrl);
@@ -133,13 +143,13 @@ async function compressImageForReport(file: File): Promise<{
             const base = (file.name || "photo").replace(/\.[^.]+$/, "");
             resolve({
               blob,
-              filename: `${base}.jpg`,
+              filename: `${base}.${ext}`,
               naturalWidth: targetW,
               naturalHeight: targetH,
             });
           },
-          "image/jpeg",
-          0.88
+          mime,
+          quality
         );
       } catch (e) {
         URL.revokeObjectURL(objectUrl);
@@ -165,6 +175,9 @@ export function SessionDocumentsPanel({
 
   // ===== مصدر المشاركين في طلب إقامة النشاط =====
   const [participantMode, setParticipantMode] = useState<DocParticipantSource>("REGISTERED");
+
+  // ===== وضع تخزين صور التقرير (افتراضيًا محلي فوري = 0 بايت على Supabase!) =====
+  const [photoStorageMode, setPhotoStorageMode] = useState<"local" | "cloud">("local");
 
   // ===== التعديلات القابلة للحفظ =====
   const [requestOverrides, setRequestOverrides] = useState<WorkshopRequestOverrides>(
@@ -397,7 +410,27 @@ export function SessionDocumentsPanel({
 
     try {
       for (const file of Array.from(files)) {
-        const compressed = await compressImageForReport(file);
+        const compressed = await compressImageForReport(file, photoStorageMode);
+        const isLand = compressed.naturalWidth > compressed.naturalHeight;
+
+        if (photoStorageMode === "local") {
+          const localUrl = URL.createObjectURL(compressed.blob);
+          added.push({
+            id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            src: localUrl,
+            caption: "",
+            width: 100,
+            height: 100,
+            fullPage: true,
+            orientation: isLand ? "landscape" : "portrait",
+            naturalWidth: compressed.naturalWidth,
+            naturalHeight: compressed.naturalHeight,
+            autoOriented: true,
+            isLocalOnly: true,
+          });
+          continue;
+        }
+
         const fd = new FormData();
         fd.append("file", compressed.blob, compressed.filename);
 
@@ -411,7 +444,6 @@ export function SessionDocumentsPanel({
           continue;
         }
 
-        const isLand = compressed.naturalWidth > compressed.naturalHeight;
         added.push({
           id: `img-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
           src: data.url,
@@ -423,18 +455,26 @@ export function SessionDocumentsPanel({
           naturalWidth: compressed.naturalWidth,
           naturalHeight: compressed.naturalHeight,
           autoOriented: true,
+          isLocalOnly: false,
         });
       }
 
       if (added.length > 0) {
         const nextImages = [...reportImages, ...added];
         setReportImages(nextImages);
-        const nextStatus: ReportStatus = reportStatus === "COMPLETED" ? "COMPLETED" : "DRAFT";
-        setReportStatus(nextStatus);
-        await persistSessionDoc(
-          { reportImages: nextImages, reportStatus: nextStatus },
-          `تم رفع وحفظ ${added.length} ${added.length === 1 ? "صورة" : "صور"} بنجاح`
-        );
+        if (photoStorageMode === "local") {
+          toast.success(
+            `تم تجهيز ${added.length} ${added.length === 1 ? "صورة" : "صور"} محليًا (0 بايت تخزين على السيرفر ⚡)`
+          );
+        } else {
+          const nextStatus: ReportStatus = reportStatus === "COMPLETED" ? "COMPLETED" : "DRAFT";
+          setReportStatus(nextStatus);
+          const cloudOnly = nextImages.filter((i) => !i.isLocalOnly);
+          await persistSessionDoc(
+            { reportImages: cloudOnly, reportStatus: nextStatus },
+            `تم رفع ${added.length} ${added.length === 1 ? "صورة" : "صور"} مضغوطة WebP (تُحذف آليًا بعد التصدير/7 أيام)`
+          );
+        }
       }
     } catch (err) {
       console.error(err);
@@ -459,11 +499,29 @@ export function SessionDocumentsPanel({
   };
 
   const deletePhoto = (id: string) => {
+    const target = reportImages.find((img) => img.id === id);
     const next = reportImages.filter((img) => img.id !== id);
     setReportImages(next);
+
+    if (target?.isLocalOnly && target.src.startsWith("blob:")) {
+      URL.revokeObjectURL(target.src);
+      toast.success("تم حذف الصورة المحلية");
+      return;
+    }
+
     if (canManage) {
       startSaveTransition(async () => {
-        await persistSessionDoc({ reportImages: next }, "تم حذف الصورة من التقرير");
+        if (target?.src) {
+          await fetch(`/api/admin/sessions/${source.sessionId}/documents/upload-photo`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ urls: [target.src] }),
+          }).catch(() => {});
+        }
+        await persistSessionDoc(
+          { reportImages: next.filter((i) => !i.isLocalOnly) },
+          "تم حذف الصورة وتحرير مساحتها من السحابة"
+        );
       });
     }
   };
@@ -498,10 +556,10 @@ export function SessionDocumentsPanel({
       await persistSessionDoc(
         {
           reportOverrides: nextOverrides,
-          reportImages,
+          reportImages: reportImages.filter((i) => !i.isLocalOnly),
           reportStatus: nextStatus,
         },
-        "تم حفظ مسودة التقرير والصور"
+        "تم حفظ مسودة التقرير بنجاح"
       );
     });
   };
@@ -525,13 +583,24 @@ export function SessionDocumentsPanel({
       });
 
       if (canManage) {
+        // تنظيف أي صور سحابية مؤقتة فور تصدير الـ PDF للحفاظ على مساحة التخزين شبه صفرية
+        const cloudUrls = reportImages
+          .filter((i) => !i.isLocalOnly && i.src)
+          .map((i) => i.src);
+        if (cloudUrls.length > 0) {
+          await fetch(`/api/admin/sessions/${source.sessionId}/documents/upload-photo`, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ urls: cloudUrls }),
+          }).catch(() => {});
+        }
         await persistSessionDoc(
           {
             reportOverrides: nextOverrides,
-            reportImages,
+            reportImages: [],
             reportStatus: "COMPLETED",
           },
-          "تم تنزيل PDF التقرير واعتماد التقرير كمكتمل ✓"
+          "تم تنزيل PDF التقرير واعتماده ✓ (تخزين سحابي: 0 بايت)"
         );
       } else {
         toast.success("تم تنزيل PDF التقرير بنجاح");
@@ -1116,15 +1185,44 @@ export function SessionDocumentsPanel({
 
           {/* 1) منطقة التقاط ورفع صور الورشة (مخصصة للموبايل أولاً) */}
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
-            <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h3 className="text-sm font-extrabold text-foreground sm:text-base">
                   صور الورشة (تُطبع كل صورة في صفحة A4 كاملة)
                 </h3>
-                <p className="mt-0.5 text-xs text-muted">
-                  يتم ضغط الصور تلقائيًا والتعرف على اتجاهها (طولي أو عرضي) فور الرفع وحفظها مباشرة
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {photoStorageMode === "local"
+                    ? "الوضع المحلي الفوري: 0 بايت تخزين على Supabase — الصور تُعالج داخل جهازك لإنتاج PDF فورًا ⚡"
+                    : "مسودة سحابية مؤقتة: ضغط فائق WebP (~70KB) وتُحذف آليًا من السحابة فور تصدير PDF أو بعد 7 أيام"}
                 </p>
               </div>
+
+              {canManage && (
+                <div className="inline-grid w-full grid-cols-2 gap-1 rounded-xl border border-border bg-background/70 p-1 sm:w-auto shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPhotoStorageMode("local")}
+                    className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition ${
+                      photoStorageMode === "local"
+                        ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 ring-1 ring-emerald-500/40"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    محلي فوري (0 MB)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPhotoStorageMode("cloud")}
+                    className={`rounded-lg px-3 py-1.5 text-[11px] font-bold transition ${
+                      photoStorageMode === "cloud"
+                        ? "bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 ring-1 ring-cyan-500/40"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    مسودة سحابية مؤقتة
+                  </button>
+                </div>
+              )}
             </div>
 
             {/* hidden native file inputs for camera & gallery */}

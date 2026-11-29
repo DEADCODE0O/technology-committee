@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function RoomMessagePage() {
+export default function RetiredRouteRedirect() {
   redirect("/panel");
 }

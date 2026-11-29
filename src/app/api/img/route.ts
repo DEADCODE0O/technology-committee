@@ -107,8 +107,9 @@ export async function GET(req: NextRequest) {
 
       const headers: Record<string, string> = {
         "Content-Type": contentType,
-        // تخزين مؤقت ساعة على مستوى المتصفح + يوم على البروكسي
-        "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
+        // كاش طويل على المتصفح (يوم) + Vercel Edge CDN (7 أيام) لحماية Egress الباقة المجانية لـ Supabase
+        "Cache-Control": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000",
+        "CDN-Cache-Control": "public, s-maxage=604800, stale-while-revalidate=2592000",
       };
 
       if (isDownload) {

@@ -5,13 +5,15 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { canUser, isAdminRole, MODULES } from "@/lib/permissions";
 import { rateLimit, clientIp, waitMessage } from "@/lib/rate-limit";
+import { deleteSupabasePublicUrls } from "@/lib/supabase/storage";
 
 // ═══════════════════════════════════════════════════════════════
-//  POST /api/admin/sessions/[id]/documents/upload-photo
-//  رفع صور تقرير الورشة (كاميرا الموبايل أو المعرض أو الأتمتة بالـ AI)
+//  POST / DELETE /api/admin/sessions/[id]/documents/upload-photo
+//  رفع صور المسودة السحابية المؤقتة لتقرير الورشة (WebP مضغوط ≤ 2MB)
+//  وحذفها فورًا من Supabase Storage عند الاستغناء أو بعد تصدير الـ PDF
 // ═══════════════════════════════════════════════════════════════
 
-const MAX_SIZE = 10 * 1024 * 1024; // 10MB لدعم صور كاميرا الموبايل المباشرة
+const MAX_SIZE = 2 * 1024 * 1024; // 2MB كحد أقصى (المتصفح يضغطها إلى WebP ~65-90KB قبل الرفع)
 
 const SIGNATURES = [
   { ext: "webp", mime: "image/webp", bytes: [0x52, 0x49, 0x46, 0x46] },
@@ -70,7 +72,7 @@ export async function POST(
 
   if (file.size <= 0 || file.size > MAX_SIZE) {
     return NextResponse.json(
-      { error: "حجم الصورة يجب أن لا يتجاوز 10 ميجابايت" },
+      { error: "حجم الصورة بعد الضغط يجب أن لا يتجاوز 2 ميجابايت" },
       { status: 400 }
     );
   }
@@ -79,7 +81,7 @@ export async function POST(
   const sig = detectImage(buf);
   if (!sig) {
     return NextResponse.json(
-      { error: "نوع الملف غير مدعوم — ارفع صورة بتنسيق JPG أو PNG أو WEBP" },
+      { error: "نوع الملف غير مدعوم — ارفع صورة بتنسيق WEBP أو JPG أو PNG" },
       { status: 400 }
     );
   }
@@ -103,7 +105,7 @@ export async function POST(
             Authorization: `Bearer ${serviceKey}`,
             "Content-Type": sig.mime,
             "x-upsert": "true",
-            "cache-control": "public, max-age=31536000, immutable",
+            "cache-control": "public, max-age=604800",
           },
           body: buf,
         }
@@ -130,5 +132,32 @@ export async function POST(
     }
   }
 
-  return NextResponse.json({ ok: true, url: finalUrl });
+  return NextResponse.json({ ok: true, url: finalUrl, sizeBytes: buf.byteLength });
+}
+
+export async function DELETE(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const user = await getCurrentUser();
+  if (!user || !isAdminRole(user.role) || !canUser(user, MODULES.WORKSHOPS, "manage")) {
+    return NextResponse.json({ error: "غير مصرح" }, { status: 403 });
+  }
+
+  const { id: sessionId } = await context.params;
+  let body: { urls?: string[] } = {};
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "بيانات غير صالحة" }, { status: 400 });
+  }
+
+  const safeSession = sessionId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+  // السماح بحذف الصور التابعة لهذه الجلسة فقط لمنع حذف أي ملف آخر
+  const allowedUrls = (body.urls || []).filter(
+    (u) => typeof u === "string" && u.includes(`session-reports/${safeSession}/`)
+  );
+
+  const deletedCount = await deleteSupabasePublicUrls(allowedUrls);
+  return NextResponse.json({ ok: true, deletedCount });
 }

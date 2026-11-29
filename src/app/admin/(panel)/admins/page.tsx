@@ -1,3 +1,4 @@
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import { ShieldCheck } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
@@ -24,6 +25,7 @@ export default async function AdminStaffPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+      <AdminSectionTabs tabs={[{ label: "إعدادات المنصة", href: "/admin/settings", exact: true }, { label: "إدارة المشرفين", href: "/admin/admins" }, { label: "سجل التدقيق", href: "/admin/audit" }]} />
       <div>
         <h1 className="flex items-center gap-2.5 text-xl sm:text-2xl font-black text-foreground">
           <ShieldCheck className="h-6 w-6 text-gold" />
@@ -34,13 +36,13 @@ export default async function AdminStaffPage() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gold/15 bg-gold/[0.03] px-5 py-4 text-[11px] leading-6 text-zinc-500">
+      <div className="rounded-2xl border border-gold/15 bg-gold/[0.03] px-5 py-4 text-[11px] leading-6 text-muted-foreground">
         «افتراضي الدور» يتبع الدور الوظيفي العام (مدير / مسؤول ورش / ...) — وأي اختيار آخر هنا يتجاوز
         الافتراضي لهذا المشرف وحده. المدير الأعلى يملك كل الصلاحيات دائمًا ولا يمكن تعديلها.
       </div>
 
       {staff.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-gold/15 bg-white/[0.01] px-6 py-12 text-center text-sm text-zinc-500">
+        <p className="rounded-3xl border border-dashed border-gold/15 bg-muted/35 px-6 py-12 text-center text-sm text-muted-foreground">
           لا يوجد مشرفون — رقّ أول مشرف من الزر بالأسفل
         </p>
       ) : (

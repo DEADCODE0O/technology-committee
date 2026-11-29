@@ -132,95 +132,70 @@ export default async function AdminDashboardPage() {
         </section>
       )}
 
-      {/* ── مركز الوصول السريع والعمليات اليومية (Mobile-First Quick Actions) ── */}
-      <section className="rounded-3xl border border-gold/25 bg-gold/[0.03] p-4 sm:p-5 space-y-3 shadow-sm">
+      {/* ── إجراءات سريعة مركّزة للموبايل والكمبيوتر ── */}
+      <section className="rounded-3xl border border-gold/25 bg-gold/[0.04] p-4 sm:p-5 space-y-3 shadow-xs">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-gold" />
-            <h2 className="text-sm font-black text-foreground">
-              مركز الوصول السريع والعمليات اليومية
-            </h2>
+            <h2 className="text-sm font-black text-foreground">وصول سريع</h2>
           </div>
-          <span className="text-[10px] font-bold text-muted-foreground hidden sm:inline">
-            تحكم فوري وسلس من الموبايل 📱
+          <span className="text-[11px] font-bold text-muted-foreground">
+            إدارة فورية من الموبايل والكمبيوتر
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <Link
             href="/admin/activities/new"
-            className="flex flex-col items-center justify-center p-3 rounded-2xl border border-gold/30 bg-card hover:bg-gold/10 transition-all text-center group shadow-xs active:scale-95"
+            className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-gold/35 bg-card hover:bg-gold/10 transition-all text-center group shadow-2xs active:scale-95"
           >
-            <div className="h-8.5 w-8.5 rounded-xl bg-gold/15 text-gold flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-              <FolderKanban className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-xl bg-gold/15 text-gold-deep dark:text-gold flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <FolderKanban className="h-4.5 w-4.5" />
             </div>
             <span className="text-xs font-black text-foreground">+ ورشة جديدة</span>
-            <span className="text-[9px] text-muted-foreground">إطلاق نشاط</span>
+            <span className="text-[10px] text-muted-foreground">إنشاء وجدولة</span>
           </Link>
 
           <Link
-            href="/admin/surveys"
-            className="flex flex-col items-center justify-center p-3 rounded-2xl border border-gold/30 bg-card hover:bg-gold/10 transition-all text-center group shadow-xs active:scale-95"
+            href="/admin/activities"
+            className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-2xs active:scale-95"
           >
-            <div className="h-8.5 w-8.5 rounded-xl bg-gold/15 text-gold flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-              <BarChart3 className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-xl bg-muted text-gold-deep dark:text-gold flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <CalendarDays className="h-4.5 w-4.5" />
             </div>
-            <span className="text-xs font-black text-foreground">الاستبيانات 📊</span>
-            <span className="text-[9px] text-muted-foreground">استطلاع وقرار</span>
-          </Link>
-
-          <Link
-            href="/admin/community"
-            className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-xs active:scale-95"
-          >
-            <div className="h-8.5 w-8.5 rounded-xl bg-muted text-gold flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-              <MessagesSquare className="h-4 w-4" />
-            </div>
-            <span className="text-xs font-black text-foreground">المجتمع 📢</span>
-            <span className="text-[9px] text-muted-foreground">منشور رسمي</span>
+            <span className="text-xs font-black text-foreground">الأنشطة وكشوف PDF</span>
+            <span className="text-[10px] text-muted-foreground">الشُّعب والتقارير</span>
           </Link>
 
           <Link
             href="/admin/students"
-            className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-xs active:scale-95"
+            className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-2xs active:scale-95"
           >
-            <div className="h-8.5 w-8.5 rounded-xl bg-muted text-gold flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-              <Users className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-xl bg-muted text-gold-deep dark:text-gold flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <Users className="h-4.5 w-4.5" />
             </div>
-            <span className="text-xs font-black text-foreground">الطلاب 👥</span>
-            <span className="text-[9px] text-muted-foreground">كشف ونقاط</span>
+            <span className="text-xs font-black text-foreground">الطلاب والمواهب</span>
+            <span className="text-[10px] text-muted-foreground">بحث وتصدير</span>
           </Link>
 
           <Link
-            href="/admin/analytics"
-            className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-xs active:scale-95"
+            href="/admin/settings"
+            className="flex flex-col items-center justify-center p-3.5 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-2xs active:scale-95"
           >
-            <div className="h-8.5 w-8.5 rounded-xl bg-muted text-gold flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-              <TrendingUp className="h-4 w-4" />
+            <div className="h-9 w-9 rounded-xl bg-muted text-gold-deep dark:text-gold flex items-center justify-center mb-1.5 group-hover:scale-105 transition-transform">
+              <ShieldCheck className="h-4.5 w-4.5" />
             </div>
-            <span className="text-xs font-black text-foreground">الاستخبارات 📈</span>
-            <span className="text-[9px] text-muted-foreground">تحليل القرارات</span>
-          </Link>
-
-          <Link
-            href="/admin/audit"
-            className="flex flex-col items-center justify-center p-3 rounded-2xl border border-border bg-card hover:bg-muted transition-all text-center group shadow-xs active:scale-95"
-          >
-            <div className="h-8.5 w-8.5 rounded-xl bg-muted text-gold flex items-center justify-center mb-1.5 group-hover:scale-110 transition-transform">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <span className="text-xs font-black text-foreground">التدقيق 🛡️</span>
-            <span className="text-[9px] text-muted-foreground">سجل الأمان</span>
+            <span className="text-xs font-black text-foreground">الإعدادات والصيانة</span>
+            <span className="text-[10px] text-muted-foreground">صحة Supabase</span>
           </Link>
         </div>
       </section>
 
-      {/* بطاقات الإحصائيات */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      {/* بطاقات الإحصائيات الأساسية */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard icon={<Users className="h-5 w-5" />} label="إجمالي الطلاب" value={studentsCount} href="/admin/students" />
-        <StatCard icon={<Sparkles className="h-5 w-5" />} label="تنفيذات جارية" value={activeSessions} href="/admin/activities" gold />
+        <StatCard icon={<Sparkles className="h-5 w-5" />} label="جلسات جارية" value={activeSessions} href="/admin/activities" gold />
         <StatCard icon={<Hourglass className="h-5 w-5" />} label="جلسات قادمة" value={upcomingSessions} href="/admin/activities" />
-        <StatCard icon={<FolderKanban className="h-5 w-5" />} label="البرامج" value={programsCount} href="/admin/programs" />
         <StatCard icon={<Zap className="h-5 w-5" />} label="حضور اليوم" value={todayCheckins} />
       </div>
 
@@ -242,9 +217,9 @@ export default async function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* أقرب التنفيذات */}
-        <section className="rounded-3xl border border-white/[0.06] bg-surface p-5" aria-labelledby="upcoming-admin">
+        <section className="rounded-3xl border border-border bg-surface p-5" aria-labelledby="upcoming-admin">
           <div className="mb-4 flex items-center justify-between">
-            <h2 id="upcoming-admin" className="flex items-center gap-2 text-base font-extrabold text-zinc-100">
+            <h2 id="upcoming-admin" className="flex items-center gap-2 text-base font-extrabold text-foreground">
               <CalendarDays className="h-5 w-5 text-gold/80" />
               أقرب الجلسات
             </h2>
@@ -253,7 +228,7 @@ export default async function AdminDashboardPage() {
             </Link>
           </div>
           {upcomingList.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-8 text-center text-sm text-zinc-500">
+            <p className="rounded-2xl border border-dashed border-gold/15 bg-muted/35 px-4 py-8 text-center text-sm text-muted-foreground">
               مفيش جلسات مجدولة — ابدأ بإنشاء نشاط وإضافة محاضراته
             </p>
           ) : (
@@ -262,18 +237,18 @@ export default async function AdminDashboardPage() {
                 <li key={r.id}>
                   <Link
                     href={`/admin/sessions/${r.id}`}
-                    className="flex items-center justify-between gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-3 transition-colors hover:border-gold/25"
+                    className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-muted/35 px-4 py-3 transition-colors hover:border-gold/25"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-zinc-200">{r.activity.title} — {r.title}</p>
-                      <p className="mt-0.5 text-[11px] text-zinc-500">
+                      <p className="truncate text-sm font-bold text-foreground/90">{r.activity.title} — {r.title}</p>
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
                         {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true }).format(r.startsAt)}
                       </p>
                     </div>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold ${
                       r.startsAt <= new Date()
                         ? "border border-gold/30 bg-gold/[0.1] text-gold-light"
-                        : "border border-white/10 bg-white/[0.03] text-zinc-400"
+                        : "border border-border bg-muted/35 text-muted-foreground"
                     }`}>
                       {r.startsAt <= new Date() ? "جارٍ" : "قادم"} · {r.registrations.length}/{r.seats}
                     </span>
@@ -285,9 +260,9 @@ export default async function AdminDashboardPage() {
         </section>
 
         {/* آخر العمليات */}
-        <section className="rounded-3xl border border-white/[0.06] bg-surface p-5" aria-labelledby="audit-admin">
+        <section className="rounded-3xl border border-border bg-surface p-5" aria-labelledby="audit-admin">
           <div className="mb-4 flex items-center justify-between">
-            <h2 id="audit-admin" className="flex items-center gap-2 text-base font-extrabold text-zinc-100">
+            <h2 id="audit-admin" className="flex items-center gap-2 text-base font-extrabold text-foreground">
               <Clock className="h-5 w-5 text-gold/80" />
               آخر العمليات
             </h2>
@@ -296,16 +271,16 @@ export default async function AdminDashboardPage() {
             </Link>
           </div>
           {recentAudit.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-8 text-center text-sm text-zinc-500">
+            <p className="rounded-2xl border border-dashed border-gold/15 bg-muted/35 px-4 py-8 text-center text-sm text-muted-foreground">
               السجل لسه فاضي — أول عملية هتظهر هنا
             </p>
           ) : (
             <ul className="space-y-2">
               {recentAudit.map((a) => (
-                <li key={a.id} className="flex items-start gap-3 rounded-xl bg-white/[0.02] px-3.5 py-2.5">
+                <li key={a.id} className="flex items-start gap-3 rounded-xl bg-muted/35 px-3.5 py-2.5">
                   <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-gold/60" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-bold leading-6 text-zinc-300">{a.summary}</p>
+                    <p className="text-xs font-bold leading-6 text-foreground/80">{a.summary}</p>
                     <p className="text-[10px] text-zinc-600" dir="auto">
                       {a.actorEmail ?? "النظام"} · {timeAgoAr(a.createdAt)}
                     </p>
@@ -324,12 +299,12 @@ function StatCard({
   icon, label, value, href, gold,
 }: { icon: React.ReactNode; label: string; value: number; href?: string; gold?: boolean }) {
   const inner = (
-    <div className={`h-full rounded-3xl border p-5 transition-all ${gold ? "border-gold/25 bg-gold/[0.04]" : "border-white/[0.06] bg-surface"} ${href ? "hover:-translate-y-0.5 hover:border-gold/30" : ""}`}>
-      <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${gold ? "border-gold/30 bg-gold/[0.1] text-gold" : "border-white/10 bg-white/[0.03] text-zinc-300"}`}>
+    <div className={`h-full rounded-3xl border p-5 transition-all ${gold ? "border-gold/25 bg-gold/[0.04]" : "border-border bg-surface"} ${href ? "hover:-translate-y-0.5 hover:border-gold/30" : ""}`}>
+      <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${gold ? "border-gold/30 bg-gold/[0.1] text-gold" : "border-border bg-muted/35 text-foreground/80"}`}>
         {icon}
       </div>
-      <p className="mt-3 text-2xl font-extrabold text-zinc-50">{value.toLocaleString("ar-EG")}</p>
-      <p className="mt-0.5 text-xs font-bold text-zinc-500">{label}</p>
+      <p className="mt-3 text-2xl font-extrabold text-foreground">{value.toLocaleString("ar-EG")}</p>
+      <p className="mt-0.5 text-xs font-bold text-muted-foreground">{label}</p>
       {href && <p className="mt-2 inline-flex items-center gap-1 text-[10px] font-bold text-gold/70">التفاصيل <ArrowLeft className="h-3 w-3" /></p>}
     </div>
   );
@@ -338,11 +313,11 @@ function StatCard({
 
 function MiniTrend({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: number; hint: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-3xl border border-white/[0.06] bg-surface px-5 py-4">
+    <div className="flex items-center gap-4 rounded-3xl border border-border bg-surface px-5 py-4">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/25 bg-gold/[0.08] text-gold">{icon}</span>
       <div>
-        <p className="text-xl font-extrabold text-zinc-50">{value.toLocaleString("ar-EG")}</p>
-        <p className="text-xs font-bold text-zinc-400">{label}</p>
+        <p className="text-xl font-extrabold text-foreground">{value.toLocaleString("ar-EG")}</p>
+        <p className="text-xs font-bold text-muted-foreground">{label}</p>
         <p className="text-[10px] text-zinc-600">{hint}</p>
       </div>
     </div>

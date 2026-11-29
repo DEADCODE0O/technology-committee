@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { canUser, MODULES } from "@/lib/permissions";
 import { CommunityManager } from "@/components/admin/community-manager";
+import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +23,15 @@ export default async function AdminCommunityPage() {
   });
 
   return (
-    <CommunityManager
+    <div className="mx-auto max-w-6xl space-y-5">
+      <AdminSectionTabs
+        tabs={[
+          { label: "منشورات المجتمع", href: "/admin/community", exact: true },
+          { label: "الاستبيانات", href: "/admin/surveys" },
+          { label: "الإشعارات", href: "/admin/notifications" },
+        ]}
+      />
+      <CommunityManager
       canManage={canManage}
       posts={posts.map((p) => ({
         id: p.id,
@@ -47,6 +56,7 @@ export default async function AdminCommunityPage() {
           postId: p.id,
         })),
       }))}
-    />
+      />
+    </div>
   );
 }

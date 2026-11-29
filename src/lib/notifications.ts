@@ -8,6 +8,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { parseTarget, type StudentTarget } from "@/lib/targeting";
+import { getCachedActiveNotifications } from "@/lib/cache/data-cache";
 
 export type StudentNotification = {
   id: string;
@@ -40,18 +41,18 @@ type TargetableUser = {
   profile: { grade: string; section: string; gender: string } | null;
 };
 
-// هل الطالب ضمن جمهور الإشعار؟ (بدون استعلامات — للعرض في الذاكرة)
-function userMatchesTarget(user: TargetableUser, target: StudentTarget, attendedSet: Set<string>): boolean {
+// هل الطالب ضمن جمهور الإشعار؟ (بدون استعلامات إضافية — للعرض في الذاكرة)
+function userMatchesTarget(user: TargetableUser, target: StudentTarget, hasAttended: boolean): boolean {
   if (target.userIds.length && !target.userIds.includes(user.id)) return false;
   if (target.grades.length && user.profile?.grade && !target.grades.includes(user.profile.grade)) return false;
   if (target.sections.length && user.profile?.section && !target.sections.includes(user.profile.section)) return false;
   if (target.genders.length && user.profile?.gender && !target.genders.includes(user.profile.gender)) return false;
-  if (target.attendance === "ATTENDED" && !attendedSet.has(user.id)) return false;
-  if (target.attendance === "NOT_ATTENDED" && attendedSet.has(user.id)) return false;
+  if (target.attendance === "ATTENDED" && !hasAttended) return false;
+  if (target.attendance === "NOT_ATTENDED" && hasAttended) return false;
   return true;
 }
 
-// جلب إشعارات الطالب مع حالة القراءة — المصدر الوحيد لكل واجهات الطالب
+// جلب إشعارات الطالب مع حالة القراءة — المصدر الوحيد لكل واجهات الطالب (مُحسّن لـ +10,000 طالب)
 export async function getStudentNotifications(user: {
   id: string;
   profile: { grade: string; section: string; gender: string } | null;
@@ -65,52 +66,76 @@ export async function getStudentNotifications(user: {
   };
 
   try {
-    const [all, reads, attendedRows] = await Promise.all([
-      db.notification.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 200, // سقف وافٍ لمنصة جامعية
+    // 1) قائمة الإشعارات النشطة من الكاش المشترك (0 استعلام DB معظم الوقت!)
+    const all = await getCachedActiveNotifications();
+    if (all.length === 0) return emptyResult;
+
+    const now = new Date();
+    const activeWithTarget = all
+      .filter((n) => !n.expiresAt || n.expiresAt >= now)
+      .map((n) => ({ n, target: parseTarget(n.target) }));
+
+    if (activeWithTarget.length === 0) return emptyResult;
+
+    const needsAttendanceCheck = activeWithTarget.some(
+      ({ target }) => target.attendance === "ATTENDED" || target.attendance === "NOT_ATTENDED"
+    );
+    const targetedSessionIds = Array.from(
+      new Set(activeWithTarget.map(({ target }) => target.sessionId).filter(Boolean) as string[])
+    );
+
+    const [reads, userAttendedRow, userSessionRegs] = await Promise.all([
+      db.notificationRead.findMany({
+        where: { userId: user.id, notificationId: { in: activeWithTarget.map((x) => x.n.id) } },
       }),
-      db.notificationRead.findMany({ where: { userId: user.id } }),
-      db.attendance.findMany({ where: { present: true }, select: { registration: { select: { userId: true } } } }),
+      // استعلام صف واحد للطالب الحالي فقط (بدل مسح جدول الحضور الكامل لآلاف الطلاب!)
+      needsAttendanceCheck
+        ? db.attendance.findFirst({
+            where: { present: true, registration: { userId: user.id } },
+            select: { id: true },
+          })
+        : Promise.resolve(null),
+      // استعلام مجمّع واحد للجلسات المستهدفة بدل حلقة N+1
+      targetedSessionIds.length > 0
+        ? db.registration.findMany({
+            where: {
+              userId: user.id,
+              sessionId: { in: targetedSessionIds },
+              status: "REGISTERED",
+            },
+            select: { sessionId: true },
+          })
+        : Promise.resolve([]),
     ]);
 
-    const attendedSet = new Set(attendedRows.map((a) => a.registration?.userId).filter(Boolean) as string[]);
-    const now = new Date();
+    const hasAttended = Boolean(userAttendedRow);
+    const mySessionSet = new Set(userSessionRegs.map((r) => r.sessionId));
+    const readMap = new Map(reads.map((r) => [r.notificationId, r]));
 
-  const visible: StudentNotification[] = [];
-  for (const n of all) {
-    // انتهت صلاحيته؟ يختفي من الطالب نهائيًا
-    if (n.expiresAt && n.expiresAt < now) continue;
-    const target = parseTarget(n.target);
-    // فلتر الجلسة يحتاج استعلامًا — نسأله فقط إذا كان مضبوطًا (نادر)
-    if (target.sessionId) {
-      const inSession = await db.registration.findFirst({
-        where: { sessionId: target.sessionId, userId: user.id, status: "REGISTERED" },
-        select: { id: true },
+    const visible: StudentNotification[] = [];
+    for (const { n, target } of activeWithTarget) {
+      if (target.sessionId && !mySessionSet.has(target.sessionId)) continue;
+      if (!userMatchesTarget(user, target, hasAttended)) continue;
+
+      const read = readMap.get(n.id);
+      visible.push({
+        id: n.id,
+        type: n.type,
+        pinned: n.pinned,
+        title: n.title,
+        body: n.body,
+        buttons: n.buttons,
+        imageUrl: n.imageUrl,
+        ctaLabel: n.ctaLabel,
+        ctaUrl: n.ctaUrl,
+        ctaNewTab: n.ctaNewTab,
+        linkType: n.linkType,
+        expiresAt: n.expiresAt,
+        createdAt: n.createdAt,
+        readAt: read?.readAt ?? null,
+        dismissedAt: read?.dismissedAt ?? null,
       });
-      if (!inSession) continue;
     }
-    if (!userMatchesTarget(user, target, attendedSet)) continue;
-
-    const read = reads.find((r) => r.notificationId === n.id);
-    visible.push({
-      id: n.id,
-      type: n.type,
-      pinned: n.pinned,
-      title: n.title,
-      body: n.body,
-      buttons: n.buttons,
-      imageUrl: n.imageUrl,
-      ctaLabel: n.ctaLabel,
-      ctaUrl: n.ctaUrl,
-      ctaNewTab: n.ctaNewTab,
-      linkType: n.linkType,
-      expiresAt: n.expiresAt,
-      createdAt: n.createdAt,
-      readAt: read?.readAt ?? null,
-      dismissedAt: read?.dismissedAt ?? null,
-    });
-  }
 
   const unreadCount = visible.filter((n) => !n.readAt).length;
   const pendingImportant = visible.filter((n) => !n.readAt && (n.pinned || n.type === "IMPORTANT" || n.type === "WELCOME")).length;

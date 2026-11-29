@@ -101,6 +101,8 @@ export interface DocGalleryImage {
   naturalWidth?: number;
   naturalHeight?: number;
   autoOriented?: boolean;
+  /** true عند استخدام الوضع المحلي الفوري (0 بايت على السحابة — لا يُحفظ في قاعدة البيانات) */
+  isLocalOnly?: boolean;
 }
 
 export interface ImageGalleryBlockData {

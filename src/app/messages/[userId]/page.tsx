@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function DirectMessagePage() {
+export default function RetiredRouteRedirect() {
   redirect("/panel");
 }
