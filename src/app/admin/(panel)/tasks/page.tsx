@@ -65,7 +65,6 @@ export default async function AdminTasksPage() {
       <AdminSectionTabs
         tabs={[
           { label: "الأنشطة والورش", href: "/admin/activities", exact: true },
-          { label: "البرامج التعليمية", href: "/admin/programs" },
           { label: "المهام والتكليفات", href: "/admin/tasks" },
         ]}
       />

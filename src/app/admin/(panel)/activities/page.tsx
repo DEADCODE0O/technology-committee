@@ -13,55 +13,46 @@ export const dynamic = "force-dynamic";
 export default async function AdminActivitiesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ type?: string; program?: string }> | { type?: string; program?: string };
+  searchParams?: Promise<{ type?: string }> | { type?: string };
 }) {
   const user = await requireAdmin();
   const canManage = canUser(user, MODULES.WORKSHOPS, "manage");
   const sp = (searchParams ? await Promise.resolve(searchParams) : {}) || {};
 
-  const [activities, programs] = await Promise.all([
-    db.activity.findMany({
-      where: {
-        ...(sp.type ? { type: sp.type } : {}),
-        ...(sp.program ? { programId: sp.program } : {}),
-      },
-      include: {
-        program: { select: { name: true, icon: true } },
-        sessions: {
-          orderBy: { startsAt: "desc" },
-          include: {
-            registrations: { where: { status: "REGISTERED" }, select: { id: true } },
-            document: { select: { reportStatus: true } },
-          },
+  const activities = await db.activity.findMany({
+    where:
+      sp.type === "DRAFT"
+        ? { publish: "DRAFT" }
+        : sp.type
+        ? { type: sp.type }
+        : {},
+    include: {
+      sessions: {
+        orderBy: { startsAt: "asc" },
+        include: {
+          registrations: { where: { status: "REGISTERED" }, select: { id: true } },
+          document: { select: { reportStatus: true } },
         },
       },
-      orderBy: { createdAt: "desc" },
-    }),
-    db.program.findMany({ where: { status: "ACTIVE" }, orderBy: { order: "asc" }, select: { id: true, name: true, icon: true } }),
-  ]);
+    },
+    orderBy: { createdAt: "desc" },
+  });
 
   const now = new Date();
   const TABS = [
     { key: "", label: "الكل" },
-    { key: "COURSE", label: "🎓 الكورسات" },
     { key: "WORKSHOP", label: "🛠️ الورش" },
+    { key: "COURSE", label: "🎓 الكورسات" },
     { key: "EVENT", label: "🎪 الفعاليات" },
     { key: "DRAFT", label: "✏️ المسودات" },
   ];
-  const qs = (t: string, program?: string) => {
-    const params = new URLSearchParams();
-    if (t) params.set("type", t);
-    if (program) params.set("program", program);
-    const s = params.toString();
-    return s ? `/admin/activities?${s}` : "/admin/activities";
-  };
+  const qs = (t: string) => (t ? `/admin/activities?type=${encodeURIComponent(t)}` : "/admin/activities");
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <AdminSectionTabs
         tabs={[
           { label: "الأنشطة والورش", href: "/admin/activities", exact: true },
-          { label: "البرامج التعليمية", href: "/admin/programs" },
           { label: "المهام والتكليفات", href: "/admin/tasks" },
         ]}
       />
@@ -69,7 +60,7 @@ export default async function AdminActivitiesPage({
         <div>
           <h1 className="text-2xl font-extrabold text-foreground">الأنشطة والورش</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            إدارة الكورسات والورش والمحاضرات وتصدير كشوف الشُّعب وتقارير الورش
+            إدارة الورش والكورسات ومحاضراتها وتصدير كشوف الشُّعب وتقارير الورش
           </p>
         </div>
         {canManage && (
@@ -86,8 +77,8 @@ export default async function AdminActivitiesPage({
       {/* فلاتر — صف أفقي سلس على الموبايل */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
         {TABS.map((t) => (
-          <Link key={t.key} href={qs(t.key, sp.program)}
-            className={`inline-flex h-9 items-center rounded-xl px-4 text-xs font-extrabold transition-colors ${
+          <Link key={t.key} href={qs(t.key)}
+            className={`inline-flex h-9 shrink-0 whitespace-nowrap items-center rounded-xl px-4 text-xs font-extrabold transition-colors ${
               (sp.type ?? "") === t.key
                 ? "border border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
                 : "border border-border bg-muted/35 text-muted-foreground hover:text-foreground/90"
@@ -95,20 +86,6 @@ export default async function AdminActivitiesPage({
             {t.label}
           </Link>
         ))}
-        {programs.length > 0 && (
-          <>
-            <span className="mx-1 text-zinc-700">|</span>
-            <Link href={qs(sp.type ?? "")} className={`inline-flex h-9 items-center rounded-xl px-3 text-xs font-bold ${!sp.program ? "border border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light" : "border border-border text-muted-foreground"}`}>
-              كل البرامج
-            </Link>
-            {programs.map((p) => (
-              <Link key={p.id} href={qs(sp.type ?? "", p.id)}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-bold ${sp.program === p.id ? "border border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light" : "border border-border text-muted-foreground"}`}>
-                {p.icon} {p.name}
-              </Link>
-            ))}
-          </>
-        )}
       </div>
 
       {activities.length === 0 ? (
@@ -169,11 +146,6 @@ export default async function AdminActivitiesPage({
                     {a.level && (
                       <span className="rounded-full border border-border bg-muted/40 px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground">
                         {ACTIVITY_LEVEL_LABELS[a.level]}
-                      </span>
-                    )}
-                    {a.program && (
-                      <span className="rounded-full border border-gold/25 bg-gold/[0.06] px-2.5 py-0.5 text-[10px] font-bold text-gold-deep dark:text-gold-light">
-                        {a.program.icon} {a.program.name}
                       </span>
                     )}
                   </div>

@@ -48,7 +48,7 @@ async function promoteFromWaitlist(
     const session = await tx.session.findUnique({ where: { id: sessionId } });
     if (!session) return null;
     const registered = await tx.registration.count({ where: { sessionId, status: "REGISTERED" } });
-    if (registered >= session.seats) return null;
+    if (session.seats > 0 && registered >= session.seats) return null;
 
     // الأولوية الأولى: الطلاب الملتزمون الذين لم يُقيد حضورهم
     let next = await tx.registration.findFirst({
@@ -98,7 +98,15 @@ async function promoteFromWaitlist(
 export async function registerToSession(
   sessionId: string,
   answers: Record<string, string | string[]>
-): Promise<{ ok: boolean; error?: string; waitlisted?: boolean; restrictedNotice?: string }> {
+): Promise<{
+  ok: boolean;
+  error?: string;
+  registrationId?: string;
+  status?: string;
+  waitlistOrder?: number | null;
+  waitlisted?: boolean;
+  restrictedNotice?: string;
+}> {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false, error: "سجّل دخولك أولًا" };
@@ -174,7 +182,11 @@ export async function registerToSession(
         };
       }
 
-      const willWaitlist = !adminBypass && (registered >= session.seats || isAttendanceRestricted);
+      const hasSeatLimit =
+        session.seats > 0 &&
+        session.closingMode !== "OPEN_UNLIMITED" &&
+        session.closingMode !== "BY_DATE";
+      const willWaitlist = !adminBypass && ((hasSeatLimit && registered >= session.seats) || isAttendanceRestricted);
       const waitlistOrder = willWaitlist
         ? (await tx.registration.count({ where: { sessionId, status: "WAITLISTED" } })) + 1
         : null;
@@ -195,14 +207,15 @@ export async function registerToSession(
         waitlistOrder,
       };
 
-      if (existing) {
-        await tx.registration.update({ where: { id: existing.id }, data });
-      } else {
-        await tx.registration.create({ data });
-      }
+      const saved = existing
+        ? await tx.registration.update({ where: { id: existing.id }, data })
+        : await tx.registration.create({ data });
 
       return {
         ok: true as const,
+        registrationId: saved.id,
+        status: saved.status,
+        waitlistOrder: saved.waitlistOrder,
         isNew: !existing,
         willWaitlist,
         registered,
@@ -229,12 +242,15 @@ export async function registerToSession(
       summary: `${txResult.fullName} — ${txResult.willWaitlist ? (isAttendanceRestricted ? "انضم لقائمة الانتظار (تقييد بسبب 3 غيابات)" : "انضم لقائمة انتظار") : "سجل في"} «${session.activity.title} — ${session.title}»`,
     });
 
-    refresh(sessionId, session.activityId);
+    refresh(sessionId, session.activityId, session.externalToken);
     return {
       ok: true,
+      registrationId: txResult.registrationId,
+      status: txResult.status,
+      waitlistOrder: txResult.waitlistOrder,
       waitlisted: txResult.willWaitlist,
       restrictedNotice:
-        txResult.willWaitlist && isAttendanceRestricted && txResult.registered < session.seats
+        txResult.willWaitlist && isAttendanceRestricted && (session.seats <= 0 || txResult.registered < session.seats)
           ? "نظراً لوجود 3 غيابات سابقة في الورش بدون عذر، تم نقلك لقائمة الانتظار تلقائياً لإعطاء الأولوية للطلاب الملتزمين."
           : undefined,
     };
@@ -247,7 +263,8 @@ export async function registerToSession(
 
 export async function cancelRegistration(registrationId: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const user = await requireStudentAction();
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "سجّل دخولك أولًا" };
     const reg = await db.registration.findUnique({
       where: { id: registrationId },
       include: { session: { include: { activity: true } } },
@@ -272,7 +289,7 @@ export async function cancelRegistration(registrationId: string): Promise<{ ok: 
       summary: `${reg.fullName} ألغى تسجيله في «${reg.session.activity.title} — ${reg.session.title}»`,
     });
 
-    refresh(reg.sessionId, reg.session.activityId);
+    refresh(reg.sessionId, reg.session.activityId, reg.session.externalToken);
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "خطأ غير متوقع" };
@@ -630,7 +647,8 @@ export async function updateRegistrationAnswers(
   answers: Record<string, string | string[]>
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const user = await requireStudentAction();
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "سجّل دخولك أولًا" };
     const reg = await db.registration.findUnique({
       where: { id: registrationId },
       include: {

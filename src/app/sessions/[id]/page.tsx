@@ -80,11 +80,11 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
     };
   });
 
-  // تسجيل الطالب الحالي في هذه الجلسة (إن وجد) + حضوره
+  // تسجيل المستخدم الحالي في هذه الجلسة (طالب أو أدمن لديه ملف) + حضوره
   let existing: { id: string; status: string; answers?: string | null } | null = null;
   let waitlistPos: number | null = null;
   let myAttended = false;
-  if (user && user.role === "STUDENT") {
+  if (user) {
     const reg = await db.registration.findUnique({
       where: { sessionId_userId: { sessionId: session.id, userId: user.id } },
       include: { attendance: { where: { sessionId: session.id } } },
@@ -167,14 +167,8 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
     <>
       {/* مسار التنقل */}
       <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="مسار التنقل">
-        <Link href="/activities" className="hover:text-gold-deep dark:hover:text-gold-light">الأنشطة</Link>
+        <Link href="/activities" className="hover:text-gold-deep dark:hover:text-gold-light">الورش والأنشطة</Link>
         <ChevronRight className="h-3 w-3" />
-        {activity.program && (
-          <>
-            <span className="text-muted-foreground">{activity.program.icon} {activity.program.name}</span>
-            <ChevronRight className="h-3 w-3" />
-          </>
-        )}
         <Link href={`/activities/${activity.id}`} className="font-bold text-foreground hover:text-gold-deep dark:hover:text-gold-light">
           {activity.title}
         </Link>
@@ -251,7 +245,6 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
             <div className="absolute bottom-5 start-5 end-5">
               <p className="mb-1 text-xs font-bold text-gold-light">
                 {ACTIVITY_TYPE_ICONS[activity.type]} {typeWord}
-                {activity.program ? ` · ${activity.program.name}` : ""}
               </p>
               <h2 className="text-2xl font-extrabold leading-relaxed text-white sm:text-3xl">
                 {isCourse ? `${activity.title} — ${sessionLabel}` : isTeaserOnly ? activity.teaser : activity.title}
@@ -406,10 +399,8 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
             </section>
           )}
 
-          {/* جلسات أخرى لنفس النشاط (الكورس: باقي المحاضرات) */}
-          {isCourse && (
-            <OtherSessions sessionId={session.id} activityId={activity.id} />
-          )}
+          {/* جلسات/محاضرات أخرى لنفس النشاط */}
+          <OtherSessions sessionId={session.id} activityId={activity.id} isCourse={isCourse} userId={user?.id} />
         </article>
 
         {/* ── العمود الجانبي: التسجيل ── */}
@@ -553,45 +544,92 @@ export default async function SessionDetailPage({ params }: { params: Promise<{ 
   );
 }
 
-// جلسات أخرى من نفس النشاط (تنقل سريع بين المحاضرات)
-async function OtherSessions({ sessionId, activityId }: { sessionId: string; activityId: string }) {
+// جلسات/محاضرات أخرى من نفس النشاط (تنقل سريع ومنظم)
+async function OtherSessions({
+  sessionId,
+  activityId,
+  isCourse,
+  userId,
+}: {
+  sessionId: string;
+  activityId: string;
+  isCourse: boolean;
+  userId?: string;
+}) {
   const siblings = await db.session.findMany({
     where: { activityId, status: { not: "CANCELLED" } },
-    orderBy: { startsAt: "asc" },
-    select: { id: true, order: true, title: true, startsAt: true },
+    orderBy: [{ order: "asc" }, { startsAt: "asc" }],
+    select: { id: true, order: true, title: true, startsAt: true, location: true },
   });
   const others = siblings.filter((s) => s.id !== sessionId);
   if (others.length === 0) return null;
 
+  const myRegs = userId
+    ? await db.registration.findMany({
+        where: { userId, sessionId: { in: others.map((o) => o.id) }, status: { not: "CANCELLED" } },
+        select: { sessionId: true, status: true },
+      })
+    : [];
+  const regMap = new Map(myRegs.map((r) => [r.sessionId, r.status]));
+
   return (
-    <section className="mt-6">
-      <h3 className="mb-3 text-base font-extrabold text-gold-deep dark:text-gold-light">محاضرات أخرى من نفس الكورس</h3>
+    <section className="mt-6 rounded-3xl border border-border bg-card p-5 shadow-sm">
+      <h3 className="mb-3.5 text-base font-extrabold text-foreground">
+        {isCourse ? `محاضرات أخرى في هذا الكورس (${others.length})` : `مواعيد وجلسات أخرى (${others.length})`}
+      </h3>
       <div className="space-y-2.5">
         {others.map((s) => {
           const done = s.startsAt < new Date();
+          const regStatus = regMap.get(s.id);
           return (
-            <Link key={s.id} href={`/sessions/${s.id}`}
-              className={`group flex items-center gap-3 rounded-2xl border p-4 transition-all ${
-                done ? "border-black/[0.06] dark:border-white/[0.06] bg-black/[0.02] dark:bg-white/[0.02] hover:border-black/15 dark:hover:border-white/15" : "border-gold/30 dark:border-gold/20 bg-gold/[0.05] dark:bg-gold/[0.04] hover:border-gold/50 dark:hover:border-gold/40 shadow-[0_4px_14px_-8px_rgba(150,113,31,0.25)]"
-              }`}>
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-sm font-extrabold ${
-                done ? "border-black/10 dark:border-white/10 text-zinc-500 dark:text-zinc-400" : "border-gold/40 dark:border-gold/30 bg-gold/10 text-gold-deep dark:text-gold"
-              }`}>
-                {s.order}
+            <Link
+              key={s.id}
+              href={`/sessions/${s.id}`}
+              className={`group flex items-center gap-3 rounded-2xl border p-3.5 transition-all ${
+                regStatus === "REGISTERED"
+                  ? "border-emerald-500/35 bg-emerald-500/[0.05] hover:border-emerald-500/60"
+                  : done
+                  ? "border-border bg-muted/30 hover:border-border/80"
+                  : "border-border bg-background/60 hover:border-gold/40"
+              }`}
+            >
+              <span
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-black ${
+                  regStatus === "REGISTERED"
+                    ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : done
+                    ? "border-border text-muted-foreground"
+                    : "border-gold/35 bg-gold/10 text-gold-deep dark:text-gold-light"
+                }`}
+              >
+                {String(s.order).padStart(2, "0")}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{s.title}</p>
-                <p className="mt-0.5 text-[11px] text-zinc-600 dark:text-zinc-500">
+                <p className="truncate text-sm font-extrabold text-foreground">{s.title}</p>
+                <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {formatCairoDate(s.startsAt, { weekday: "short", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true })}
+                  {s.location ? ` · ${s.location}` : ""}
                   {done ? " · انتهت" : ""}
                 </p>
               </div>
-              <span className={`rounded-xl px-3.5 py-2 text-[11px] font-extrabold transition-colors ${
-                done
-                  ? "border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.03] text-zinc-600 dark:text-zinc-400"
-                  : "border border-emerald-400/60 dark:border-gold/25 bg-emerald-50 dark:bg-gold/[0.08] text-emerald-700 dark:text-gold-light group-hover:bg-emerald-100 dark:group-hover:bg-gold/[0.18]"
-              }`}>
-                {done ? "التفاصيل" : "التسجيل"}
+              <span
+                className={`shrink-0 rounded-xl px-3 py-1.5 text-[11px] font-extrabold transition-colors ${
+                  regStatus === "REGISTERED"
+                    ? "border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : regStatus === "WAITLISTED"
+                    ? "border border-amber-500/35 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                    : done
+                    ? "border border-border bg-muted text-muted-foreground"
+                    : "border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 group-hover:bg-emerald-500/20"
+                }`}
+              >
+                {regStatus === "REGISTERED"
+                  ? "✓ مسجّل"
+                  : regStatus === "WAITLISTED"
+                  ? "انتظار"
+                  : done
+                  ? "التفاصيل"
+                  : "احجز ←"}
               </span>
             </Link>
           );

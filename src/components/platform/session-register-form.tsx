@@ -7,7 +7,7 @@
 //  • إمكانية تعديل الإجابات للطالب المسجل في أي وقت دون فقدان المقعد
 // ═══════════════════════════════════════════════════════════════
 
-import { useState, useTransition, useMemo } from "react";
+import { useState, useTransition, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import {
@@ -20,6 +20,7 @@ import {
   Save,
   ChevronDown,
   ChevronUp,
+  XCircle,
 } from "lucide-react";
 import { registerToSession, cancelRegistration, updateRegistrationAnswers } from "@/actions/registrations";
 import { Input } from "@/components/ui/input";
@@ -76,17 +77,25 @@ export function SessionRegisterForm({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [isEditing, setIsEditing] = useState(false);
+  const [currentReg, setCurrentReg] = useState<ExistingReg>(existing);
+  const [currentWaitlistPos, setCurrentWaitlistPos] = useState<number | null>(waitlistPos);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+
+  useEffect(() => {
+    setCurrentReg(existing);
+    setCurrentWaitlistPos(waitlistPos);
+  }, [existing, waitlistPos]);
 
   // استخراج الإجابات السابقة إن وجدت
   const initialAnswers = useMemo(() => {
-    if (!existing?.answers) return {};
+    if (!currentReg?.answers) return {};
     try {
-      const parsed = JSON.parse(existing.answers);
+      const parsed = JSON.parse(currentReg.answers);
       return typeof parsed === "object" && parsed !== null ? parsed : {};
     } catch {
       return {};
     }
-  }, [existing?.answers]);
+  }, [currentReg?.answers]);
 
   const [answers, setAnswers] = useState<Record<string, string | string[]>>(initialAnswers);
   const [customInputs, setCustomInputs] = useState<Record<string, string>>({});
@@ -150,6 +159,13 @@ export function SessionRegisterForm({
     startTransition(async () => {
       const res = await registerToSession(sessionId, answers);
       if (res.ok) {
+        setCurrentReg({
+          id: res.registrationId || "registered",
+          status: res.status || (res.waitlisted ? "WAITLISTED" : "REGISTERED"),
+          answers: Object.keys(answers).length ? JSON.stringify(answers) : null,
+        });
+        setCurrentWaitlistPos(res.waitlistOrder ?? null);
+        setConfirmCancel(false);
         router.refresh();
         if (res.restrictedNotice) {
           toast.warning(res.restrictedNotice, { duration: 7000 });
@@ -164,7 +180,7 @@ export function SessionRegisterForm({
 
   // تحديث إجابات التسجيل القائم (للطالب المسجل)
   const submitUpdateAnswers = () => {
-    if (!existing) return;
+    if (!currentReg) return;
     for (const f of fields) {
       if (f.required) {
         const v = answers[f.id];
@@ -176,8 +192,9 @@ export function SessionRegisterForm({
       }
     }
     startTransition(async () => {
-      const res = await updateRegistrationAnswers(existing.id, answers);
+      const res = await updateRegistrationAnswers(currentReg.id, answers);
       if (res.ok) {
+        setCurrentReg((prev) => (prev ? { ...prev, answers: JSON.stringify(answers) } : prev));
         toast.success("تم تحديث خياراتك واستجابتك بنجاح!");
         setIsEditing(false);
         router.refresh();
@@ -190,32 +207,35 @@ export function SessionRegisterForm({
   // ═════════════════════════════════════════════════════════════
   // حالة الطالب المسجل بالفعل
   // ═════════════════════════════════════════════════════════════
-  if (existing && !isEditing) {
+  if (currentReg && !isEditing) {
     return (
-      <div className="rounded-3xl border border-gold/25 bg-card p-5 sm:p-6 shadow-sm space-y-4">
-        {existing.status === "WAITLISTED" ? (
+      <div className="rounded-3xl border border-emerald-500/35 bg-card p-5 sm:p-6 shadow-sm space-y-4">
+        {currentReg.status === "WAITLISTED" ? (
           <div className="flex items-start gap-3.5">
-            <div className="rounded-2xl bg-gold/10 p-3 text-gold">
+            <div className="rounded-2xl bg-amber-500/15 p-3 text-amber-600 dark:text-amber-400">
               <Hourglass className="h-6 w-6" />
             </div>
             <div className="flex-1">
-              <p className="font-black text-base text-gold-light">أنت في قائمة الانتظار</p>
+              <p className="font-black text-base text-amber-700 dark:text-amber-300">أنت في قائمة الانتظار</p>
               <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                ترتيبك الحالي: <strong className="text-foreground">رقم {waitlistPos}</strong> — في حال توفر مقعد شاغر سيتم ترقيتك تلقائياً وإشعارك هنا.
+                {currentWaitlistPos ? (
+                  <>ترتيبك الحالي: <strong className="text-foreground">رقم {currentWaitlistPos}</strong> — </>
+                ) : null}
+                في حال توفر مقعد شاغر سيتم ترقيتك تلقائياً وإشعارك هنا.
               </p>
             </div>
           </div>
         ) : (
           <div className="flex items-start gap-3.5">
-            <div className="rounded-2xl bg-emerald-500/10 p-3 text-emerald-500 dark:text-emerald-400">
+            <div className="rounded-2xl bg-emerald-500/15 p-3 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-6 w-6" />
             </div>
             <div className="flex-1">
-              <p className="font-black text-base text-emerald-600 dark:text-gold-light">
-                مقعدك محجوز بنجاح ✦
+              <p className="font-black text-base text-emerald-700 dark:text-emerald-300">
+                تم تسجيلك بنجاح ✓
               </p>
               <p className="mt-1 text-xs leading-6 text-muted-foreground">
-                بانتظارك في موعد الورشة. تم حفظ بياناتك واختياراتك بنجاح.
+                مقعدك محجوز ومؤكّد في هذه الجلسة. يمكنك تعديل بياناتك أو إلغاء التسجيل في أي وقت قبل بدء الموعد.
               </p>
             </div>
           </div>
@@ -224,19 +244,19 @@ export function SessionRegisterForm({
         {/* عرض ملخص الخيارات التي سجلها الطالب إن وجدت */}
         {fields.length > 0 && (
           <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-gold" />
-                استجابتك ورغباتك المسجلة في الورشة
+                استجابتك المسجلة في الجلسة
               </span>
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => setIsEditing(true)}
-                className="h-8 border-gold/30 bg-gold/[0.05] text-gold-light hover:bg-gold/15 text-xs font-bold"
+                className="h-8 border-gold/35 bg-gold/[0.08] text-gold-deep dark:text-gold-light hover:bg-gold/15 text-xs font-bold"
               >
                 <Edit3 className="ml-1 h-3.5 w-3.5" />
-                تعديل خياراتي
+                تعديل
               </Button>
             </div>
 
@@ -257,47 +277,77 @@ export function SessionRegisterForm({
           </div>
         )}
 
-        {/* أزرار الإجراءات */}
-        <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-border">
-          {fields.length > 0 && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setIsEditing(true)}
-              className="border-border text-xs font-bold"
+        {/* أزرار الإجراءات + إلغاء التسجيل الواضح */}
+        <div className="space-y-2.5 pt-3 border-t border-border">
+          <div className="flex flex-wrap items-center gap-2">
+            {fields.length > 0 && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setIsEditing(true)}
+                className="border-border text-xs font-bold"
+              >
+                <Edit3 className="ml-1 h-3.5 w-3.5 text-gold" />
+                تعديل الاستمارة
+              </Button>
+            )}
+
+            <SessionFeedbackDialog
+              sessionId={sessionId}
+              sessionTitle={sessionTitle}
+              triggerButtonText="تقييم الورشة والملاحظات"
+            />
+          </div>
+
+          {!confirmCancel ? (
+            <button
+              type="button"
+              disabled={pending}
+              onClick={() => setConfirmCancel(true)}
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-rose-500/30 bg-rose-500/[0.07] px-4 text-xs font-extrabold text-rose-700 dark:text-rose-300 transition-colors hover:bg-rose-500/15 disabled:opacity-50 cursor-pointer"
             >
-              <Edit3 className="ml-1 h-3.5 w-3.5 text-gold" />
-              تعديل الاستمارة
-            </Button>
+              <XCircle className="h-4 w-4" />
+              إلغاء التسجيل في هذه الجلسة
+            </button>
+          ) : (
+            <div className="rounded-2xl border border-rose-500/35 bg-rose-500/[0.08] p-3 space-y-2.5">
+              <p className="text-xs font-extrabold text-rose-700 dark:text-rose-200 text-center">
+                هل أنت متأكد من إلغاء حجز مقعدك؟
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => {
+                    startTransition(async () => {
+                      const res = await cancelRegistration(currentReg.id);
+                      if (res.ok) {
+                        setCurrentReg(null);
+                        setCurrentWaitlistPos(null);
+                        setConfirmCancel(false);
+                        toast.success("تم إلغاء التسجيل بنجاح");
+                        router.refresh();
+                      } else {
+                        toast.error(res.error || "تعذر إلغاء التسجيل");
+                      }
+                    });
+                  }}
+                  className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-extrabold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                >
+                  {pending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  نعم، إلغاء التسجيل
+                </button>
+                <button
+                  type="button"
+                  disabled={pending}
+                  onClick={() => setConfirmCancel(false)}
+                  className="inline-flex h-9 items-center justify-center rounded-xl border border-border bg-card px-3 text-xs font-bold text-foreground hover:bg-muted/50 cursor-pointer"
+                >
+                  تراجع
+                </button>
+              </div>
+            </div>
           )}
-
-          <SessionFeedbackDialog
-            sessionId={sessionId}
-            sessionTitle={sessionTitle}
-            triggerButtonText="تقييم الورشة والملاحظات السرية"
-          />
-
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={pending}
-            onClick={() => {
-              if (!confirm("هل أنت متأكد من إلغاء التسجيل في هذه الجلسة؟")) return;
-              startTransition(async () => {
-                const res = await cancelRegistration(existing.id);
-                if (res.ok) {
-                  toast.success("تم إلغاء التسجيل");
-                  router.refresh();
-                } else {
-                  toast.error(res.error || "تعذر الإلغاء");
-                }
-              });
-            }}
-            className="text-xs text-rose-500 hover:bg-rose-500/10 hover:text-rose-600 mr-auto"
-          >
-            إلغاء الحجز
-          </Button>
         </div>
       </div>
     );
