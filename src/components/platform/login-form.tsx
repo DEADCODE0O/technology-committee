@@ -59,20 +59,24 @@ export function LoginForm({
 
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
 
-      <div className="space-y-2.5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-3 shadow-xs">
-        <GoogleButton returnTo={returnTo} enabled={googleEnabled} label="تسجيل الدخول بحساب Google" />
-        <p className="mt-1 text-center text-[11px] leading-5 text-muted-foreground font-semibold">
-          تسجيل دخول فوري وآمن بنقرة واحدة بحساب Google بدون الحاجة لكلمة سر
-        </p>
-      </div>
+      {googleEnabled !== false && (
+        <>
+          <div className="space-y-2.5 rounded-2xl border border-gold/30 bg-gold/[0.06] p-3 shadow-xs">
+            <GoogleButton returnTo={returnTo} enabled={googleEnabled} label="تسجيل الدخول بحساب Google" />
+            <p className="mt-1 text-center text-[11px] leading-5 text-muted-foreground font-semibold">
+              تسجيل دخول فوري وآمن بنقرة واحدة بحساب Google بدون الحاجة لكلمة سر
+            </p>
+          </div>
 
-      <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="h-px flex-1 bg-border" />
-        <span className="text-xs font-extrabold text-muted-foreground">
-          أو تسجيل الدخول بالبريد الإلكتروني
-        </span>
-        <span className="h-px flex-1 bg-border" />
-      </div>
+          <div className="flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            <span className="text-xs font-extrabold text-muted-foreground">
+              أو تسجيل الدخول بالبريد الإلكتروني
+            </span>
+            <span className="h-px flex-1 bg-border" />
+          </div>
+        </>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="email" className="text-sm font-extrabold text-foreground">

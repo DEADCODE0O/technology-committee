@@ -32,6 +32,18 @@ export async function GET(req: NextRequest) {
   }
   if (!code) return fail("oauth_failed");
 
+  // تسليم آمن لعودة Chrome Custom Tabs داخل تطبيق أندرويد إلى WebView (حيث يوجد PKCE verifier)
+  const mobileApp = url.searchParams.get("mobileApp");
+  if (mobileApp === "student" || mobileApp === "admin") {
+    const scheme = mobileApp === "admin" ? "ebadmin" : "ebstudent";
+    const deepLink = `${scheme}://auth/callback?code=${encodeURIComponent(code)}`;
+    const html = `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>العودة للتطبيق</title><style>body{background:#0b1120;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;padding:24px}a{display:inline-block;margin-top:16px;padding:14px 28px;border-radius:14px;background:#d4af37;color:#0b1120;font-weight:800;text-decoration:none}</style></head><body><div><h2>جاري إتمام تسجيل الدخول...</h2><p>سيتم تحويلك تلقائيًا إلى تطبيق النهاية والبداية</p><a href="${deepLink}">العودة للتطبيق الآن</a></div><script>window.location.replace(${JSON.stringify(deepLink)});</script></body></html>`;
+    return new NextResponse(html, {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+    });
+  }
+
   try {
     const supabase = await createSupabaseServerClient();
     if (!supabase) return fail("oauth_failed");

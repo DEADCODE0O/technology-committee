@@ -1,6 +1,7 @@
 "use client";
 
 import type { DocGalleryImage } from "@/lib/documents/types";
+import { saveOrDownloadBlob } from "@/lib/native-download";
 
 // ═══════════════════════════════════════════════════════════════
 //  خزنة الصور المحلية على الجهاز (IndexedDB) + باك أب الترم الكامل (.zip)
@@ -281,14 +282,7 @@ export async function exportFullTermBackupZip(params: {
   const dateStamp = new Date().toISOString().slice(0, 10);
   const filename = `Backup-${(params.termName || "Term").replace(/\s+/g, "-")}-${dateStamp}.zip`;
 
-  const dlUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = dlUrl;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+  await saveOrDownloadBlob(blob, filename, "application/zip");
 
   return {
     filename,

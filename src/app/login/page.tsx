@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { getCurrentUser, getUnverifiedSessionUser } from "@/lib/auth";
@@ -23,9 +24,18 @@ export default async function LoginPage({
     redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
   }
 
-  // مسجل بالفعل؟ لوجهته مباشرة
+  const hdrs = await headers();
+  const ua = hdrs.get("user-agent") || "";
+  const isStudentApk = /EBAppMode\/student/i.test(ua);
+  const isAdminApk = /EBAppMode\/admin/i.test(ua);
+
+  // مسجل بالفعل؟ لوجهته مباشرة مع احترام عزل تطبيق الموبايل
   const user = await getCurrentUser();
-  if (user) redirect(isAdminRole(user.role) ? "/admin" : "/panel");
+  if (user) {
+    if (isStudentApk) redirect("/panel");
+    if (isAdminApk) redirect(isAdminRole(user.role) ? "/admin" : "/admin-only");
+    redirect(isAdminRole(user.role) ? "/admin" : "/panel");
+  }
 
   const sp = (searchParams ? await Promise.resolve(searchParams) : {}) || {};
   const returnTo = typeof sp.returnTo === "string" ? sp.returnTo : undefined;
@@ -63,26 +73,39 @@ export default async function LoginPage({
             <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-gold/30 bg-gold/[0.08] text-gold">
               <Sparkles className="h-6 w-6" />
             </span>
-            <h1 className="text-2xl font-extrabold text-foreground">أهلاً بعودتك</h1>
-            <p className="mt-1.5 text-sm font-semibold text-muted-foreground">سجّل دخولك وكمّل مشوارك معانا</p>
+            <h1 className="text-2xl font-extrabold text-foreground">
+              {isAdminApk ? "دخول إدارة النهاية والبداية" : "أهلاً بعودتك"}
+            </h1>
+            <p className="mt-1.5 text-sm font-semibold text-muted-foreground">
+              {isAdminApk
+                ? "مخصص لمشرفي وإدارة اللجنة التكنولوجية فقط"
+                : "سجّل دخولك وكمّل مشوارك معانا"}
+            </p>
           </div>
 
-          <LoginForm returnTo={returnTo} initialError={initialError} notice={noticeMsg} googleEnabled={isSupabaseConfigured()} />
+          <LoginForm
+            returnTo={isAdminApk ? "/admin" : returnTo}
+            initialError={initialError}
+            notice={noticeMsg}
+            googleEnabled={!isAdminApk && isSupabaseConfigured()}
+          />
 
-          <p className="mt-6 text-center text-sm text-zinc-500">
-            أول مرة معنا؟{" "}
-            <Link
-              href={
-                returnTo && !returnTo.startsWith("/admin")
-                  ? `/register?returnTo=${encodeURIComponent(returnTo)}`
-                  : "/register"
-              }
-              className="font-bold text-gold-deep dark:text-gold-light transition-colors hover:text-gold"
-            >
-              أنشئ حسابك الآن
-              <ArrowLeft className="ms-1 inline h-4 w-4" />
-            </Link>
-          </p>
+          {!isAdminApk && (
+            <p className="mt-6 text-center text-sm text-zinc-500">
+              أول مرة معنا؟{" "}
+              <Link
+                href={
+                  returnTo && !returnTo.startsWith("/admin")
+                    ? `/register?returnTo=${encodeURIComponent(returnTo)}`
+                    : "/register"
+                }
+                className="font-bold text-gold-deep dark:text-gold-light transition-colors hover:text-gold"
+              >
+                أنشئ حسابك الآن
+                <ArrowLeft className="ms-1 inline h-4 w-4" />
+              </Link>
+            </p>
+          )}
         </div>
 
         <div className="mt-6 flex items-center justify-center gap-4 text-xs text-zinc-500">

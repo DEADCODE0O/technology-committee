@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -57,6 +58,19 @@ export function StudentShell({
   hideBottomNav?: boolean;
   chatMode?: boolean;
 }) {
+  const [isStudentApk, setIsStudentApk] = useState(false);
+
+  useEffect(() => {
+    if (typeof navigator !== "undefined" && /EBAppMode\/student/i.test(navigator.userAgent)) {
+      setIsStudentApk(true);
+    } else if (
+      typeof window !== "undefined" &&
+      (window as unknown as { AndroidNative?: { appMode?: string } }).AndroidNative?.appMode === "student"
+    ) {
+      setIsStudentApk(true);
+    }
+  }, []);
+
   const isNavActive = (key: string) =>
     active === key ||
     (key === "dashboard" && active === "panel") ||
@@ -105,7 +119,7 @@ export function StudentShell({
               );
             })}
 
-            {user.role && user.role !== "STUDENT" && (
+            {!isStudentApk && user.role && user.role !== "STUDENT" && (
               <Link
                 href="/admin"
                 className="hidden sm:inline-flex h-10 items-center gap-1.5 rounded-xl border border-gold/40 bg-gold/10 px-3 text-xs font-bold text-gold-deep dark:text-gold-light transition hover:bg-gold/20"

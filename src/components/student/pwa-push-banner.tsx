@@ -31,6 +31,10 @@ export function PwaPushBanner() {
     } catch {}
 
     const ua = navigator.userAgent || "";
+    // إخفاء بنر المتصفح داخل تطبيق أندرويد الأصلي لأن الإشعارات مدمجة أصليًا عبر WorkManager
+    if (/EBAppMode\/(student|admin)/i.test(ua) || (window as unknown as { AndroidNative?: unknown }).AndroidNative) {
+      return;
+    }
     const isIos = /iPhone|iPad|iPod/i.test(ua);
     const isStandalone =
       window.matchMedia?.("(display-mode: standalone)").matches ||

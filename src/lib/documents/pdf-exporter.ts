@@ -26,6 +26,7 @@ import type {
 } from "./types";
 import type { ImageDims } from "./html-utils";
 import { type DivisionGroup, getDivisionFilename, safeDocFilename } from "./divisions";
+import { saveOrDownloadBlob } from "@/lib/native-download";
 
 export interface ExportOptions {
   filename?: string;
@@ -377,7 +378,8 @@ export async function exportBlocksToPdf(
 ): Promise<void> {
   const filename = opts.filename || "مستند_رسمي.pdf";
   const pdf = await buildPdfFromBlocks(blocks, opts);
-  pdf.save(filename);
+  const blob = pdf.output("blob");
+  await saveOrDownloadBlob(blob, filename, "application/pdf");
 }
 
 export function buildDivisionBlocks(
@@ -420,7 +422,8 @@ export async function exportSingleDivisionPdf(
   const divisionBlocks = buildDivisionBlocks(baseBlocks, group);
   const filename = opts.filename || getDivisionFilename(group.name, opts.prefix || "طلب_نشاط");
   const pdf = await buildPdfFromBlocks(divisionBlocks, { ...opts, filename });
-  pdf.save(filename);
+  const blob = pdf.output("blob");
+  await saveOrDownloadBlob(blob, filename, "application/pdf");
 }
 
 export async function exportAllDivisionsZip(
@@ -451,14 +454,8 @@ export async function exportAllDivisionsZip(
     compressionOptions: { level: 6 },
   });
 
-  const url = URL.createObjectURL(zipBlob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = opts.zipFilename || `طلبات_${safeDocFilename(prefix)}_حسب_الشعب.zip`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  const zipName = opts.zipFilename || `طلبات_${safeDocFilename(prefix)}_حسب_الشعب.zip`;
+  await saveOrDownloadBlob(zipBlob, zipName, "application/zip");
 }
 
 export async function exportAllDivisionsIndividually(
