@@ -88,8 +88,8 @@ export function BulkPointsForm() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent dir="rtl" className="max-h-[85vh] max-w-md overflow-y-auto rounded-3xl border-border bg-card">
           <DialogHeader>
-            <DialogTitle className="text-base font-extrabold text-zinc-50">نقاط جماعية لمجموعة</DialogTitle>
-            <DialogDescription className="text-xs leading-6 text-zinc-500">
+            <DialogTitle className="text-base font-extrabold text-foreground">نقاط جماعية لمجموعة</DialogTitle>
+            <DialogDescription className="text-xs leading-6 text-muted-foreground">
               منح أو خصم نقاط لكل الطلاب المطابقين للفلاتر دفعة واحدة — بعملية واحدة موثقة
             </DialogDescription>
           </DialogHeader>
@@ -101,7 +101,7 @@ export function BulkPointsForm() {
                 type="button"
                 onClick={() => setMode("add")}
                 className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-extrabold transition-colors ${
-                  mode === "add" ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-white/[0.08] text-zinc-500"
+                  mode === "add" ? "border-gold/40 bg-gold/[0.15] text-gold-deep dark:text-gold-light" : "border-border text-muted-foreground"
                 }`}
               >
                 <Zap className="h-4 w-4" />
@@ -111,7 +111,7 @@ export function BulkPointsForm() {
                 type="button"
                 onClick={() => setMode("deduct")}
                 className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-extrabold transition-colors ${
-                  mode === "deduct" ? "border-red-400/40 bg-red-500/[0.12] text-red-300" : "border-white/[0.08] text-zinc-500"
+                  mode === "deduct" ? "border-red-400/40 bg-red-500/[0.12] text-red-700 dark:text-red-300" : "border-border text-muted-foreground"
                 }`}
               >
                 <TrendingDown className="h-4 w-4" />
@@ -121,22 +121,22 @@ export function BulkPointsForm() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-300">عدد النقاط <span className="text-gold">*</span></Label>
+                <Label className="text-xs font-bold text-foreground/80">عدد النقاط <span className="text-gold">*</span></Label>
                 <Input dir="ltr" type="number" min={1} value={points} onChange={(e) => setPoints(e.target.value)} className="h-11 rounded-xl text-start" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-300">المتفوقون (نقاط ≥)</Label>
+                <Label className="text-xs font-bold text-foreground/80">المتفوقون (نقاط ≥)</Label>
                 <Input dir="ltr" type="number" min={1} value={minPoints} onChange={(e) => setMinPoints(e.target.value)} placeholder="اختياري" className="h-11 rounded-xl text-start" />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">السبب <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">السبب <span className="text-gold">*</span></Label>
               <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="مثال: مكافأة تفوق الترم الأول" className="h-11 rounded-xl" />
             </div>
 
             {/* الفلاتر */}
-            <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+            <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-3.5">
               <p className="text-xs font-bold text-gold/80">المجموعة المستهدفة (اتركه فارغًا للكل)</p>
               <ChipRow label="الفرقة" options={GRADES.map((g) => ({ value: g.value, label: g.label }))} selected={grades} onToggle={(v) => toggleIn(grades, setGrades, v)} />
               <ChipRow label="الشعبة" options={SECTIONS.map((s) => ({ value: s.value, label: s.label }))} selected={sections} onToggle={(v) => toggleIn(sections, setSections, v)} />
@@ -144,7 +144,7 @@ export function BulkPointsForm() {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-bold text-zinc-500">الحضور</Label>
+                  <Label className="text-[11px] font-bold text-muted-foreground">الحضور</Label>
                   <Select dir="rtl" value={attendance} onValueChange={(v) => setAttendance(v as typeof attendance)}>
                     <SelectTrigger className="h-10 w-full rounded-lg"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -155,7 +155,7 @@ export function BulkPointsForm() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] font-bold text-zinc-500">المواهب</Label>
+                  <Label className="text-[11px] font-bold text-muted-foreground">المواهب</Label>
                   <Select dir="rtl" value={talent} onValueChange={(v) => setTalent(v as typeof talent)}>
                     <SelectTrigger className="h-10 w-full rounded-lg"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -190,7 +190,7 @@ function ChipRow({ label, options, selected, onToggle }: {
 }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <span className="text-[11px] font-bold text-zinc-500">{label}:</span>
+      <span className="text-[11px] font-bold text-muted-foreground">{label}:</span>
       {options.map((o) => {
         const active = selected.includes(o.value);
         return (
@@ -199,7 +199,7 @@ function ChipRow({ label, options, selected, onToggle }: {
             type="button"
             onClick={() => onToggle(o.value)}
             className={`h-7 rounded-lg border px-2 text-[10px] font-bold transition-colors ${
-              active ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-white/[0.08] text-zinc-500 hover:text-zinc-300"
+              active ? "border-gold/40 bg-gold/[0.15] text-gold-deep dark:text-gold-light" : "border-border text-muted-foreground hover:text-foreground/80"
             }`}
           >
             {o.label}
@@ -247,8 +247,8 @@ export function ReversePointEventButton({ eventId, points, studentName }: { even
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent dir="rtl" className="max-w-sm rounded-3xl border-border bg-card">
           <DialogHeader>
-            <DialogTitle className="text-sm font-extrabold text-zinc-50">التراجع عن {points > 0 ? `منح` : `خصم`} {Math.abs(points)} نقطة؟</DialogTitle>
-            <DialogDescription className="text-xs leading-6 text-zinc-500">
+            <DialogTitle className="text-sm font-extrabold text-foreground">التراجع عن {points > 0 ? `منح` : `خصم`} {Math.abs(points)} نقطة؟</DialogTitle>
+            <DialogDescription className="text-xs leading-6 text-muted-foreground">
               يُسجّل حدث معاكس ({points > 0 ? `${-points}` : `+${Math.abs(points)}`}) لـ{studentName} — الأثر يُلغى والتاريخ يبقى موثقًا في سجل العمليات.
             </DialogDescription>
           </DialogHeader>
@@ -258,7 +258,7 @@ export function ReversePointEventButton({ eventId, points, studentName }: { even
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />}
               تراجع
             </Button>
-            <Button onClick={() => setConfirmOpen(false)} variant="outline" className="h-10 flex-1 rounded-xl border-white/10 text-xs font-bold text-zinc-300">
+            <Button onClick={() => setConfirmOpen(false)} variant="outline" className="h-10 flex-1 rounded-xl border-border text-xs font-bold text-foreground/80">
               إلغاء
             </Button>
           </div>
@@ -295,7 +295,7 @@ export function DeletePointEventButton({ eventId, studentName }: { eventId: stri
         onClick={() => setConfirmOpen(true)}
         aria-label="حذف الحدث"
         title="حذف الحدث"
-        className="shrink-0 rounded-lg p-1.5 text-red-300/50 transition-colors hover:bg-red-500/10 hover:text-red-300"
+        className="shrink-0 rounded-lg p-1.5 text-red-700 dark:text-red-300/50 transition-colors hover:bg-red-500/10 hover:text-red-300"
       >
         <Trash2 className="h-3.5 w-3.5" />
       </button>
@@ -303,8 +303,8 @@ export function DeletePointEventButton({ eventId, studentName }: { eventId: stri
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent dir="rtl" className="max-w-sm rounded-3xl border-border bg-card">
           <DialogHeader>
-            <DialogTitle className="text-sm font-extrabold text-zinc-50">حذف حدث نقاط؟</DialogTitle>
-            <DialogDescription className="text-xs leading-6 text-zinc-500">
+            <DialogTitle className="text-sm font-extrabold text-foreground">حذف حدث نقاط؟</DialogTitle>
+            <DialogDescription className="text-xs leading-6 text-muted-foreground">
               يُحذف نهائيًا من رصيد {studentName} — الحذف موثق في سجل العمليات بسببه.
             </DialogDescription>
           </DialogHeader>
@@ -314,7 +314,7 @@ export function DeletePointEventButton({ eventId, studentName }: { eventId: stri
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
               حذف نهائي
             </Button>
-            <Button onClick={() => setConfirmOpen(false)} variant="outline" className="h-10 flex-1 rounded-xl border-white/10 text-xs font-bold text-zinc-300">
+            <Button onClick={() => setConfirmOpen(false)} variant="outline" className="h-10 flex-1 rounded-xl border-border text-xs font-bold text-foreground/80">
               إلغاء
             </Button>
           </div>

@@ -57,7 +57,7 @@ export function DataRequestManager({ requests, canManage }: { requests: RequestR
       {creating && <CreateRequestForm onDone={() => setCreating(false)} />}
 
       {requests.length === 0 ? (
-        <p className="rounded-3xl border border-dashed border-gold/15 bg-white/[0.01] px-6 py-12 text-center text-sm text-zinc-500">
+        <p className="rounded-3xl border border-dashed border-gold/15 bg-muted/40 px-6 py-12 text-center text-sm text-muted-foreground">
           لا طلبات بعد — أنشئ طلبًا لجمع بيانات جديدة من مجموعة محددة من الطلاب
         </p>
       ) : (
@@ -166,27 +166,27 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
       {/* الأساسيات */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-zinc-300">عنوان الطلب <span className="text-gold">*</span></Label>
+          <Label className="text-xs font-bold text-foreground/80">عنوان الطلب <span className="text-gold">*</span></Label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="مثال: درجات مادة قواعد البيانات" className="h-11 rounded-xl" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs font-bold text-zinc-300">الموعد النهائي <span className="text-xs text-zinc-500">(اختياري)</span></Label>
+          <Label className="text-xs font-bold text-foreground/80">الموعد النهائي <span className="text-xs text-muted-foreground">(اختياري)</span></Label>
           <Input dir="ltr" type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} className="h-11 rounded-xl text-start" />
         </div>
       </div>
       <div className="space-y-1.5">
-        <Label className="text-xs font-bold text-zinc-300">وصف للطالب</Label>
+        <Label className="text-xs font-bold text-foreground/80">وصف للطالب</Label>
         <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="مثال: محتاجين نجمع درجات المادة لترشيح المتفوقين" className="h-11 rounded-xl" />
       </div>
 
       {/* إلزامي؟ */}
       <div className="flex items-start justify-between gap-3 rounded-2xl border border-gold/20 bg-gold/[0.03] px-4 py-3.5">
         <div className="min-w-0">
-          <Label className="flex items-center gap-1.5 text-xs font-bold text-zinc-200">
-            {mandatory ? <Lock className="h-3.5 w-3.5 text-gold" /> : <Unlock className="h-3.5 w-3.5 text-zinc-500" />}
+          <Label className="flex items-center gap-1.5 text-xs font-bold text-foreground/90">
+            {mandatory ? <Lock className="h-3.5 w-3.5 text-gold" /> : <Unlock className="h-3.5 w-3.5 text-muted-foreground" />}
             طلب إلزامي (يمنع دخول المنصة)
           </Label>
-          <p className="mt-1 text-[11px] leading-5 text-zinc-500">
+          <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
             عند التفعيل: الطالب المستهدف يُحوّل فور فتحه المنصة إلى صفحة البيانات المطلوبة ولا يدخل لوحته حتى يسلّمها —
             وعند الإيقاف: يظهر كطلب عادي في لوحته.
           </p>
@@ -195,29 +195,29 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
       </div>
 
       <div className="rounded-2xl border border-gold/15 bg-gold/[0.03] px-4 py-3">
-        <p className="text-sm font-bold text-gold-light">لا يُسأل الطالب مرتين</p>
-        <p className="mt-1 text-[11px] leading-5 text-zinc-500">أي معلومة أجاب عنها طالب سابقًا تُستخدم تلقائيًا — من أجاب عن نفس الأسئلة من قبل لن يُسأل مجددًا وستظهر إجابته المحفوظة.</p>
+        <p className="text-sm font-bold text-gold-deep dark:text-gold-light">لا يُسأل الطالب مرتين</p>
+        <p className="mt-1 text-[11px] leading-5 text-muted-foreground">أي معلومة أجاب عنها طالب سابقًا تُستخدم تلقائيًا — من أجاب عن نفس الأسئلة من قبل لن يُسأل مجددًا وستظهر إجابته المحفوظة.</p>
       </div>
 
       {/* الأسئلة */}
-      <div className="space-y-3 border-t border-white/[0.06] pt-4">
+      <div className="space-y-3 border-t border-border pt-4">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold text-gold/80">أسئلة الطلب ({fields.length})</p>
-          <Button onClick={addField} variant="outline" className="h-8 rounded-lg border-gold/30 bg-gold/[0.06] text-xs font-bold text-gold-light">
+          <Button onClick={addField} variant="outline" className="h-8 rounded-lg border-gold/30 bg-gold/[0.06] text-xs font-bold text-gold-deep dark:text-gold-light">
             <Plus className="h-3.5 w-3.5" />
             سؤال
           </Button>
         </div>
         {fields.map((f, i) => (
-          <div key={i} className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3.5">
+          <div key={i} className="rounded-2xl border border-border bg-muted/40 p-3.5">
             <div className="flex items-center justify-between gap-3">
-              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gold/[0.1] text-xs font-extrabold text-gold-light">{i + 1}</span>
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-gold/[0.1] text-xs font-extrabold text-gold-deep dark:text-gold-light">{i + 1}</span>
               <div className="flex items-center gap-3">
-                <label className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-zinc-400">
+                <label className="flex cursor-pointer items-center gap-1.5 text-xs font-bold text-muted-foreground">
                   إلزامي
                   <Switch checked={f.required} onCheckedChange={(v) => updateField(i, { required: v })} />
                 </label>
-                <button onClick={() => removeField(i)} aria-label="حذف" className="rounded-lg p-1 text-red-300/60 hover:bg-red-500/10 hover:text-red-300">
+                <button onClick={() => removeField(i)} aria-label="حذف" className="rounded-lg p-1 text-red-700 dark:text-red-300/60 hover:bg-red-500/10 hover:text-red-300">
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
@@ -233,13 +233,13 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
             </div>
             {NEED_OPTIONS.includes(f.type) && (
               <div className="mt-2.5 space-y-1">
-                <Label className="text-[11px] font-bold text-zinc-500">الخيارات (سطر لكل خيار)</Label>
+                <Label className="text-[11px] font-bold text-muted-foreground">الخيارات (سطر لكل خيار)</Label>
                 <textarea
                   value={f.options.join("\n")}
                   onChange={(e) => updateField(i, { options: e.target.value.split("\n") })}
                   rows={2}
                   placeholder={"ممتاز\nجيد جدًا\nجيد"}
-                  className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-zinc-200 placeholder:text-zinc-600"
+                  className="w-full rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-foreground/90 placeholder:text-zinc-600"
                 />
               </div>
             )}
@@ -248,7 +248,7 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
       </div>
 
       {/* الاستهداف */}
-      <div className="space-y-4 border-t border-white/[0.06] pt-4">
+      <div className="space-y-4 border-t border-border pt-4">
         <p className="text-xs font-bold text-gold/80">من يستهدفه الطلب؟ (اتركه كما هو لكل الطلاب)</p>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -259,7 +259,7 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">الحضور</Label>
+            <Label className="text-xs font-bold text-foreground/80">الحضور</Label>
             <Select dir="rtl" value={attendance} onValueChange={(v) => setAttendance(v as typeof attendance)}>
               <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -270,7 +270,7 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">المواهب</Label>
+            <Label className="text-xs font-bold text-foreground/80">المواهب</Label>
             <Select dir="rtl" value={talent} onValueChange={(v) => setTalent(v as typeof talent)}>
               <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -282,30 +282,30 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">المتفوقون (نقاط ≥)</Label>
+            <Label className="text-xs font-bold text-foreground/80">المتفوقون (نقاط ≥)</Label>
             <Input dir="ltr" type="number" min={1} value={minPoints} onChange={(e) => setMinPoints(e.target.value)} placeholder="مثال: 100" className="h-11 rounded-xl text-start" />
           </div>
         </div>
 
         {/* طلاب محددون */}
         <div className="space-y-2">
-          <Label className="text-xs font-bold text-zinc-300">طلاب محددون <span className="text-xs text-zinc-500">(اختياري — يتقاطع مع الفلاتر أعلاه)</span></Label>
+          <Label className="text-xs font-bold text-foreground/80">طلاب محددون <span className="text-xs text-muted-foreground">(اختياري — يتقاطع مع الفلاتر أعلاه)</span></Label>
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Search className="absolute end-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600" />
               <Input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(); } }} placeholder="ابحث بالاسم أو البريد..." className="h-10 rounded-xl pe-9" />
             </div>
-            <Button onClick={search} disabled={searching} variant="outline" className="h-10 rounded-xl border-gold/30 bg-gold/[0.06] text-xs font-bold text-gold-light">
+            <Button onClick={search} disabled={searching} variant="outline" className="h-10 rounded-xl border-gold/30 bg-gold/[0.06] text-xs font-bold text-gold-deep dark:text-gold-light">
               {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
             </Button>
           </div>
           {results && results.length > 0 && (
-            <ul className="max-h-40 space-y-1 overflow-y-auto rounded-2xl border border-white/[0.06] bg-white/[0.02] p-2">
+            <ul className="max-h-40 space-y-1 overflow-y-auto rounded-2xl border border-border bg-muted/40 p-2">
               {results.map((s) => (
                 <li key={s.id}>
                   <button onClick={() => pickStudent(s)} className="w-full rounded-xl px-3 py-2 text-start hover:bg-gold/[0.06]">
-                    <p className="text-xs font-bold text-zinc-200">{s.name}</p>
-                    <p dir="ltr" className="text-start text-[10px] text-zinc-500">{s.email}</p>
+                    <p className="text-xs font-bold text-foreground/90">{s.name}</p>
+                    <p dir="ltr" className="text-start text-[10px] text-muted-foreground">{s.email}</p>
                   </button>
                 </li>
               ))}
@@ -314,7 +314,7 @@ function CreateRequestForm({ onDone }: { onDone: () => void }) {
           {pickedStudents.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {pickedStudents.map((s) => (
-                <button key={s.id} onClick={() => setPickedStudents((p) => p.filter((x) => x.id !== s.id))} className="flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1 text-[11px] font-bold text-gold-light">
+                <button key={s.id} onClick={() => setPickedStudents((p) => p.filter((x) => x.id !== s.id))} className="flex items-center gap-1.5 rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1 text-[11px] font-bold text-gold-deep dark:text-gold-light">
                   {s.name}
                   <X className="h-3 w-3" />
                 </button>
@@ -342,7 +342,7 @@ function ChipGroup({ label, options, selected, onToggle }: {
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-bold text-zinc-300">{label}</Label>
+      <Label className="text-xs font-bold text-foreground/80">{label}</Label>
       <div className="flex flex-wrap gap-1.5">
         {options.map((o) => {
           const active = selected.includes(o.value);
@@ -352,7 +352,7 @@ function ChipGroup({ label, options, selected, onToggle }: {
               type="button"
               onClick={() => onToggle(o.value)}
               className={`h-8 rounded-lg border px-2.5 text-[11px] font-bold transition-colors ${
-                active ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-white/[0.08] text-zinc-500 hover:text-zinc-300"
+                active ? "border-gold/40 bg-gold/[0.15] text-gold-deep dark:text-gold-light" : "border-border text-muted-foreground hover:text-foreground/80"
               }`}
             >
               {o.label}
@@ -391,20 +391,20 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
   const deadlinePassed = request.deadline && new Date(request.deadline) < new Date();
 
   return (
-    <li className="space-y-3 rounded-3xl border border-white/[0.06] bg-surface p-5">
+    <li className="space-y-3 rounded-3xl border border-border bg-surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-sm font-extrabold text-zinc-100">
+          <p className="flex items-center gap-2 text-sm font-extrabold text-foreground">
             <ClipboardList className="h-4 w-4 text-gold/70" />
             {request.title}
           </p>
-          {request.description && <p className="mt-1 text-xs leading-6 text-zinc-500">{request.description}</p>}
+          {request.description && <p className="mt-1 text-xs leading-6 text-muted-foreground">{request.description}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
-            <span className={`rounded-md px-2 py-0.5 ${request.status === "OPEN" ? "border border-gold/25 bg-gold/[0.08] text-gold-light" : "border border-white/10 bg-white/[0.04] text-zinc-500"}`}>
+            <span className={`rounded-md px-2 py-0.5 ${request.status === "OPEN" ? "border border-gold/25 bg-gold/[0.08] text-gold-deep dark:text-gold-light" : "border border-border bg-muted/40 text-muted-foreground"}`}>
               {request.status === "OPEN" ? "مفتوح" : "مغلق"}
             </span>
             {request.mandatory && (
-              <span className="flex items-center gap-1 rounded-md border border-red-400/30 bg-red-500/[0.08] px-2 py-0.5 text-red-300">
+              <span className="flex items-center gap-1 rounded-md border border-red-400/30 bg-red-500/[0.08] px-2 py-0.5 text-red-700 dark:text-red-300">
                 <Lock className="h-3 w-3" />
                 إلزامي — يمنع دخول المنصة حتى الإجابة
               </span>
@@ -412,14 +412,14 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
             <span className="rounded-md border border-sky-400/25 bg-sky-400/[0.06] px-2 py-0.5 text-sky-300">
               {request.targetDesc}
             </span>
-            <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-zinc-400">
+            <span className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-muted-foreground">
               {request.matchedCount} مستهدف
             </span>
-            <span className="rounded-md border border-emerald-400/25 bg-emerald-400/[0.06] px-2 py-0.5 text-emerald-300">
+            <span className="rounded-md border border-emerald-400/25 bg-emerald-400/[0.06] px-2 py-0.5 text-emerald-700 dark:text-emerald-300">
               {request.responses.length} استجابة
             </span>
             {request.deadline && (
-              <span className={`rounded-md border px-2 py-0.5 ${deadlinePassed ? "border-red-500/25 bg-red-500/[0.06] text-red-300" : "border-white/10 bg-white/[0.04] text-zinc-400"}`}>
+              <span className={`rounded-md border px-2 py-0.5 ${deadlinePassed ? "border-red-500/25 bg-red-500/[0.06] text-red-700 dark:text-red-300" : "border-border bg-muted/40 text-muted-foreground"}`}>
                 حتى {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(request.deadline))}
               </span>
             )}
@@ -428,14 +428,14 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
 
         {canManage && (
           <div className="flex shrink-0 items-center gap-1.5">
-            <Button onClick={() => setShowResponses((v) => !v)} variant="outline" className="h-9 rounded-lg border-gold/30 bg-gold/[0.06] text-xs font-extrabold text-gold-light">
+            <Button onClick={() => setShowResponses((v) => !v)} variant="outline" className="h-9 rounded-lg border-gold/30 bg-gold/[0.06] text-xs font-extrabold text-gold-deep dark:text-gold-light">
               {showResponses ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
               الاستجابات
             </Button>
-            <Button onClick={toggleStatus} disabled={pending} variant="outline" className="h-9 rounded-lg border-white/10 bg-white/[0.03] text-xs font-bold text-zinc-300" title={request.status === "OPEN" ? "إغلاق الطلب" : "فتح الطلب"}>
+            <Button onClick={toggleStatus} disabled={pending} variant="outline" className="h-9 rounded-lg border-border bg-muted/40 text-xs font-bold text-foreground/80" title={request.status === "OPEN" ? "إغلاق الطلب" : "فتح الطلب"}>
               {request.status === "OPEN" ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
             </Button>
-            <Button onClick={() => setConfirmDelete(true)} variant="outline" className="h-9 rounded-lg border-red-400/20 bg-red-500/[0.04] text-xs font-bold text-red-300" title="حذف الطلب">
+            <Button onClick={() => setConfirmDelete(true)} variant="outline" className="h-9 rounded-lg border-red-400/20 bg-red-500/[0.04] text-xs font-bold text-red-700 dark:text-red-300" title="حذف الطلب">
               <Trash2 className="h-3.5 w-3.5" />
             </Button>
           </div>
@@ -444,11 +444,11 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
 
       {/* جدول الاستجابات */}
       {showResponses && (
-        <div className="overflow-hidden rounded-2xl border border-white/[0.06]">
+        <div className="overflow-hidden rounded-2xl border border-border">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[500px] text-xs">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-white/[0.02] text-zinc-500">
+                <tr className="border-b border-border bg-muted/40 text-muted-foreground">
                   <th className="px-3 py-2.5 text-start font-bold">الطالب</th>
                   {request.fields.map((f) => (
                     <th key={f.id} className="px-3 py-2.5 text-start font-bold">{f.label}</th>
@@ -461,20 +461,20 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
                   <tr><td colSpan={request.fields.length + 2} className="px-3 py-6 text-center text-zinc-600">لا استجابات بعد</td></tr>
                 ) : (
                   request.responses.map((r) => (
-                    <tr key={r.userId} className="border-b border-white/[0.04]">
+                    <tr key={r.userId} className="border-b border-border">
                       <td className="px-3 py-2.5">
-                        <p className="font-bold text-zinc-200">{r.name}</p>
+                        <p className="font-bold text-foreground/90">{r.name}</p>
                         <p dir="ltr" className="text-start text-[10px] text-zinc-600">{r.email}</p>
                       </td>
                       {request.fields.map((f) => {
                         const v = r.answers[f.id];
                         return (
-                          <td key={f.id} className="px-3 py-2.5 text-zinc-300">
+                          <td key={f.id} className="px-3 py-2.5 text-foreground/80">
                             {v === undefined || v === null ? <span className="text-zinc-600">—</span> : Array.isArray(v) ? v.join("، ") : String(v)}
                           </td>
                         );
                       })}
-                      <td className="px-3 py-2.5 text-zinc-500">
+                      <td className="px-3 py-2.5 text-muted-foreground">
                         {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(r.submittedAt))}
                       </td>
                     </tr>
@@ -490,8 +490,8 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
       <Dialog open={confirmDelete} onOpenChange={setConfirmDelete}>
         <DialogContent dir="rtl" className="max-w-sm rounded-3xl border-border bg-card">
           <DialogHeader>
-            <DialogTitle className="text-sm font-extrabold text-zinc-50">حذف طلب «{request.title}»؟</DialogTitle>
-            <DialogDescription className="text-xs leading-6 text-zinc-500">
+            <DialogTitle className="text-sm font-extrabold text-foreground">حذف طلب «{request.title}»؟</DialogTitle>
+            <DialogDescription className="text-xs leading-6 text-muted-foreground">
               سيُحذف الطلب مع {request.responses.length} استجابة مسجلة نهائيًا — لا يمكن التراجع.
             </DialogDescription>
           </DialogHeader>
@@ -500,7 +500,7 @@ function RequestCard({ request, canManage }: { request: RequestRow; canManage: b
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               حذف نهائي
             </Button>
-            <Button onClick={() => setConfirmDelete(false)} variant="outline" className="h-10 flex-1 rounded-xl border-white/10 text-xs font-bold text-zinc-300">
+            <Button onClick={() => setConfirmDelete(false)} variant="outline" className="h-10 flex-1 rounded-xl border-border text-xs font-bold text-foreground/80">
               إلغاء
             </Button>
           </div>

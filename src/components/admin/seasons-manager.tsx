@@ -72,16 +72,16 @@ export function SeasonsManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-zinc-100">
+        <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-foreground">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gold/30 bg-gold/[0.1] text-gold">
             <Trophy className="h-5 w-5" />
           </span>
           المواسم والإنجازات
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">التنافس بالموسم · تحديات تلقائية · مكافآت تُمنح وتُسحب بسجل كامل</p>
+        <p className="mt-1 text-sm text-muted-foreground">التنافس بالموسم · تحديات تلقائية · مكافآت تُمنح وتُسحب بسجل كامل</p>
       </div>
 
-      {msg && <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-light">{msg}</p>}
+      {msg && <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-deep dark:text-gold-light">{msg}</p>}
 
       {/* التبويبات */}
       <div className="flex gap-2" role="tablist">
@@ -96,7 +96,7 @@ export function SeasonsManager({
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key as typeof tab)}
             className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-sm font-bold transition-colors ${
-              tab === t.key ? "border-gold/40 bg-gold/[0.12] text-gold-light" : "border-white/[0.08] text-zinc-400 hover:text-zinc-200"
+              tab === t.key ? "border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light" : "border-border text-muted-foreground hover:text-foreground/90"
             }`}
           >
             {t.icon} {t.label}
@@ -130,7 +130,7 @@ export function SeasonsManager({
               <Button type="submit" disabled={pending} className="h-11 self-end rounded-xl bg-gold font-extrabold text-night">
                 {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} إنشاء
               </Button>
-              <p className="text-[11px] text-zinc-500 md:col-span-4">
+              <p className="text-[11px] text-muted-foreground md:col-span-4">
                 تفعيل موسم جديد ينهي الموسم الجاري تلقائيًا — الترتيب التاريخي محفوظ دائمًا في «الترتيب الكلي»
               </p>
             </form>
@@ -138,13 +138,13 @@ export function SeasonsManager({
 
           <div className="space-y-3">
             {seasons.length === 0 && (
-              <div className="rounded-3xl border border-white/[0.06] bg-surface p-10 text-center text-sm text-zinc-500">لا مواسم بعد</div>
+              <div className="rounded-3xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground">لا مواسم بعد</div>
             )}
             {seasons.map((s) => (
-              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-surface p-4">
+              <div key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
                 <div>
-                  <p className="text-sm font-extrabold text-zinc-100">{s.name}</p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">
+                  <p className="text-sm font-extrabold text-foreground">{s.name}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">
                     {new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(s.startAt))}
                     {s.endAt ? ` — ${new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(new Date(s.endAt))}` : " — مفتوح"}
                     · {s.xp} XP مُنحت
@@ -152,8 +152,8 @@ export function SeasonsManager({
                 </div>
                 <div className="flex items-center gap-2">
                   <span className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
-                    s.status === "ACTIVE" ? "bg-emerald-500/10 text-emerald-300"
-                    : s.status === "UPCOMING" ? "bg-white/[0.05] text-zinc-400" : "bg-zinc-700/30 text-zinc-500"
+                    s.status === "ACTIVE" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    : s.status === "UPCOMING" ? "bg-muted/40 text-muted-foreground" : "bg-zinc-700/30 text-muted-foreground"
                   }`}>
                     {SEASON_STATUS_LABELS[s.status]}
                   </span>
@@ -190,7 +190,7 @@ export function SeasonsManager({
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs font-extrabold">النوع</Label>
-                <select value={qKind} onChange={(e) => setQKind(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 text-sm">
+                <select value={qKind} onChange={(e) => setQKind(e.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm">
                   {QUEST_KINDS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
                 </select>
               </div>
@@ -210,21 +210,21 @@ export function SeasonsManager({
 
           <div className="grid gap-3 sm:grid-cols-2">
             {quests.length === 0 && (
-              <div className="rounded-3xl border border-white/[0.06] bg-surface p-10 text-center text-sm text-zinc-500 sm:col-span-2">
+              <div className="rounded-3xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground sm:col-span-2">
                 لا إنجازات بعد — أضف تحديًا (مثال: احضر 3 أنشطة = +50XP) يُقيَّم تلقائيًا مع كل مشاركة
               </div>
             )}
             {quests.map((q) => (
-              <div key={q.id} className={`rounded-2xl border p-4 ${q.active ? "border-white/[0.07] bg-surface" : "border-white/[0.04] bg-surface opacity-50"}`}>
+              <div key={q.id} className={`rounded-2xl border p-4 ${q.active ? "border-border bg-surface" : "border-border bg-surface opacity-50"}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-extrabold text-zinc-100">{q.icon} {q.title}</p>
+                  <p className="text-sm font-extrabold text-foreground">{q.icon} {q.title}</p>
                   {canManage && (
                     <button onClick={() => confirm("حذف الإنجاز؟") && run(() => deleteQuest(q.id), "حُذف الإنجاز")} className="text-zinc-600 hover:text-red-300" title="حذف">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   )}
                 </div>
-                <p className="mt-1 text-[11px] text-zinc-500">
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   {QUEST_KIND_LABELS[q.kind]} · الهدف {q.targetCount} · +{q.xpReward} XP · أكمله {q.completed} طالبًا
                 </p>
               </div>
@@ -251,7 +251,7 @@ export function SeasonsManager({
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-extrabold">النوع</Label>
-                  <select value={rType} onChange={(e) => setRType(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 text-sm">
+                  <select value={rType} onChange={(e) => setRType(e.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm">
                     {REWARD_TYPES.map((r) => <option key={r.value} value={r.value}>{r.icon} {r.label}</option>)}
                   </select>
                 </div>
@@ -270,19 +270,19 @@ export function SeasonsManager({
                   e.preventDefault();
                   run(() => grantReward({ rewardId: grantRewardId, userId: grantUserId, note: grantNote || undefined }), "مُنحت المكافأة", () => { setGrantNote(""); });
                 }}
-                className="grid gap-4 rounded-3xl border border-white/[0.1] bg-white/[0.02] p-5 md:grid-cols-2"
+                className="grid gap-4 rounded-3xl border border-white/[0.1] bg-muted/40 p-5 md:grid-cols-2"
               >
-                <p className="text-xs font-extrabold text-zinc-300 md:col-span-2">منح مكافأة لطالب (مع إشعار فوري)</p>
+                <p className="text-xs font-extrabold text-foreground/80 md:col-span-2">منح مكافأة لطالب (مع إشعار فوري)</p>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-extrabold">المكافأة</Label>
-                  <select value={grantRewardId} onChange={(e) => setGrantRewardId(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 text-sm" required>
+                  <select value={grantRewardId} onChange={(e) => setGrantRewardId(e.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm" required>
                     <option value="">— اختر —</option>
                     {rewards.map((r) => <option key={r.id} value={r.id}>{r.icon} {r.title}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1.5">
                   <Label className="text-xs font-extrabold">الطالب</Label>
-                  <select value={grantUserId} onChange={(e) => setGrantUserId(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 text-sm" required>
+                  <select value={grantUserId} onChange={(e) => setGrantUserId(e.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm" required>
                     <option value="">— اختر —</option>
                     {students.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
@@ -300,12 +300,12 @@ export function SeasonsManager({
 
           <div className="grid gap-3 sm:grid-cols-2">
             {rewards.length === 0 && (
-              <div className="rounded-3xl border border-white/[0.06] bg-surface p-10 text-center text-sm text-zinc-500 sm:col-span-2">لا مكافآت معرّفة بعد</div>
+              <div className="rounded-3xl border border-border bg-surface p-10 text-center text-sm text-muted-foreground sm:col-span-2">لا مكافآت معرّفة بعد</div>
             )}
             {rewards.map((r) => (
-              <div key={r.id} className="rounded-2xl border border-white/[0.07] bg-surface p-4">
-                <p className="text-sm font-extrabold text-zinc-100">{r.icon} {r.title}</p>
-                <p className="mt-1 text-[11px] text-zinc-500">
+              <div key={r.id} className="rounded-2xl border border-border bg-surface p-4">
+                <p className="text-sm font-extrabold text-foreground">{r.icon} {r.title}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">
                   {REWARD_TYPE_LABELS[r.type]} · {r.description ?? "بلا وصف"} · مُنحت {r.granted} مرة
                 </p>
               </div>

@@ -189,14 +189,14 @@ export function NotificationComposer({
   return (
     <div className={`space-y-5 rounded-3xl border p-5 sm:p-6 ${editing ? "border-sky-400/30 bg-surface" : "border-gold/20 bg-surface"}`}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className={`flex items-center gap-2 text-base font-extrabold ${editing ? "text-sky-300" : "text-gold-light"}`}>
+        <h3 className={`flex items-center gap-2 text-base font-extrabold ${editing ? "text-sky-300" : "text-gold-deep dark:text-gold-light"}`}>
           {editing ? <Save className="h-5 w-5" /> : <Send className="h-5 w-5" />} {editing ? "تعديل الإشعار" : "إرسال إشعار جديد"}
         </h3>
         {editing && (
           <button
             type="button"
             onClick={() => onDone?.()}
-            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-bold text-zinc-400 hover:text-red-300"
+            className="flex items-center gap-1 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-[11px] font-bold text-muted-foreground hover:text-red-300"
           >
             <XCircle className="h-3.5 w-3.5" /> إلغاء التعديل
           </button>
@@ -207,11 +207,11 @@ export function NotificationComposer({
       {!editing && (
         <div className="rounded-2xl border border-gold/25 bg-gold/[0.04] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
-            <span className="text-xs font-bold text-gold-light flex items-center gap-1.5">
+            <span className="text-xs font-bold text-gold-deep dark:text-gold-light flex items-center gap-1.5">
               <Sparkles className="h-4 w-4 text-gold" />
               نماذج جاهزة للطلاب الجدد وقنوات التواصل:
             </span>
-            <span className="text-[10px] text-zinc-400">انقر لتعبئة النموذج واستهداف الجمهور المطلوب فوراً</span>
+            <span className="text-[10px] text-muted-foreground">انقر لتعبئة النموذج واستهداف الجمهور المطلوب فوراً</span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -237,7 +237,7 @@ export function NotificationComposer({
               <span className="text-xl">👨‍💻</span>
               <div>
                 <p className="font-extrabold text-blue-200">جروب الشباب</p>
-                <p className="text-[10px] text-zinc-400">واتساب وتيليجرام (للشباب فقط)</p>
+                <p className="text-[10px] text-muted-foreground">واتساب وتيليجرام (للشباب فقط)</p>
               </div>
             </button>
 
@@ -263,7 +263,7 @@ export function NotificationComposer({
               <span className="text-xl">🌸</span>
               <div>
                 <p className="font-extrabold text-pink-200">جروب البنات</p>
-                <p className="text-[10px] text-zinc-400">واتساب وتيليجرام (للبنات فقط)</p>
+                <p className="text-[10px] text-muted-foreground">واتساب وتيليجرام (للبنات فقط)</p>
               </div>
             </button>
 
@@ -285,12 +285,12 @@ export function NotificationComposer({
                 ]);
                 toast.success("تم تجهيز نموذج صفحات التواصل الاجتماعي");
               }}
-              className="flex items-center gap-2.5 rounded-xl border border-gold/25 bg-gold/[0.06] p-3 text-start text-xs font-bold text-gold-light hover:bg-gold/[0.12] hover:border-gold/40 transition-colors"
+              className="flex items-center gap-2.5 rounded-xl border border-gold/25 bg-gold/[0.06] p-3 text-start text-xs font-bold text-gold-deep dark:text-gold-light hover:bg-gold/[0.12] hover:border-gold/40 transition-colors"
             >
               <span className="text-xl">🌐</span>
               <div>
                 <p className="font-extrabold text-gold-pale">صفحات التواصل</p>
-                <p className="text-[10px] text-zinc-400">فيسبوك، إنستغرام، يوتيوب</p>
+                <p className="text-[10px] text-muted-foreground">فيسبوك، إنستغرام، يوتيوب</p>
               </div>
             </button>
 
@@ -313,12 +313,12 @@ export function NotificationComposer({
                 ]);
                 toast.success("تم تجهيز دليل الطلاب (يستهدف جميع الطلاب الحاليين والجدد)");
               }}
-              className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-3 text-start text-xs font-bold text-emerald-300 hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-colors"
+              className="flex items-center gap-2.5 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.05] p-3 text-start text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 hover:border-emerald-500/40 transition-colors"
             >
               <span className="text-xl">📋</span>
               <div>
-                <p className="font-extrabold text-emerald-200">دليل الطلاب والتعليمات</p>
-                <p className="text-[10px] text-zinc-400">نصائح وإرشادات لكل الطلاب (حاليين وجدد)</p>
+                <p className="font-extrabold text-emerald-700 dark:text-emerald-200">دليل الطلاب والتعليمات</p>
+                <p className="text-[10px] text-muted-foreground">نصائح وإرشادات لكل الطلاب (حاليين وجدد)</p>
               </div>
             </button>
           </div>
@@ -328,7 +328,7 @@ export function NotificationComposer({
       {/* النوع + التثبيت */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">نوع الإشعار</Label>
+          <Label className="text-sm font-bold text-foreground/90">نوع الإشعار</Label>
           <Select value={v.type} onValueChange={(val) => setV((p) => ({ ...p, type: val }))}>
             <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -340,10 +340,10 @@ export function NotificationComposer({
         </div>
         <div className="flex items-center justify-between gap-4 rounded-2xl border border-gold/25 bg-gold/[0.05] px-4 py-3">
           <div>
-            <p className="flex items-center gap-1.5 text-sm font-bold text-zinc-200">
+            <p className="flex items-center gap-1.5 text-sm font-bold text-foreground/90">
               <Pin className="h-4 w-4 text-gold" /> تثبيت أعلى لوحة الطالب
             </p>
-            <p className="text-[11px] leading-5 text-zinc-500">بنر ذهبي يبقى حتى يضغط «تم» — ويظل في مركز الإشعارات للأبد</p>
+            <p className="text-[11px] leading-5 text-muted-foreground">بنر ذهبي يبقى حتى يضغط «تم» — ويظل في مركز الإشعارات للأبد</p>
           </div>
           <Switch
             checked={v.pinned}
@@ -353,18 +353,18 @@ export function NotificationComposer({
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">العنوان <span className="text-gold">*</span></Label>
+        <Label className="text-sm font-bold text-foreground/90">العنوان <span className="text-gold">*</span></Label>
         <Input value={v.title} onChange={(e) => setV((p) => ({ ...p, title: e.target.value }))} placeholder="مثال: جروب واتساب الكورس الجديد" />
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">النص (اختياري)</Label>
+        <Label className="text-sm font-bold text-foreground/90">النص (اختياري)</Label>
         <Textarea rows={3} value={v.body} onChange={(e) => setV((p) => ({ ...p, body: e.target.value }))} placeholder="كل التنبيهات والمواد هتنزل على الجروب — انضم قبل ما يقفل" />
       </div>
 
       {/* الصورة */}
-      <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
-        <p className="flex items-center gap-1.5 text-xs font-extrabold text-zinc-300">
+      <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
+        <p className="flex items-center gap-1.5 text-xs font-extrabold text-foreground/80">
           <ImagePlus className="h-3.5 w-3.5 text-gold" /> صورة داخل الإشعار (اختياري)
         </p>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -387,7 +387,7 @@ export function NotificationComposer({
             variant="outline"
             onClick={() => fileRef.current?.click()}
             disabled={uploading}
-            className="h-11 shrink-0 rounded-xl border-white/15 text-xs font-bold text-zinc-300"
+            className="h-11 shrink-0 rounded-xl border-border text-xs font-bold text-foreground/80"
           >
             {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             رفع من جهازك
@@ -395,13 +395,13 @@ export function NotificationComposer({
         </div>
         {driveAssets.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
-            <span className="text-[10px] font-bold text-zinc-500">صور من مكتبة درايف:</span>
+            <span className="text-[10px] font-bold text-muted-foreground">صور من مكتبة درايف:</span>
             {driveAssets.slice(0, 6).map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => setImage(a.url)}
-                className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-zinc-300 hover:border-gold/30 hover:text-gold-light"
+                className="rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-bold text-foreground/80 hover:border-gold/30 hover:text-gold-light"
               >
                 🖼 {a.title}
               </button>
@@ -412,10 +412,10 @@ export function NotificationComposer({
           <div className="flex items-center gap-3 rounded-xl border border-gold/15 bg-gold/[0.04] p-3">
             <img src={imgSrc} alt="معاينة الصورة" className="h-20 w-32 rounded-lg border border-gold/20 object-cover" />
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-bold text-zinc-400">معاينة كما سيراها الطالب</p>
+              <p className="text-[11px] font-bold text-muted-foreground">معاينة كما سيراها الطالب</p>
               <p className="mt-0.5 truncate text-[10px] text-zinc-600" dir="ltr">{image}</p>
             </div>
-            <button type="button" onClick={() => setImage("")} className="shrink-0 rounded-lg border border-red-500/20 bg-red-500/[0.05] px-2 py-1 text-[11px] font-bold text-red-300 hover:bg-red-500/10">
+            <button type="button" onClick={() => setImage("")} className="shrink-0 rounded-lg border border-red-500/20 bg-red-500/[0.05] px-2 py-1 text-[11px] font-bold text-red-700 dark:text-red-300 hover:bg-red-500/10">
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -423,9 +423,9 @@ export function NotificationComposer({
       </div>
 
       {/* الأزرار المتعددة */}
-      <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
+      <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-xs font-extrabold text-zinc-300">
+          <p className="flex items-center gap-1.5 text-xs font-extrabold text-foreground/80">
             <Link2 className="h-3.5 w-3.5 text-gold" /> أزرار الإجراء — حتى {MAX_BUTTONS} أزرار
           </p>
           <span className="text-[10px] font-bold text-zinc-600">{buttons.length}/{MAX_BUTTONS}</span>
@@ -434,11 +434,11 @@ export function NotificationComposer({
         {buttons.map((b, i) => {
           const linkType = b.url.trim() ? detectLinkType(b.url) : null;
           return (
-            <div key={i} className="space-y-2 rounded-xl border border-white/[0.06] bg-white/[0.01] p-3">
+            <div key={i} className="space-y-2 rounded-xl border border-border bg-muted/40 p-3">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-extrabold text-zinc-400">الزر {i + 1}</p>
+                <p className="text-[11px] font-extrabold text-muted-foreground">الزر {i + 1}</p>
                 <div className="flex items-center gap-2">
-                  <label className="flex cursor-pointer items-center gap-1.5 text-[10px] font-bold text-zinc-500">
+                  <label className="flex cursor-pointer items-center gap-1.5 text-[10px] font-bold text-muted-foreground">
                     <Switch checked={b.newTab} onCheckedChange={(chk) => updateButton(i, { newTab: chk })} />
                     تاب جديد
                   </label>
@@ -447,7 +447,7 @@ export function NotificationComposer({
                     onClick={() => removeButton(i)}
                     disabled={buttons.length <= 1}
                     aria-label={`حذف الزر ${i + 1}`}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/[0.05] text-red-300 transition-colors hover:bg-red-500/10 disabled:opacity-30"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/[0.05] text-red-700 dark:text-red-300 transition-colors hover:bg-red-500/10 disabled:opacity-30"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -459,19 +459,19 @@ export function NotificationComposer({
               </div>
               {b.label.trim() && b.url.trim() && (
                 <div className="flex items-center gap-2 rounded-lg border border-gold/15 bg-gold/[0.03] px-3 py-2">
-                  <span className="text-[10px] font-bold text-zinc-500">معاينة:</span>
+                  <span className="text-[10px] font-bold text-muted-foreground">معاينة:</span>
                   <CtaLink label={b.label} url={b.url} linkType={linkType} newTab={b.newTab} />
                 </div>
               )}
               {driveAssets.length > 0 && i === buttons.length - 1 && (
                 <div className="flex flex-wrap gap-1.5">
-                  <span className="text-[10px] font-bold text-zinc-500">روابط سريعة:</span>
+                  <span className="text-[10px] font-bold text-muted-foreground">روابط سريعة:</span>
                   {driveAssets.slice(0, 5).map((a) => (
                     <button
                       key={a.id}
                       type="button"
                       onClick={() => updateButton(i, { url: a.url, label: b.label || a.title })}
-                      className="rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[10px] font-bold text-zinc-300 hover:border-gold/30 hover:text-gold-light"
+                      className="rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-[10px] font-bold text-foreground/80 hover:border-gold/30 hover:text-gold-light"
                     >
                       📁 {a.title}
                     </button>
@@ -486,7 +486,7 @@ export function NotificationComposer({
           <button
             type="button"
             onClick={addButton}
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gold/30 bg-gold/[0.02] text-xs font-bold text-gold-light transition-colors hover:border-gold/60 hover:bg-gold/[0.06]"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-gold/30 bg-gold/[0.02] text-xs font-bold text-gold-deep dark:text-gold-light transition-colors hover:border-gold/60 hover:bg-gold/[0.06]"
           >
             <Plus className="h-4 w-4" />
             إضافة زر آخر
@@ -495,14 +495,14 @@ export function NotificationComposer({
       </div>
 
       {/* الاستهداف */}
-      <div className="space-y-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
-        <p className="text-xs font-extrabold text-zinc-300">الجمهور المستهدف</p>
+      <div className="space-y-3 rounded-2xl border border-border bg-muted/40 p-4">
+        <p className="text-xs font-extrabold text-foreground/80">الجمهور المستهدف</p>
 
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold text-zinc-500">الفرقات (فارغ = الكل)</p>
+          <p className="text-[11px] font-bold text-muted-foreground">الفرقات (فارغ = الكل)</p>
           <div className="flex flex-wrap gap-2">
             {GRADES.map((g) => (
-              <label key={g.value} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-bold text-zinc-300 has-[:checked]:border-gold/40 has-[:checked]:bg-gold/[0.1] has-[:checked]:text-gold-light">
+              <label key={g.value} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-[11px] font-bold text-foreground/80 has-[:checked]:border-gold/40 has-[:checked]:bg-gold/[0.1] has-[:checked]:text-gold-light">
                 <Checkbox checked={grades.includes(g.value)} onCheckedChange={() => toggleIn(grades, setGrades, g.value)} />
                 {g.label}
               </label>
@@ -511,10 +511,10 @@ export function NotificationComposer({
         </div>
 
         <div className="space-y-1.5">
-          <p className="text-[11px] font-bold text-zinc-500">الشعب (فارغ = الكل)</p>
+          <p className="text-[11px] font-bold text-muted-foreground">الشعب (فارغ = الكل)</p>
           <div className="flex flex-wrap gap-2">
             {SECTIONS.map((s) => (
-              <label key={s.value} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-[11px] font-bold text-zinc-300 has-[:checked]:border-gold/40 has-[:checked]:bg-gold/[0.1] has-[:checked]:text-gold-light">
+              <label key={s.value} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-[11px] font-bold text-foreground/80 has-[:checked]:border-gold/40 has-[:checked]:bg-gold/[0.1] has-[:checked]:text-gold-light">
                 <Checkbox checked={sections.includes(s.value)} onCheckedChange={() => toggleIn(sections, setSections, s.value)} />
                 {s.label}
               </label>
@@ -524,7 +524,7 @@ export function NotificationComposer({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-400">الجنس</Label>
+            <Label className="text-xs text-muted-foreground">الجنس</Label>
             <Select value={genders[0] ?? "ANY"} onValueChange={(val) => setGenders(val === "ANY" ? [] : [val])}>
               <SelectTrigger dir="rtl" className="h-10 w-full text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -534,7 +534,7 @@ export function NotificationComposer({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-400">المواهب</Label>
+            <Label className="text-xs text-muted-foreground">المواهب</Label>
             <Select value={talent} onValueChange={setTalent}>
               <SelectTrigger dir="rtl" className="h-10 w-full text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -546,7 +546,7 @@ export function NotificationComposer({
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-400">الحضور</Label>
+            <Label className="text-xs text-muted-foreground">الحضور</Label>
             <Select value={attendance} onValueChange={setAttendance}>
               <SelectTrigger dir="rtl" className="h-10 w-full text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -560,7 +560,7 @@ export function NotificationComposer({
 
         {runs.length > 0 && (
           <div className="space-y-1.5">
-            <Label className="text-xs text-zinc-400">مشاركو جلسة محددة</Label>
+            <Label className="text-xs text-muted-foreground">مشاركو جلسة محددة</Label>
             <Select value={sessionTarget} onValueChange={setSessionTarget}>
               <SelectTrigger dir="rtl" className="h-10 w-full text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
@@ -572,12 +572,12 @@ export function NotificationComposer({
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" size="sm" onClick={doPreview} disabled={pending} className="rounded-lg border-white/15 text-xs text-zinc-300">
+          <Button variant="outline" size="sm" onClick={doPreview} disabled={pending} className="rounded-lg border-border text-xs text-foreground/80">
             {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
             سيصل إلى كم طالب؟
           </Button>
           {preview !== null && (
-            <span className="rounded-full border border-gold/30 bg-gold/[0.1] px-3 py-1 text-xs font-extrabold text-gold-light">
+            <span className="rounded-full border border-gold/30 bg-gold/[0.1] px-3 py-1 text-xs font-extrabold text-gold-deep dark:text-gold-light">
               {preview === 0 ? "لا أحد يطابق الفلاتر!" : `${preview} طالبًا`}
             </span>
           )}
@@ -586,7 +586,7 @@ export function NotificationComposer({
 
       {/* انتهاء الصلاحية */}
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">يختفي من الطلاب بعد (اختياري)</Label>
+        <Label className="text-sm font-bold text-foreground/90">يختفي من الطلاب بعد (اختياري)</Label>
         <Input type="datetime-local" dir="ltr" value={v.expiresAt} onChange={(e) => setV((p) => ({ ...p, expiresAt: e.target.value }))} />
       </div>
 
@@ -596,7 +596,7 @@ export function NotificationComposer({
           {editing ? "حفظ التعديلات" : "إرسال الإشعار"}
         </Button>
         {editing && (
-          <Button variant="outline" onClick={() => onDone?.()} disabled={pending} className="h-12 rounded-xl border-white/15 text-sm font-bold text-zinc-300">
+          <Button variant="outline" onClick={() => onDone?.()} disabled={pending} className="h-12 rounded-xl border-border text-sm font-bold text-foreground/80">
             <XCircle className="h-4 w-4" /> إلغاء
           </Button>
         )}

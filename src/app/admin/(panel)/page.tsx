@@ -93,14 +93,14 @@ export default async function AdminDashboardPage() {
         <section className="rounded-3xl border border-amber-500/35 bg-amber-500/[0.07] p-4 sm:p-5 space-y-3 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="h-5 w-5" />
               </span>
               <div>
-                <h2 className="text-sm font-black text-amber-200 sm:text-base">
+                <h2 className="text-sm font-black text-amber-700 dark:text-amber-200 sm:text-base">
                   محاضرات منتهية بانتظار التقرير ({pendingReportSessions.length})
                 </h2>
-                <p className="text-[11px] text-amber-200/75">
+                <p className="text-[11px] text-amber-700 dark:text-amber-200/75">
                   اضغط لرفع صور الورشة وتصدير PDF التقرير الرسمي واعتماده مباشرة من الموبايل
                 </p>
               </div>
@@ -223,7 +223,7 @@ export default async function AdminDashboardPage() {
               <CalendarDays className="h-5 w-5 text-gold/80" />
               أقرب الجلسات
             </h2>
-            <Link href="/admin/activities" className="text-xs font-bold text-gold-light hover:text-gold">
+            <Link href="/admin/activities" className="text-xs font-bold text-gold-deep dark:text-gold-light hover:text-gold">
               كل الأنشطة ←
             </Link>
           </div>
@@ -247,7 +247,7 @@ export default async function AdminDashboardPage() {
                     </div>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-[10px] font-extrabold ${
                       r.startsAt <= new Date()
-                        ? "border border-gold/30 bg-gold/[0.1] text-gold-light"
+                        ? "border border-gold/30 bg-gold/[0.1] text-gold-deep dark:text-gold-light"
                         : "border border-border bg-muted/35 text-muted-foreground"
                     }`}>
                       {r.startsAt <= new Date() ? "جارٍ" : "قادم"} · {r.registrations.length}/{r.seats}
@@ -266,7 +266,7 @@ export default async function AdminDashboardPage() {
               <Clock className="h-5 w-5 text-gold/80" />
               آخر العمليات
             </h2>
-            <Link href="/admin/audit" className="text-xs font-bold text-gold-light hover:text-gold">
+            <Link href="/admin/audit" className="text-xs font-bold text-gold-deep dark:text-gold-light hover:text-gold">
               السجل الكامل ←
             </Link>
           </div>

@@ -353,7 +353,7 @@ export function SessionTeamsManager({
         <div>
           <h2 className="text-base font-extrabold text-foreground flex items-center gap-2">
             <span>🛡️ فرق العمل للورشة</span>
-            <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-xs font-bold text-gold-light">
+            <span className="rounded-full bg-gold/15 px-2.5 py-0.5 text-xs font-bold text-gold-deep dark:text-gold-light">
               {teams.length} فرق
             </span>
           </h2>
@@ -406,7 +406,7 @@ export function SessionTeamsManager({
       {/* ── بطاقات الفرق ── */}
       {teams.length === 0 ? (
         <div className="rounded-3xl border border-dashed border-border bg-card/60 p-12 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-gold-light mb-4">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gold/10 text-gold-deep dark:text-gold-light mb-4">
             <Users className="h-8 w-8" />
           </div>
           <h3 className="text-lg font-black text-foreground">لم يتم إنشاء أي فرق لهذه الجلسة بعد</h3>

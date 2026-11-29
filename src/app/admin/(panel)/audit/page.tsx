@@ -364,7 +364,7 @@ export default async function AdminAuditPage({
             return (
               <li key={log.id} className="relative">
                 <span className={`absolute -start-[26px] top-4 flex h-5 w-5 items-center justify-center rounded-full border bg-night ${
-                  isUndoEntry ? "border-sky-400/40 text-sky-300" : !log.success ? "border-red-400/40 text-red-300" : "border-gold/30 text-gold/80"
+                  isUndoEntry ? "border-sky-400/40 text-sky-300" : !log.success ? "border-red-400/40 text-red-700 dark:text-red-300" : "border-gold/30 text-gold/80"
                 }`}>
                   {ENTITY_ICONS[log.entity] ?? <ScrollText className="h-3 w-3" />}
                 </span>
@@ -374,7 +374,7 @@ export default async function AdminAuditPage({
                     : !log.success
                       ? "border-red-400/25 bg-red-500/[0.04]"
                       : undone
-                        ? "border-white/[0.04] bg-muted/35 opacity-70"
+                        ? "border-border bg-muted/35 opacity-70"
                         : "border-border bg-surface"
                 }`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -386,7 +386,7 @@ export default async function AdminAuditPage({
                         isUndoEntry
                           ? "border-sky-400/30 bg-sky-400/[0.08] text-sky-300"
                           : !log.success
-                            ? "border-red-400/30 bg-red-500/[0.06] text-red-300"
+                            ? "border-red-400/30 bg-red-500/[0.06] text-red-700 dark:text-red-300"
                             : "border-border bg-muted/35 text-muted-foreground"
                       }`}>
                         {ACTION_LABELS[log.action] ?? log.action}
@@ -409,19 +409,19 @@ export default async function AdminAuditPage({
                   {hasDetails && (
                     <details className="mt-2">
                       <summary className="cursor-pointer text-[11px] font-extrabold text-gold/70 hover:text-gold">تفاصيل الحدث ▾</summary>
-                      <div className="mt-2 space-y-2 rounded-xl bg-black/30 p-3 text-[11px] leading-6 text-muted-foreground">
+                      <div className="mt-2 space-y-2 rounded-xl bg-muted/60 p-3 text-[11px] leading-6 text-muted-foreground">
                         {log.reason && <p><span className="font-extrabold text-foreground/80">السبب:</span> {log.reason}</p>}
                         {log.correlationId && <p dir="ltr"><span className="font-extrabold text-foreground/80">Correlation:</span> {log.correlationId}</p>}
                         {log.entityId && <p dir="ltr"><span className="font-extrabold text-foreground/80">Entity ID:</span> {log.entityId}</p>}
                         {before !== null && (
                           <div>
-                            <p className="font-extrabold text-red-300/80">قبل:</p>
+                            <p className="font-extrabold text-red-700 dark:text-red-300/80">قبل:</p>
                             <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-muted/35 p-2 text-[10px] text-muted-foreground">{JSON.stringify(before, null, 2)}</pre>
                           </div>
                         )}
                         {after !== null && (
                           <div>
-                            <p className="font-extrabold text-emerald-300/80">بعد:</p>
+                            <p className="font-extrabold text-emerald-700 dark:text-emerald-300/80">بعد:</p>
                             <pre dir="ltr" className="mt-1 max-h-40 overflow-auto rounded-lg bg-muted/35 p-2 text-[10px] text-muted-foreground">{JSON.stringify(after, null, 2)}</pre>
                           </div>
                         )}
@@ -448,7 +448,7 @@ export default async function AdminAuditPage({
               الأحدث
             </a>
           )}
-          <span className="rounded-xl border border-gold/30 bg-gold/[0.08] px-4 py-2 font-extrabold text-gold-light">
+          <span className="rounded-xl border border-gold/30 bg-gold/[0.08] px-4 py-2 font-extrabold text-gold-deep dark:text-gold-light">
             {page} / {totalPages}
           </span>
           {page < totalPages && (

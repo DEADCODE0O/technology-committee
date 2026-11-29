@@ -15,14 +15,16 @@ import { SeasonalThemeSettings } from "@/components/admin/seasonal-theme-setting
 import { GamificationSettings } from "@/components/admin/gamification-settings";
 import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import { SupabaseHealthCard } from "@/components/admin/supabase-health-card";
+import { AutomationMcpCard } from "@/components/admin/automation-mcp-card";
 import { getSupabaseHealthStats } from "@/lib/data-retention";
+import { getAutomationKeyMeta } from "@/lib/automation/api-auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminSettingsPage() {
   const admin = await requireAdmin(MODULES.SETTINGS);
   const canManage = canUser(admin, MODULES.SETTINGS, "manage");
-  const [config, talentsVisible, siteThemeConfig, avatarFramesVisible, heartsVisible, healthStats] =
+  const [config, talentsVisible, siteThemeConfig, avatarFramesVisible, heartsVisible, healthStats, automationKeyMeta] =
     await Promise.all([
       getStudentCodeConfig(),
       getTalentsSectionVisible(),
@@ -30,7 +32,9 @@ export default async function AdminSettingsPage() {
       getAvatarFramesVisible(),
       getCharmHeartsVisible(),
       getSupabaseHealthStats(),
+      getAutomationKeyMeta(),
     ]);
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://end-and-beginning.vercel.app").replace(/\/+$/, "");
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">
@@ -53,6 +57,13 @@ export default async function AdminSettingsPage() {
 
       {/* بطاقة صحة وتنظيف Supabase */}
       <SupabaseHealthCard stats={healthStats} />
+
+      {/* بطاقة ربط الذكاء الاصطناعي والأتمتة (MCP & REST API) */}
+      <AutomationMcpCard
+        initialMeta={automationKeyMeta}
+        canManage={canManage}
+        baseUrl={baseUrl}
+      />
 
       {/* إطارات الصور والقلوب */}
       <section className="rounded-3xl border border-border bg-card p-6">
@@ -94,7 +105,7 @@ export default async function AdminSettingsPage() {
         <div className="mb-5 flex items-start gap-3 rounded-2xl border border-gold/20 bg-gold/[0.04] px-4 py-3.5">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold/80" />
           <p className="text-xs leading-6 text-muted-foreground">
-            <span className="font-bold text-gold-light">الحالة الحالية: {config.requiredGrades.length === 0 ? "معطل تمامًا" : `مطلوب لـ ${config.requiredGrades.length} فرق`}</span>
+            <span className="font-bold text-gold-deep dark:text-gold-light">الحالة الحالية: {config.requiredGrades.length === 0 ? "معطل تمامًا" : `مطلوب لـ ${config.requiredGrades.length} فرق`}</span>
             <br />
             {config.requiredGrades.length === 0
               ? "النظام لا يطلب كود الطالب من أي فرقة — تمامًا كما قررت. الحقل موجود في قاعدة البيانات وجاهز للتشغيل."
@@ -124,7 +135,7 @@ export default async function AdminSettingsPage() {
             قسم المواهب
           </h2>
           <p className="mt-1.5 text-sm leading-7 text-muted-foreground">
-            إظهار أو إخفاء قسم المواهب للطلاب — تُدار المواهب نفسها من <span className="font-bold text-gold-light">لوحة المواهب</span> (الإدارة وحدها تضيفها مع صور الطلاب)
+            إظهار أو إخفاء قسم المواهب للطلاب — تُدار المواهب نفسها من <span className="font-bold text-gold-deep dark:text-gold-light">لوحة المواهب</span> (الإدارة وحدها تضيفها مع صور الطلاب)
           </p>
         </div>
         {canManage ? (

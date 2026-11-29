@@ -27,7 +27,7 @@ export function SetTalentStatusButtons({ talentId, status, featured }: { talentI
       {status !== "VERIFIED" && (
         <button
           onClick={() => run(() => setTalentStatus(talentId, "VERIFIED"), "تم توثيق الموهبة ✓")}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-gold/30 bg-gold/[0.08] px-2.5 text-[11px] font-extrabold text-gold-light hover:bg-gold/[0.18]"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-gold/30 bg-gold/[0.08] px-2.5 text-[11px] font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.18]"
         >
           <BadgeCheck className="h-3.5 w-3.5" />
           توثيق
@@ -40,7 +40,7 @@ export function SetTalentStatusButtons({ talentId, status, featured }: { talentI
             if (!confirm("رفض هذه الموهبة؟")) return;
             run(() => setTalentStatus(talentId, "REJECTED"), "تم رفض الموهبة");
           }}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/[0.04] px-2.5 text-[11px] font-extrabold text-red-300/70 hover:bg-red-500/10"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/[0.04] px-2.5 text-[11px] font-extrabold text-red-700 dark:text-red-300/70 hover:bg-red-500/10"
         >
           <XCircle className="h-3.5 w-3.5" />
           رفض
@@ -51,8 +51,8 @@ export function SetTalentStatusButtons({ talentId, status, featured }: { talentI
         onClick={() => run(() => toggleTalentFeatured(talentId), featured ? "أُلغي التمييز" : "موهبة مميزة الآن ✦")}
         className={`inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[11px] font-extrabold transition-colors ${
           featured
-            ? "border border-gold/50 bg-gold/[0.15] text-gold-light"
-            : "border border-white/15 bg-white/[0.03] text-zinc-300 hover:border-gold/40 hover:text-gold-light"
+            ? "border border-gold/50 bg-gold/[0.15] text-gold-deep dark:text-gold-light"
+            : "border border-border bg-muted/40 text-foreground/80 hover:border-gold/40 hover:text-gold-light"
         }`}
         title="الظهور في قسم المواهب المميزة بالموقع العام"
       >

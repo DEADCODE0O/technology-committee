@@ -94,12 +94,12 @@ export function AttendanceBoard({
             <img src={`/api/qr?data=${encodeURIComponent(publicCheckinUrl)}&size=180`} alt={`QR — ${sessionTitle}`} width={180} height={180} className="h-auto w-[150px]" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-1.5 text-sm font-extrabold text-gold-light">
+            <p className="flex items-center gap-1.5 text-sm font-extrabold text-gold-deep dark:text-gold-light">
               <QrCode className="h-4 w-4" /> كود حضور «{sessionTitle}»
             </p>
-            <p className="mt-1 text-xs text-zinc-500">اعرضه للطلاب عند الدخول — مسحه يسجل حضورهم تلقائيًا ويضيف نقاطهم</p>
-            <p className="mt-2 break-all rounded-lg bg-white/[0.03] px-2 py-1.5 text-[10px] text-zinc-500" dir="ltr">{publicCheckinUrl}</p>
-            <Button variant="outline" size="sm" onClick={() => window.print()} className="mt-2 rounded-lg border-white/15 text-xs text-zinc-300">
+            <p className="mt-1 text-xs text-muted-foreground">اعرضه للطلاب عند الدخول — مسحه يسجل حضورهم تلقائيًا ويضيف نقاطهم</p>
+            <p className="mt-2 break-all rounded-lg bg-muted/40 px-2 py-1.5 text-[10px] text-muted-foreground" dir="ltr">{publicCheckinUrl}</p>
+            <Button variant="outline" size="sm" onClick={() => window.print()} className="mt-2 rounded-lg border-border text-xs text-foreground/80">
               <Printer className="h-3.5 w-3.5" /> طباعة
             </Button>
           </div>
@@ -110,16 +110,16 @@ export function AttendanceBoard({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="grid flex-1 grid-cols-3 gap-3">
           <div className="rounded-2xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-center">
-            <p className="text-xl font-extrabold text-gold-light">{presentCount}</p>
-            <p className="text-[11px] font-bold text-zinc-400">حاضر</p>
+            <p className="text-xl font-extrabold text-gold-deep dark:text-gold-light">{presentCount}</p>
+            <p className="text-[11px] font-bold text-muted-foreground">حاضر</p>
           </div>
           <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.04] px-4 py-3 text-center">
-            <p className="text-xl font-extrabold text-red-300/80">{absentCount}</p>
-            <p className="text-[11px] font-bold text-zinc-400">غائب</p>
+            <p className="text-xl font-extrabold text-red-700 dark:text-red-300/80">{absentCount}</p>
+            <p className="text-[11px] font-bold text-muted-foreground">غائب</p>
           </div>
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] px-4 py-3 text-center">
-            <p className="text-xl font-extrabold text-zinc-300">{pendingCount}</p>
-            <p className="text-[11px] font-bold text-zinc-400">لم يُحدد</p>
+          <div className="rounded-2xl border border-border bg-muted/40 px-4 py-3 text-center">
+            <p className="text-xl font-extrabold text-foreground/80">{pendingCount}</p>
+            <p className="text-[11px] font-bold text-muted-foreground">لم يُحدد</p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -129,12 +129,12 @@ export function AttendanceBoard({
             size="sm"
             onClick={handleManualRefresh}
             disabled={isManualRefreshing}
-            className="h-8 rounded-lg border-white/10 text-xs text-zinc-300 hover:text-white"
+            className="h-8 rounded-lg border-border text-xs text-foreground/80 hover:text-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 ml-1 ${isManualRefreshing ? "animate-spin text-gold" : ""}`} />
             تحديث القائمة
           </Button>
-          <label className="flex items-center gap-2 text-xs font-bold text-zinc-400 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs font-bold text-muted-foreground cursor-pointer">
             <RefreshCw className={`h-3 w-3 ${autoRefresh ? "animate-spin text-gold" : ""}`} />
             تلقائي (20ث)
             <Switch checked={autoRefresh} onCheckedChange={setAutoRefresh} />
@@ -155,7 +155,7 @@ export function AttendanceBoard({
             }}
             disabled={pending}
             variant="outline"
-            className="h-11 w-full rounded-xl border-gold/40 bg-gold/[0.08] text-sm font-extrabold text-gold-light hover:bg-gold/[0.15]"
+            className="h-11 w-full rounded-xl border-gold/40 bg-gold/[0.08] text-sm font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.15]"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Users2 className="h-4 w-4" />}
             تحديد الجميع كحاضرين
@@ -174,7 +174,7 @@ export function AttendanceBoard({
             }}
             disabled={pending || pendingCount === 0}
             variant="outline"
-            className="h-11 w-full rounded-xl border-red-500/30 bg-red-500/[0.06] text-sm font-extrabold text-red-300 hover:bg-red-500/[0.12] disabled:opacity-50"
+            className="h-11 w-full rounded-xl border-red-500/30 bg-red-500/[0.06] text-sm font-extrabold text-red-700 dark:text-red-300 hover:bg-red-500/[0.12] disabled:opacity-50"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserX className="h-4 w-4" />}
             تسجيل الباقي غياب ({pendingCount})
@@ -183,13 +183,13 @@ export function AttendanceBoard({
       )}
 
       {sessionState === "UPCOMING" && (
-        <p className="rounded-2xl border border-gold/15 bg-gold/[0.03] px-4 py-3 text-center text-xs text-zinc-400">
+        <p className="rounded-2xl border border-gold/15 bg-gold/[0.03] px-4 py-3 text-center text-xs text-muted-foreground">
           الحضور يُفتح عند بداية الجلسة أو بعدها — الآن يمكنك تجهيز الأسئلة والكشف
         </p>
       )}
 
       {rows.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-10 text-center text-sm text-zinc-500">
+        <p className="rounded-2xl border border-dashed border-gold/15 bg-muted/40 px-4 py-10 text-center text-sm text-muted-foreground">
           مفيش مسجلين في هذه الجلسة لسه
         </p>
       ) : (
@@ -202,12 +202,12 @@ export function AttendanceBoard({
                   ? "border-gold/30 bg-gold/[0.06]"
                   : r.present === false
                     ? "border-red-500/15 bg-red-500/[0.03]"
-                    : "border-white/[0.06] bg-white/[0.02]"
+                    : "border-border bg-muted/40"
               }`}
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-zinc-100">{r.fullName}</p>
-                <p className="text-[11px] text-zinc-500">
+                <p className="truncate text-sm font-bold text-foreground">{r.fullName}</p>
+                <p className="text-[11px] text-muted-foreground">
                   {GRADE_LABELS[r.grade ?? ""] ?? "—"}
                   {r.present === true && r.method === "QR" && <span className="ms-1.5 text-gold/70">· حضور ذاتي QR</span>}
                 </p>
@@ -217,26 +217,26 @@ export function AttendanceBoard({
                 <Loader2 className="h-5 w-5 shrink-0 animate-spin text-gold" />
               ) : r.present === true ? (
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/[0.12] px-3.5 py-1.5 text-xs font-extrabold text-gold-light">
+                  <span className="flex items-center gap-1.5 rounded-full border border-gold/40 bg-gold/[0.12] px-3.5 py-1.5 text-xs font-extrabold text-gold-deep dark:text-gold-light">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     حضر
                   </span>
                   {canManage && (
                     <button onClick={() => mark(r, false)} title="تراجع — تحديد غائب"
-                      className="rounded-full border border-red-500/20 bg-red-500/[0.04] p-2 text-red-300/80 transition-colors hover:bg-red-500/10">
+                      className="rounded-full border border-red-500/20 bg-red-500/[0.04] p-2 text-red-700 dark:text-red-300/80 transition-colors hover:bg-red-500/10">
                       <XCircle className="h-4 w-4" />
                     </button>
                   )}
                 </div>
               ) : r.present === false ? (
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <span className="flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/[0.06] px-3.5 py-1.5 text-xs font-extrabold text-red-300">
+                  <span className="flex items-center gap-1.5 rounded-full border border-red-500/25 bg-red-500/[0.06] px-3.5 py-1.5 text-xs font-extrabold text-red-700 dark:text-red-300">
                     <XCircle className="h-3.5 w-3.5" />
                     غائب
                   </span>
                   {canManage && (
                     <button onClick={() => mark(r, true)} title="تحديد حاضر"
-                      className="rounded-full border border-gold/25 bg-gold/[0.06] p-2 text-gold-light transition-colors hover:bg-gold/[0.15]">
+                      className="rounded-full border border-gold/25 bg-gold/[0.06] p-2 text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/[0.15]">
                       <CheckCircle2 className="h-4 w-4" />
                     </button>
                   )}
@@ -244,16 +244,16 @@ export function AttendanceBoard({
               ) : canManage ? (
                 <div className="flex shrink-0 items-center gap-1.5">
                   <button onClick={() => mark(r, true)}
-                    className="rounded-full border border-gold/30 bg-gold/[0.08] px-3.5 py-1.5 text-xs font-extrabold text-gold-light transition-colors hover:bg-gold/[0.16]">
+                    className="rounded-full border border-gold/30 bg-gold/[0.08] px-3.5 py-1.5 text-xs font-extrabold text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/[0.16]">
                     حضر
                   </button>
                   <button onClick={() => mark(r, false)}
-                    className="rounded-full border border-red-500/20 bg-red-500/[0.04] px-3.5 py-1.5 text-xs font-extrabold text-red-300/90 transition-colors hover:bg-red-500/10">
+                    className="rounded-full border border-red-500/20 bg-red-500/[0.04] px-3.5 py-1.5 text-xs font-extrabold text-red-700 dark:text-red-300/90 transition-colors hover:bg-red-500/10">
                     غاب
                   </button>
                 </div>
               ) : (
-                <span className="shrink-0 rounded-full bg-white/[0.04] px-3 py-1 text-[11px] font-bold text-zinc-500">لم يُحدد</span>
+                <span className="shrink-0 rounded-full bg-muted/40 px-3 py-1 text-[11px] font-bold text-muted-foreground">لم يُحدد</span>
               )}
             </li>
           ))}

@@ -173,11 +173,12 @@ export default async function ActivitiesPage({
     }
     redirect("/login?returnTo=/activities");
   }
-  const isStudent = user.role === "STUDENT";
+  const isStudent = user.role === "STUDENT" || Boolean(user.profile);
 
   let shellUser: {
     name: string;
     email: string;
+    role?: string;
     avatarUrl?: string | null;
     avatarFrameId?: string | null;
     level?: number;
@@ -194,6 +195,7 @@ export default async function ActivitiesPage({
     shellUser = {
       name: user.profile?.fullName ?? user.email,
       email: user.email,
+      role: user.role,
       avatarUrl: user.avatarUrl,
       avatarFrameId: user.avatarFrameId,
       level: progress.level,

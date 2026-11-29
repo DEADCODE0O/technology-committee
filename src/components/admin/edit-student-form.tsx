@@ -111,32 +111,32 @@ function EditStudentDialog({
     <Dialog open={open} onOpenChange={(val) => { if (!val) { setOpen(false); onClose(); } }}>
       <DialogContent dir="rtl" className="max-h-[85vh] max-w-md overflow-y-auto rounded-3xl border-border bg-card">
         <DialogHeader>
-          <DialogTitle className="text-base font-extrabold text-zinc-50">تعديل بيانات الطالب</DialogTitle>
-          <DialogDescription className="text-xs leading-6 text-zinc-500">
+          <DialogTitle className="text-base font-extrabold text-foreground">تعديل بيانات الطالب</DialogTitle>
+          <DialogDescription className="text-xs leading-6 text-muted-foreground">
             تعديل كامل — البيانات الشخصية والبريد وكلمة السر (كل التعديلات تُسجل في سجل العمليات)
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">الاسم الكامل <span className="text-gold">*</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">الاسم الكامل <span className="text-gold">*</span></Label>
             <Input value={v.fullName} onChange={(e) => set("fullName", e.target.value)} className="h-11 rounded-xl" />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">البريد الإلكتروني <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">البريد الإلكتروني <span className="text-gold">*</span></Label>
               <Input dir="ltr" type="email" value={v.email} onChange={(e) => set("email", e.target.value)} className="h-11 rounded-xl text-start" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">رقم الهاتف <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">رقم الهاتف <span className="text-gold">*</span></Label>
               <Input dir="ltr" type="tel" value={v.phone} onChange={(e) => set("phone", e.target.value)} className="h-11 rounded-xl text-start" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">الفرقة <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">الفرقة <span className="text-gold">*</span></Label>
               <Select dir="rtl" value={v.grade} onValueChange={(val) => set("grade", val)}>
                 <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -145,7 +145,7 @@ function EditStudentDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">الشعبة <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">الشعبة <span className="text-gold">*</span></Label>
               <Select dir="rtl" value={v.section} onValueChange={(val) => set("section", val)}>
                 <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -154,7 +154,7 @@ function EditStudentDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">الجنس <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">الجنس <span className="text-gold">*</span></Label>
               <Select dir="rtl" value={v.gender} onValueChange={(val) => set("gender", val)}>
                 <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -165,15 +165,15 @@ function EditStudentDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">كود الطالب <span className="text-xs text-zinc-500">(اختياري)</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">كود الطالب <span className="text-xs text-muted-foreground">(اختياري)</span></Label>
             <Input dir="ltr" value={v.studentCode} onChange={(e) => set("studentCode", e.target.value)} placeholder="مثال: 2023105689" className="h-11 rounded-xl text-start" />
           </div>
 
           {/* كلمة سر جديدة */}
           <div className="rounded-2xl border border-gold/20 bg-gold/[0.04] p-3.5">
-            <Label className="flex items-center gap-1.5 text-xs font-bold text-gold-light">
+            <Label className="flex items-center gap-1.5 text-xs font-bold text-gold-deep dark:text-gold-light">
               <KeyRound className="h-3.5 w-3.5" />
-              كلمة سر جديدة <span className="text-xs font-normal text-zinc-500">(اتركها فارغة للإبقاء على الحالية)</span>
+              كلمة سر جديدة <span className="text-xs font-normal text-muted-foreground">(اتركها فارغة للإبقاء على الحالية)</span>
             </Label>
             <Input
               dir="ltr"
@@ -195,7 +195,7 @@ function EditStudentDialog({
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             حفظ التعديلات
           </Button>
-          <Button onClick={() => { setOpen(false); onClose(); }} variant="outline" className="h-11 rounded-xl border-white/10 text-sm font-bold text-zinc-300">
+          <Button onClick={() => { setOpen(false); onClose(); }} variant="outline" className="h-11 rounded-xl border-border text-sm font-bold text-foreground/80">
             <X className="h-4 w-4" />
             إلغاء
           </Button>

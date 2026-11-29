@@ -275,13 +275,13 @@ export function TaskManager({
       {/* الرأس */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-zinc-100">
+          <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-foreground">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gold/30 bg-gold/[0.1] text-gold">
               <ClipboardCheck className="h-5 w-5" />
             </span>
             المهام والتكليفات
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             {tasks.filter((t) => t.status === "PUBLISHED").length} منشورة · {tasks.filter((t) => t.status === "DRAFT").length} مسودات · {tasks.filter((t) => t.status === "CLOSED").length} مغلقة
           </p>
         </div>
@@ -293,7 +293,7 @@ export function TaskManager({
       </div>
 
       {msg && (
-        <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-light">{msg}</p>
+        <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-deep dark:text-gold-light">{msg}</p>
       )}
 
       {/* نموذج الإنشاء */}
@@ -301,14 +301,14 @@ export function TaskManager({
         <form onSubmit={onSave} className="space-y-5 rounded-3xl border border-gold/25 bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-extrabold text-zinc-100">
+              <h2 className="text-base font-extrabold text-foreground">
                 {editingTaskId ? "تعديل التكليف / المهمة" : "مهمة جديدة"}
               </h2>
               {editingTaskId && (
-                <p className="mt-0.5 text-xs text-gold-light">يمكنك تعديل أي تفاصيل، الموعد، المكافآت أو الاستهداف وحفظها مباشرة</p>
+                <p className="mt-0.5 text-xs text-gold-deep dark:text-gold-light">يمكنك تعديل أي تفاصيل، الموعد، المكافآت أو الاستهداف وحفظها مباشرة</p>
               )}
             </div>
-            <Button type="button" variant="ghost" onClick={() => { setCreating(false); resetForm(); }} className="h-9 rounded-lg text-zinc-400">
+            <Button type="button" variant="ghost" onClick={() => { setCreating(false); resetForm(); }} className="h-9 rounded-lg text-muted-foreground">
               <XCircle className="h-4 w-4" /> إلغاء
             </Button>
           </div>
@@ -332,13 +332,13 @@ export function TaskManager({
           <div className="grid gap-4 md:grid-cols-3">
             <div className="space-y-1.5">
               <Label className="text-xs font-extrabold">طريقة التسليم</Label>
-              <select value={submissionType} onChange={(e) => setSubmissionType(e.target.value)} className={`${input} w-full border border-white/10 bg-white/[0.02] px-3 text-sm`}>
+              <select value={submissionType} onChange={(e) => setSubmissionType(e.target.value)} className={`${input} w-full border border-border bg-muted/40 px-3 text-sm`}>
                 {TASK_SUBMISSION_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-extrabold">التوزيع</Label>
-              <select value={distribution} onChange={(e) => setDistribution(e.target.value)} className={`${input} w-full border border-white/10 bg-white/[0.02] px-3 text-sm`}>
+              <select value={distribution} onChange={(e) => setDistribution(e.target.value)} className={`${input} w-full border border-border bg-muted/40 px-3 text-sm`}>
                 {TASK_DISTRIBUTIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
               </select>
             </div>
@@ -356,39 +356,39 @@ export function TaskManager({
 
           {/* بدائل المهام للتوزيع العشوائي */}
           {needsPool && (
-            <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
+            <div className="space-y-2.5 rounded-2xl border border-border bg-muted/40 p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-extrabold text-zinc-300">بدائل المهام (بديلان على الأقل)</p>
+                <p className="text-xs font-extrabold text-foreground/80">بدائل المهام (بديلان على الأقل)</p>
                 <Button type="button" variant="outline" onClick={() => setPool((p) => [...p, { title: "", description: "" }])} className="h-8 rounded-lg text-xs">
                   <Plus className="h-3.5 w-3.5" /> بديل
                 </Button>
               </div>
               {pool.map((p, i) => (
-                <div key={i} className="grid gap-2 rounded-xl border border-white/[0.06] p-3 md:grid-cols-[1fr_2fr_auto]">
+                <div key={i} className="grid gap-2 rounded-xl border border-border p-3 md:grid-cols-[1fr_2fr_auto]">
                   <Input value={p.title} onChange={(e) => setPool((pp) => pp.map((x, j) => (j === i ? { ...x, title: e.target.value } : x)))} placeholder={`عنوان البديل ${i + 1}`} className="h-10 rounded-lg" />
                   <Input value={p.description} onChange={(e) => setPool((pp) => pp.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)))} placeholder="وصف مختصر (اختياري)" className="h-10 rounded-lg" />
-                  <Button type="button" variant="ghost" onClick={() => setPool((pp) => pp.filter((_, j) => j !== i))} className="h-10 w-10 rounded-lg p-0 text-red-300">
+                  <Button type="button" variant="ghost" onClick={() => setPool((pp) => pp.filter((_, j) => j !== i))} className="h-10 w-10 rounded-lg p-0 text-red-700 dark:text-red-300">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               ))}
-              {pool.length === 0 && <p className="text-xs text-zinc-500">أضف بديلين على الأقل ليقوم التوزيع العشوائي</p>}
+              {pool.length === 0 && <p className="text-xs text-muted-foreground">أضف بديلين على الأقل ليقوم التوزيع العشوائي</p>}
             </div>
           )}
 
           {/* الروابط الخارجية */}
-          <div className="space-y-2.5 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
+          <div className="space-y-2.5 rounded-2xl border border-border bg-muted/40 p-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-extrabold text-zinc-300">روابط مساعدة (تظهر للطالب بأسماء واضحة)</p>
+              <p className="text-xs font-extrabold text-foreground/80">روابط مساعدة (تظهر للطالب بأسماء واضحة)</p>
               <Button type="button" variant="outline" onClick={() => setLinks((l) => [...l, { label: "", url: "", newTab: true }])} className="h-8 rounded-lg text-xs">
                 <Plus className="h-3.5 w-3.5" /> رابط
               </Button>
             </div>
             {links.map((l, i) => (
-              <div key={i} className="grid gap-2 rounded-xl border border-white/[0.06] p-3 md:grid-cols-[1fr_2fr_auto]">
+              <div key={i} className="grid gap-2 rounded-xl border border-border p-3 md:grid-cols-[1fr_2fr_auto]">
                 <Input value={l.label} onChange={(e) => setLinks((ll) => ll.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="انضم للجروب" className="h-10 rounded-lg" />
                 <Input dir="ltr" value={l.url} onChange={(e) => setLinks((ll) => ll.map((x, j) => (j === i ? { ...x, url: e.target.value } : x)))} placeholder="https://..." className="h-10 rounded-lg text-start" />
-                <Button type="button" variant="ghost" onClick={() => setLinks((ll) => ll.filter((_, j) => j !== i))} className="h-10 w-10 rounded-lg p-0 text-red-300">
+                <Button type="button" variant="ghost" onClick={() => setLinks((ll) => ll.filter((_, j) => j !== i))} className="h-10 w-10 rounded-lg p-0 text-red-700 dark:text-red-300">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -396,33 +396,33 @@ export function TaskManager({
           </div>
 
           {/* الاستهداف */}
-          <div className="space-y-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4">
-            <p className="text-xs font-extrabold text-zinc-300">الجمهور المستهدف</p>
+          <div className="space-y-4 rounded-2xl border border-border bg-muted/40 p-4">
+            <p className="text-xs font-extrabold text-foreground/80">الجمهور المستهدف</p>
             <div className="grid gap-3 md:grid-cols-4">
               <div>
-                <Label className="mb-1.5 block text-[11px] font-bold text-zinc-500">الموسم</Label>
-                <select value={seasonId} onChange={(e) => setSeasonId(e.target.value)} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-xs">
+                <Label className="mb-1.5 block text-[11px] font-bold text-muted-foreground">الموسم</Label>
+                <select value={seasonId} onChange={(e) => setSeasonId(e.target.value)} className="h-10 w-full rounded-lg border border-border bg-muted/40 px-2.5 text-xs">
                   <option value="">— بدون موسم —</option>
                   {seasons.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select>
               </div>
               <div>
-                <Label className="mb-1.5 block text-[11px] font-bold text-zinc-500">نشاط مرتبط</Label>
-                <select value={activityId} onChange={(e) => { setActivityId(e.target.value); setRunId(""); setSessionId(""); }} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-xs">
+                <Label className="mb-1.5 block text-[11px] font-bold text-muted-foreground">نشاط مرتبط</Label>
+                <select value={activityId} onChange={(e) => { setActivityId(e.target.value); setRunId(""); setSessionId(""); }} className="h-10 w-full rounded-lg border border-border bg-muted/40 px-2.5 text-xs">
                   <option value="">— بدون —</option>
                   {scopeOptions.activities.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
                 </select>
               </div>
               <div>
-                <Label className="mb-1.5 block text-[11px] font-bold text-zinc-500">تنفيذ مرتبط</Label>
-                <select value={runId} onChange={(e) => { setRunId(e.target.value); setSessionId(""); }} disabled={!activityId} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-xs disabled:opacity-40">
+                <Label className="mb-1.5 block text-[11px] font-bold text-muted-foreground">تنفيذ مرتبط</Label>
+                <select value={runId} onChange={(e) => { setRunId(e.target.value); setSessionId(""); }} disabled={!activityId} className="h-10 w-full rounded-lg border border-border bg-muted/40 px-2.5 text-xs disabled:opacity-40">
                   <option value="">— بدون —</option>
                   {scopeOptions.runs.filter((r) => r.activityId === activityId).map((r) => <option key={r.id} value={r.id}>{r.title}</option>)}
                 </select>
               </div>
               <div>
-                <Label className="mb-1.5 block text-[11px] font-bold text-zinc-500">جلسة محددة</Label>
-                <select value={sessionId} onChange={(e) => setSessionId(e.target.value)} disabled={!activityId} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-xs disabled:opacity-40">
+                <Label className="mb-1.5 block text-[11px] font-bold text-muted-foreground">جلسة محددة</Label>
+                <select value={sessionId} onChange={(e) => setSessionId(e.target.value)} disabled={!activityId} className="h-10 w-full rounded-lg border border-border bg-muted/40 px-2.5 text-xs disabled:opacity-40">
                   <option value="">— بدون —</option>
                   {scopeOptions.sessions.filter((s) => s.activityId === activityId).map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
                 </select>
@@ -431,9 +431,9 @@ export function TaskManager({
 
             {(sessionId || runId || activityId) && (
               <div className="flex items-center gap-4 text-xs">
-                <span className="font-bold text-zinc-500">نطاق النطاق:</span>
+                <span className="font-bold text-muted-foreground">نطاق النطاق:</span>
                 {(["REGISTERED", "ATTENDED"] as const).map((s) => (
-                  <label key={s} className="flex cursor-pointer items-center gap-1.5 font-bold text-zinc-300">
+                  <label key={s} className="flex cursor-pointer items-center gap-1.5 font-bold text-foreground/80">
                     <input type="radio" checked={scope === s} onChange={() => setScope(s)} className="accent-gold" />
                     {s === "REGISTERED" ? "المسجلون" : "الحاضرون فقط"}
                   </label>
@@ -444,8 +444,8 @@ export function TaskManager({
             {/* فريق (لمهمة جماعية) */}
             <div className="grid gap-3 md:grid-cols-2">
               <div>
-                <Label className="mb-1.5 block text-[11px] font-bold text-zinc-500">فريق (يحوّل المهمة لجماعية)</Label>
-                <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className="h-10 w-full rounded-lg border border-white/10 bg-white/[0.02] px-2.5 text-xs">
+                <Label className="mb-1.5 block text-[11px] font-bold text-muted-foreground">فريق (يحوّل المهمة لجماعية)</Label>
+                <select value={teamId} onChange={(e) => setTeamId(e.target.value)} className="h-10 w-full rounded-lg border border-border bg-muted/40 px-2.5 text-xs">
                   <option value="">— مهمة فردية —</option>
                   {scopeOptions.teams.map((t) => <option key={t.id} value={t.id}>{t.icon} {t.name}</option>)}
                 </select>
@@ -459,10 +459,10 @@ export function TaskManager({
                 { label: "الجنس", items: GENDERS, selected: genders, toggle: (v: string) => toggleIn(genders, setGenders, v) },
               ].map((g) => (
                 <div key={g.label}>
-                  <p className="mb-2 text-[11px] font-extrabold text-zinc-400">{g.label} (فارغ = الكل)</p>
+                  <p className="mb-2 text-[11px] font-extrabold text-muted-foreground">{g.label} (فارغ = الكل)</p>
                   <div className="flex flex-wrap gap-2">
                     {g.items.map((item) => (
-                      <label key={item.value} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-2.5 py-1.5 text-[11px] font-bold text-zinc-300">
+                      <label key={item.value} className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-[11px] font-bold text-foreground/80">
                         <Checkbox checked={g.selected.includes(item.value)} onCheckedChange={() => g.toggle(item.value)} />
                         {item.label}
                       </label>
@@ -479,7 +479,7 @@ export function TaskManager({
               ) : (
                 <Users className="h-4 w-4 text-gold" />
               )}
-              <p className="text-sm font-extrabold text-gold-light">
+              <p className="text-sm font-extrabold text-gold-deep dark:text-gold-light">
                 {audienceCount !== null ? `${audienceCount} طالبًا سيستلمون هذه المهمة` : "جارِ حساب الجمهور..."}
               </p>
             </div>
@@ -490,7 +490,7 @@ export function TaskManager({
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {editingTaskId ? "حفظ التعديلات" : "حفظ كمسودة"}
             </Button>
-            <p className="self-center text-[11px] leading-5 text-zinc-500">
+            <p className="self-center text-[11px] leading-5 text-muted-foreground">
               {editingTaskId ? "التعديلات تُطبق فورًا على المهمة" : "النشر خطوة منفصلة بعد المراجعة"}
             </p>
           </div>
@@ -499,10 +499,10 @@ export function TaskManager({
 
       {/* قائمة المهام */}
       {tasks.length === 0 && !creating && (
-        <div className="rounded-3xl border border-white/[0.06] bg-surface p-10 text-center">
+        <div className="rounded-3xl border border-border bg-surface p-10 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/20 bg-gold/[0.06] text-2xl">📋</span>
-          <h2 className="mt-4 text-base font-extrabold text-zinc-200">لا مهام بعد</h2>
-          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-7 text-zinc-500">أنشئ أول تكليف — حدد الجمهور بدقة ومعاينة حية لعدد المستلمين قبل النشر</p>
+          <h2 className="mt-4 text-base font-extrabold text-foreground/90">لا مهام بعد</h2>
+          <p className="mx-auto mt-1.5 max-w-sm text-sm leading-7 text-muted-foreground">أنشئ أول تكليف — حدد الجمهور بدقة ومعاينة حية لعدد المستلمين قبل النشر</p>
         </div>
       )}
 
@@ -510,13 +510,13 @@ export function TaskManager({
         {tasks.map((t) => {
           const open = expanded === t.id;
           return (
-            <div key={t.id} className="rounded-2xl border border-white/[0.07] bg-surface">
+            <div key={t.id} className="rounded-2xl border border-border bg-surface">
               <div className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <button onClick={() => setExpanded(open ? null : t.id)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
-                  {open ? <ChevronUp className="h-4 w-4 shrink-0 text-zinc-500" /> : <ChevronDown className="h-4 w-4 shrink-0 text-zinc-500" />}
+                  {open ? <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-extrabold text-zinc-100">{t.title}</span>
-                    <span className="mt-0.5 block text-[11px] text-zinc-500">
+                    <span className="block truncate text-sm font-extrabold text-foreground">{t.title}</span>
+                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
                       {TASK_STATUS_LABELS[t.status]} · {TASK_SUBMISSION_TYPE_LABELS[t.submissionType]} · {TASK_DISTRIBUTION_LABELS[t.distribution]}
                     </span>
                   </span>
@@ -539,9 +539,9 @@ export function TaskManager({
                     </Link>
                   )}
                   <span className={`rounded-lg px-2.5 py-1 text-[11px] font-extrabold ${
-                    t.status === "PUBLISHED" ? "bg-emerald-500/10 text-emerald-300"
-                    : t.status === "DRAFT" ? "bg-white/[0.05] text-zinc-400"
-                    : "bg-zinc-700/30 text-zinc-500"
+                    t.status === "PUBLISHED" ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                    : t.status === "DRAFT" ? "bg-muted/40 text-muted-foreground"
+                    : "bg-zinc-700/30 text-muted-foreground"
                   }`}>
                     {TASK_STATUS_LABELS[t.status]}
                   </span>
@@ -549,12 +549,12 @@ export function TaskManager({
               </div>
 
               {open && (
-                <div className="space-y-3 border-t border-white/[0.06] p-4">
-                  <p className="text-xs leading-6 text-zinc-400">
+                <div className="space-y-3 border-t border-border p-4">
+                  <p className="text-xs leading-6 text-muted-foreground">
                     <Users className="me-1 inline h-3.5 w-3.5 text-gold/70" />
                     الجمهور: {t.targetDesc}
                     {t.dueAt && <span className="ms-3">· الموعد: {new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" }).format(new Date(t.dueAt))}</span>}
-                    {t.xpReward > 0 && <span className="ms-3 text-emerald-300">+{t.xpReward} XP</span>}
+                    {t.xpReward > 0 && <span className="ms-3 text-emerald-700 dark:text-emerald-300">+{t.xpReward} XP</span>}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {canManage && (
@@ -567,7 +567,7 @@ export function TaskManager({
                       </Button>
                     )}
                     {t.status === "PUBLISHED" && (
-                      <Link href={`/admin/tasks/${t.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] px-3.5 text-xs font-extrabold text-zinc-300 hover:border-gold/30">
+                      <Link href={`/admin/tasks/${t.id}`} className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3.5 text-xs font-extrabold text-foreground/80 hover:border-gold/30">
                         <Eye className="h-3.5 w-3.5" /> التسليمات والتقييم
                       </Link>
                     )}
@@ -576,7 +576,7 @@ export function TaskManager({
                         <Button onClick={() => onPublish(t.id)} disabled={busyId === t.id} className="h-9 rounded-lg bg-gold px-4 text-xs font-extrabold text-night hover:bg-gold-light">
                           {busyId === t.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Rocket className="h-3.5 w-3.5" />} نشر الآن
                         </Button>
-                        <Button onClick={() => onDelete(t.id)} disabled={busyId === t.id} variant="ghost" className="h-9 rounded-lg px-4 text-xs font-bold text-red-300 hover:bg-red-500/10">
+                        <Button onClick={() => onDelete(t.id)} disabled={busyId === t.id} variant="ghost" className="h-9 rounded-lg px-4 text-xs font-bold text-red-700 dark:text-red-300 hover:bg-red-500/10">
                           <Trash2 className="h-3.5 w-3.5" /> حذف
                         </Button>
                       </>
@@ -587,7 +587,7 @@ export function TaskManager({
                       </Button>
                     )}
                     {t.status === "PUBLISHED" && (
-                      <Link href={`/tasks/${t.id}`} target="_blank" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/[0.08] px-3.5 text-xs font-bold text-zinc-400 hover:border-gold/30">
+                      <Link href={`/tasks/${t.id}`} target="_blank" className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3.5 text-xs font-bold text-muted-foreground hover:border-gold/30">
                         <ExternalLink className="h-3.5 w-3.5" /> معاينة كطالب
                       </Link>
                     )}

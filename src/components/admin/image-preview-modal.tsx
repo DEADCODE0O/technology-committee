@@ -178,21 +178,21 @@ export function ImagePreviewModal({
       }}
     >
       {/* شريط الإجراءات العلوي */}
-      <div className="z-10 flex w-full max-w-5xl items-center justify-between rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-2.5 shadow-2xl backdrop-blur-xl">
+      <div className="z-10 flex w-full max-w-5xl items-center justify-between rounded-2xl border border-border bg-card/80 px-4 py-2.5 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center gap-2.5 overflow-hidden">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-gold/30 bg-gold/[0.1] text-gold">
             <ImageIcon className="h-4 w-4" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-xs sm:text-sm font-extrabold text-zinc-100">{title}</p>
-            <p className="text-[10px] text-zinc-400">انقر نقراً مزدوجاً أو استخدم العجلة للتكبير</p>
+            <p className="truncate text-xs sm:text-sm font-extrabold text-foreground">{title}</p>
+            <p className="text-[10px] text-muted-foreground">انقر نقراً مزدوجاً أو استخدم العجلة للتكبير</p>
           </div>
         </div>
 
         {/* أزرار التحكم بالصورة */}
         <div className="flex items-center gap-1 sm:gap-2">
           {/* مؤشر التكبير */}
-          <span className="hidden sm:inline-block rounded-lg bg-white/[0.05] px-2 py-1 text-center font-mono text-[11px] font-bold text-gold-light min-w-[50px]">
+          <span className="hidden sm:inline-block rounded-lg bg-muted/40 px-2 py-1 text-center font-mono text-[11px] font-bold text-gold-deep dark:text-gold-light min-w-[50px]">
             {Math.round(scale * 100)}%
           </span>
 
@@ -202,7 +202,7 @@ export function ImagePreviewModal({
             onClick={() => setScale((s) => Math.max(0.5, Number((s - 0.25).toFixed(2))))}
             disabled={scale <= 0.5}
             title="تصغير (-)"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground/80 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light disabled:opacity-30"
           >
             <ZoomOut className="h-4 w-4" />
           </button>
@@ -216,7 +216,7 @@ export function ImagePreviewModal({
               setRotation(0);
             }}
             title="إعادة ضبط الحجم (100%)"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground/80 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light"
           >
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
@@ -227,7 +227,7 @@ export function ImagePreviewModal({
             onClick={() => setScale((s) => Math.min(5, Number((s + 0.25).toFixed(2))))}
             disabled={scale >= 5}
             title="تكبير (+)"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light disabled:opacity-30"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground/80 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light disabled:opacity-30"
           >
             <ZoomIn className="h-4 w-4" />
           </button>
@@ -237,7 +237,7 @@ export function ImagePreviewModal({
             type="button"
             onClick={() => setRotation((r) => (r + 90) % 360)}
             title="تدوير 90°"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground/80 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light"
           >
             <RotateCw className="h-4 w-4" />
           </button>
@@ -250,7 +250,7 @@ export function ImagePreviewModal({
             target="_blank"
             rel="noopener noreferrer"
             title="فتح الرابط المباشر في علامة تبويب جديدة"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-300 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-foreground/80 transition-colors hover:border-gold/40 hover:bg-gold/[0.1] hover:text-gold-light"
           >
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
@@ -260,7 +260,7 @@ export function ImagePreviewModal({
             type="button"
             onClick={handleDownload}
             disabled={downloading}
-            className="flex h-8 items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/[0.15] px-3 text-xs font-black text-gold-light transition-all hover:bg-gold hover:text-night disabled:opacity-50"
+            className="flex h-8 items-center gap-1.5 rounded-lg border border-gold/40 bg-gold/[0.15] px-3 text-xs font-black text-gold-deep dark:text-gold-light transition-all hover:bg-gold hover:text-night disabled:opacity-50"
             title="تحميل الصورة على جهازك"
           >
             {downloading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
@@ -272,7 +272,7 @@ export function ImagePreviewModal({
             type="button"
             onClick={onClose}
             title="إغلاق (Esc)"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-300 transition-colors hover:bg-red-500/25"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300 transition-colors hover:bg-red-500/25"
           >
             <X className="h-4 w-4" />
           </button>
@@ -293,16 +293,16 @@ export function ImagePreviewModal({
         }`}
       >
         {!imgLoaded && !loadError && (
-          <div className="absolute flex flex-col items-center gap-2 text-gold-light">
+          <div className="absolute flex flex-col items-center gap-2 text-gold-deep dark:text-gold-light">
             <Loader2 className="h-8 w-8 animate-spin" />
             <span className="text-xs font-bold">جاري تحميل الصورة...</span>
           </div>
         )}
 
         {loadError ? (
-          <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.05] p-6 text-center text-red-300">
+          <div className="rounded-2xl border border-red-500/20 bg-red-500/[0.05] p-6 text-center text-red-700 dark:text-red-300">
             <p className="text-sm font-bold">تعذر تحميل الصورة</p>
-            <p className="mt-1 text-xs text-zinc-400">قد يكون الرابط خاصاً أو غير متاح</p>
+            <p className="mt-1 text-xs text-muted-foreground">قد يكون الرابط خاصاً أو غير متاح</p>
             <a
               href={src}
               target="_blank"
@@ -331,7 +331,7 @@ export function ImagePreviewModal({
       </div>
 
       {/* تذييل النافذة */}
-      <div className="z-10 flex items-center justify-center gap-3 text-[11px] text-zinc-400">
+      <div className="z-10 flex items-center justify-center gap-3 text-[11px] text-muted-foreground">
         <span>عجلة الفأرة للتكبير/التصغير</span>
         <span>·</span>
         <span>اسحب للتحريك عند التكبير</span>
@@ -349,7 +349,7 @@ export function ImageWithPreview({
   src,
   alt = "صورة",
   title,
-  className = "relative group overflow-hidden rounded-2xl border border-white/10 cursor-pointer",
+  className = "relative group overflow-hidden rounded-2xl border border-border cursor-pointer",
   imgClassName = "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105",
 }: {
   src: string | null | undefined;
@@ -377,7 +377,7 @@ export function ImageWithPreview({
         <img src={displaySrc} alt={alt} className={imgClassName} />
         {/* طبقة تفاعلية عند المرور */}
         <div className="absolute inset-0 flex items-center justify-center bg-night/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100">
-          <span className="flex items-center gap-1.5 rounded-xl border border-gold/40 bg-night/80 px-3 py-1.5 text-xs font-black text-gold-light shadow-lg">
+          <span className="flex items-center gap-1.5 rounded-xl border border-gold/40 bg-night/80 px-3 py-1.5 text-xs font-black text-gold-deep dark:text-gold-light shadow-lg">
             <Maximize2 className="h-3.5 w-3.5" /> تكبير وتحميل
           </span>
         </div>

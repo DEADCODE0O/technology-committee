@@ -78,6 +78,7 @@ export default async function ProfilePage() {
       user={{
         name: profile.fullName,
         email: user.email,
+        role: user.role,
         avatarUrl: user.avatarUrl,
         avatarFrameId: userRow?.avatarFrameId,
         level: progress.level,

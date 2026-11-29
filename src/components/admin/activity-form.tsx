@@ -102,11 +102,11 @@ export function ActivityForm({
   const previewSrc = v.image ? (isLocal ? v.image : `/api/img?u=${encodeURIComponent(v.image)}`) : null;
 
   return (
-    <div className="space-y-5 rounded-3xl border border-white/[0.07] bg-surface p-5 sm:p-6">
+    <div className="space-y-5 rounded-3xl border border-border bg-surface p-5 sm:p-6">
       {/* النوع + البرنامج */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">نوع النشاط</Label>
+          <Label className="text-sm font-bold text-foreground/90">نوع النشاط</Label>
           <div className="grid grid-cols-3 gap-2">
             {ACTIVITY_TYPES.map((t) => (
               <button
@@ -115,8 +115,8 @@ export function ActivityForm({
                 onClick={() => setV((p) => ({ ...p, type: t.value }))}
                 className={`flex h-16 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-extrabold transition-colors ${
                   v.type === t.value
-                    ? "border-gold/40 bg-gold/[0.12] text-gold-light"
-                    : "border-white/[0.07] bg-white/[0.02] text-zinc-400 hover:border-gold/25"
+                    ? "border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
+                    : "border-border bg-muted/40 text-muted-foreground hover:border-gold/25"
                 }`}
               >
                 <span className="text-lg leading-none">{t.icon}</span>
@@ -126,7 +126,7 @@ export function ActivityForm({
           </div>
         </div>
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">البرنامج (اختياري)</Label>
+          <Label className="text-sm font-bold text-foreground/90">البرنامج (اختياري)</Label>
           <Select value={v.programId || "NONE"} onValueChange={(val) => setV((p) => ({ ...p, programId: val === "NONE" ? "" : val }))}>
             <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue placeholder="بدون برنامج — نشاط مستقل" /></SelectTrigger>
             <SelectContent>
@@ -136,33 +136,33 @@ export function ActivityForm({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-[11px] leading-5 text-zinc-500">يمكن ربط النشاط ببرنامج لاحقًا أو تركه مستقلًا</p>
+          <p className="text-[11px] leading-5 text-muted-foreground">يمكن ربط النشاط ببرنامج لاحقًا أو تركه مستقلًا</p>
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">عنوان النشاط <span className="text-gold">*</span></Label>
+        <Label className="text-sm font-bold text-foreground/90">عنوان النشاط <span className="text-gold">*</span></Label>
         <Input value={v.title} onChange={(e) => setV((p) => ({ ...p, title: e.target.value }))} placeholder="مثال: أساسيات الذكاء الاصطناعي" />
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">رسالة التشويق (اختياري — تظهر قبل كشف التفاصيل)</Label>
+        <Label className="text-sm font-bold text-foreground/90">رسالة التشويق (اختياري — تظهر قبل كشف التفاصيل)</Label>
         <Input value={v.teaser} onChange={(e) => setV((p) => ({ ...p, teaser: e.target.value }))} placeholder="مثال: شيء مميز قادم... 🔥" />
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">الوصف <span className="text-gold">*</span></Label>
+        <Label className="text-sm font-bold text-foreground/90">الوصف <span className="text-gold">*</span></Label>
         <Textarea rows={5} value={v.description} onChange={(e) => setV((p) => ({ ...p, description: e.target.value }))} placeholder="وصف النشاط الدائم — يظهر في كل محاضراته ومواعيده" />
-        <p className="text-[11px] text-zinc-500">الوصف على مستوى النشاط نفسه — تفاصيل كل محاضرة/موعد تُضبط من صفحة النشاط</p>
+        <p className="text-[11px] text-muted-foreground">الوصف على مستوى النشاط نفسه — تفاصيل كل محاضرة/موعد تُضبط من صفحة النشاط</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">المقدم</Label>
+          <Label className="text-sm font-bold text-foreground/90">المقدم</Label>
           <Input value={v.presenter} onChange={(e) => setV((p) => ({ ...p, presenter: e.target.value }))} placeholder="مثال: أ. أحمد ماهر" />
         </div>
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">المستوى</Label>
+          <Label className="text-sm font-bold text-foreground/90">المستوى</Label>
           <Select value={v.level || "NONE"} onValueChange={(val) => setV((p) => ({ ...p, level: val === "NONE" ? "" : val }))}>
             <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue placeholder="بدون مستوى" /></SelectTrigger>
             <SelectContent>
@@ -177,7 +177,7 @@ export function ActivityForm({
 
       {/* الصورة: رفع أو رابط فقط + معاينة */}
       <div className="space-y-3">
-        <Label className="flex items-center gap-1.5 text-sm font-bold text-zinc-200">
+        <Label className="flex items-center gap-1.5 text-sm font-bold text-foreground/90">
           <ImagePlus className="h-4 w-4 text-gold" /> صورة النشاط
         </Label>
 
@@ -189,7 +189,7 @@ export function ActivityForm({
               <button
                 type="button"
                 onClick={() => setShowPreviewModal(true)}
-                className="flex items-center gap-1.5 rounded-xl border border-gold/40 bg-night/80 px-3 py-1.5 text-xs font-black text-gold-light backdrop-blur hover:bg-gold hover:text-night transition-colors"
+                className="flex items-center gap-1.5 rounded-xl border border-gold/40 bg-night/80 px-3 py-1.5 text-xs font-black text-gold-deep dark:text-gold-light backdrop-blur hover:bg-gold hover:text-night transition-colors"
                 title="فحص وتكبير وتحميل الصورة"
               >
                 <Maximize2 className="h-3.5 w-3.5" /> فحص وتكبير وتحميل
@@ -198,12 +198,12 @@ export function ActivityForm({
                 type="button"
                 onClick={clearImage}
                 title="إزالة الصورة"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-night/80 text-red-300 backdrop-blur transition-colors hover:bg-red-500/30"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-night/80 text-red-700 dark:text-red-300 backdrop-blur transition-colors hover:bg-red-500/30"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <span className="absolute bottom-2 start-2 rounded-full bg-night/70 px-2.5 py-1 text-[10px] font-bold text-zinc-300 backdrop-blur">
+            <span className="absolute bottom-2 start-2 rounded-full bg-night/70 px-2.5 py-1 text-[10px] font-bold text-foreground/80 backdrop-blur">
               {isLocal ? "صورة مرفوعة على السيرفر" : "صورة من رابط خارجي"}
             </span>
           </div>
@@ -212,8 +212,8 @@ export function ActivityForm({
         {/* طريقتا الإضافة */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">ارفع صورة من جهازك</Label>
-            <label className="flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-gold/30 bg-gold/[0.03] text-xs font-bold text-gold-light transition-colors hover:bg-gold/[0.08]">
+            <Label className="text-xs font-bold text-foreground/80">ارفع صورة من جهازك</Label>
+            <label className="flex h-14 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-gold/30 bg-gold/[0.03] text-xs font-bold text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/[0.08]">
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
               {uploading ? "جاري الرفع..." : "اختر صورة (JPG / PNG / WEBP — النسبة المثالية 16:9)"}
               <input
@@ -226,9 +226,9 @@ export function ActivityForm({
             </label>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">أو الصق رابط صورة</Label>
+            <Label className="text-xs font-bold text-foreground/80">أو الصق رابط صورة</Label>
             <div className="flex items-center gap-2">
-              <Link2 className="h-4 w-4 shrink-0 text-zinc-500" />
+              <Link2 className="h-4 w-4 shrink-0 text-muted-foreground" />
               <Input
                 dir="ltr"
                 value={v.image.startsWith("/") ? "" : v.image}
@@ -237,7 +237,7 @@ export function ActivityForm({
                 className="text-xs"
               />
             </div>
-            <p className="text-[10px] leading-4 text-zinc-500">
+            <p className="text-[10px] leading-4 text-muted-foreground">
               لصور درايف: شارك الملف «أي شخص لديه الرابط» ثم الصق الرابط هنا
             </p>
           </div>
@@ -257,7 +257,7 @@ export function ActivityForm({
             placeholder="https://chat.whatsapp.com/..."
             className="text-xs"
           />
-          <p className="text-[10px] text-zinc-500">يظهر فقط للطلاب المقبولين في الورشة للانضمام</p>
+          <p className="text-[10px] text-muted-foreground">يظهر فقط للطلاب المقبولين في الورشة للانضمام</p>
         </div>
 
         <div className="space-y-2">
@@ -271,12 +271,12 @@ export function ActivityForm({
             placeholder="https://t.me/..."
             className="text-xs"
           />
-          <p className="text-[10px] text-zinc-500">يظهر فقط للطلاب المقبولين في الورشة للانضمام</p>
+          <p className="text-[10px] text-muted-foreground">يظهر فقط للطلاب المقبولين في الورشة للانضمام</p>
         </div>
       </div>
 
       <div className="space-y-2">
-        <Label className="text-sm font-bold text-zinc-200">حالة النشر</Label>
+        <Label className="text-sm font-bold text-foreground/90">حالة النشر</Label>
         <Select value={v.publish} onValueChange={(val) => setV((p) => ({ ...p, publish: val }))}>
           <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue /></SelectTrigger>
           <SelectContent>
@@ -285,7 +285,7 @@ export function ActivityForm({
             ))}
           </SelectContent>
         </Select>
-        <p className="text-[11px] leading-5 text-zinc-400">
+        <p className="text-[11px] leading-5 text-muted-foreground">
           {v.publish === "UNLISTED"
             ? "الوضع المخفي: لن تظهر الورشة في المنصة ولن تقبل الدخول من صفحات المنصة، وسيُنشأ لها رابط تسجيل مستقل من إدارة الجلسة بدون تسجيل دخول أو إنشاء حساب."
             : "يمكنك اختيار «بالرابط الخاص فقط» لإخفاء الورشة عن المنصة تمامًا واستخدام رابط تسجيل مستقل من صفحة الجلسة."}

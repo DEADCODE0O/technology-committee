@@ -158,8 +158,8 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-extrabold text-zinc-100">المجتمع</h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <h1 className="text-xl font-extrabold text-foreground">المجتمع</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {posts.length} منشورًا · {pendingComments.length} تعليقًا بانتظار الاعتماد
           </p>
         </div>
@@ -170,41 +170,41 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
         )}
       </div>
 
-      {msg && <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-light">{msg}</p>}
+      {msg && <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-deep dark:text-gold-light">{msg}</p>}
 
       {/* تعليقات بانتظار الاعتماد */}
       {pendingComments.length > 0 && (
         <section className="rounded-3xl border border-amber-500/25 bg-amber-500/[0.04] p-5" aria-labelledby="pending-comments">
-          <h2 id="pending-comments" className="mb-3 text-sm font-extrabold text-amber-300">
+          <h2 id="pending-comments" className="mb-3 text-sm font-extrabold text-amber-700 dark:text-amber-300">
             تعليقات بانتظار الاعتماد ({pendingComments.length})
           </h2>
           <div className="space-y-2.5">
             {pendingComments.map((c) => (
-              <div key={c.id} className="rounded-2xl border border-white/[0.07] bg-surface p-4">
-                <p className="text-xs font-extrabold text-zinc-300">{c.author} <span className="font-bold text-zinc-600">على «{c.postTitle}»</span></p>
-                <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-zinc-400">{c.body}</p>
+              <div key={c.id} className="rounded-2xl border border-border bg-surface p-4">
+                <p className="text-xs font-extrabold text-foreground/80">{c.author} <span className="font-bold text-zinc-600">على «{c.postTitle}»</span></p>
+                <p className="mt-1.5 whitespace-pre-line text-sm leading-6 text-muted-foreground">{c.body}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button onClick={() => onModerate(c.id, "APPROVE")} disabled={pending} className="h-9 rounded-lg bg-emerald-500 px-4 text-xs font-extrabold text-white hover:bg-emerald-400">
                     <CheckCircle2 className="h-3.5 w-3.5" /> اعتماد
                   </Button>
-                  <Button onClick={() => onStartEditComment(c)} disabled={pending} variant="outline" className="h-9 rounded-lg border-gold/30 px-3.5 text-xs font-bold text-gold-light hover:bg-gold/10">
+                  <Button onClick={() => onStartEditComment(c)} disabled={pending} variant="outline" className="h-9 rounded-lg border-gold/30 px-3.5 text-xs font-bold text-gold-deep dark:text-gold-light hover:bg-gold/10">
                     <Pencil className="h-3.5 w-3.5" /> تعديل النص
                   </Button>
                   <Button onClick={() => onModerate(c.id, "HIDE")} disabled={pending} variant="outline" className="h-9 rounded-lg px-4 text-xs font-bold">
                     <EyeOff className="h-3.5 w-3.5" /> إخفاء
                   </Button>
-                  <Button onClick={() => onModerate(c.id, "DELETE")} disabled={pending} variant="ghost" className="h-9 rounded-lg px-4 text-xs font-bold text-red-300">
+                  <Button onClick={() => onModerate(c.id, "DELETE")} disabled={pending} variant="ghost" className="h-9 rounded-lg px-4 text-xs font-bold text-red-700 dark:text-red-300">
                     <Trash className="h-3.5 w-3.5" /> حذف
                   </Button>
                 </div>
                 {editingCommentId === c.id && (
                   <div className="mt-3 space-y-2 rounded-xl border border-gold/25 bg-gold/[0.04] p-3">
-                    <Label className="text-[11px] font-bold text-gold-light">تعديل نص التعليق:</Label>
+                    <Label className="text-[11px] font-bold text-gold-deep dark:text-gold-light">تعديل نص التعليق:</Label>
                     <Textarea
                       rows={2}
                       value={commentEditText}
                       onChange={(e) => setCommentEditText(e.target.value)}
-                      className="rounded-xl border-white/10 bg-white/[0.03] text-xs"
+                      className="rounded-xl border-border bg-muted/40 text-xs"
                       maxLength={1000}
                     />
                     <div className="flex gap-2">
@@ -220,7 +220,7 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
                         size="sm"
                         variant="ghost"
                         onClick={() => setEditingCommentId(null)}
-                        className="h-8 rounded-lg text-xs text-zinc-400"
+                        className="h-8 rounded-lg text-xs text-muted-foreground"
                       >
                         إلغاء
                       </Button>
@@ -238,20 +238,20 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
         <form onSubmit={onSave} className="space-y-4 rounded-3xl border border-gold/25 bg-surface p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-extrabold text-zinc-100">
+              <h2 className="text-base font-extrabold text-foreground">
                 {editingPostId ? "تعديل المنشور" : "منشور جديد"}
               </h2>
               {editingPostId && (
-                <p className="mt-0.5 text-xs text-gold-light">يمكنك تعديل أي تفاصيل، روابط، صور، أو حالة التعليقات وحفظها مباشرة</p>
+                <p className="mt-0.5 text-xs text-gold-deep dark:text-gold-light">يمكنك تعديل أي تفاصيل، روابط، صور، أو حالة التعليقات وحفظها مباشرة</p>
               )}
             </div>
-            <Button type="button" variant="ghost" onClick={() => { setCreating(false); resetPostForm(); }} className="h-9 rounded-lg text-zinc-400">إلغاء</Button>
+            <Button type="button" variant="ghost" onClick={() => { setCreating(false); resetPostForm(); }} className="h-9 rounded-lg text-muted-foreground">إلغاء</Button>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs font-extrabold">نوع المنشور</Label>
-              <select value={type} onChange={(e) => setType(e.target.value)} className="h-11 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 text-sm">
+              <select value={type} onChange={(e) => setType(e.target.value)} className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-sm">
                 {COMMUNITY_POST_TYPES.map((t) => <option key={t.value} value={t.value}>{t.icon} {t.label}</option>)}
               </select>
             </div>
@@ -278,13 +278,13 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
           </div>
 
           <div className="flex flex-wrap gap-5">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-zinc-300">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-foreground/80">
               <input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="accent-gold" /> تثبيت أعلى المجتمع
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-zinc-300">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-foreground/80">
               <input type="checkbox" checked={lockedComments} onChange={(e) => setLockedComments(e.target.checked)} className="accent-gold" /> قفل التعليقات
             </label>
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-gold-light">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-gold-deep dark:text-gold-light">
               <input
                 type="checkbox"
                 checked={autoApproveComments}
@@ -304,10 +304,10 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
 
       {/* المنشورات */}
       {posts.length === 0 && !creating && (
-        <div className="rounded-3xl border border-white/[0.06] bg-surface p-10 text-center">
+        <div className="rounded-3xl border border-border bg-surface p-10 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/20 bg-gold/[0.06] text-2xl">✨</span>
-          <h2 className="mt-4 text-base font-extrabold text-zinc-200">المجتمع فاضي</h2>
-          <p className="mt-1.5 text-sm text-zinc-500">انشر أول خبر أو إنجاز — الطلاب هيلاقوه في صفحة المجتمع مباشرة</p>
+          <h2 className="mt-4 text-base font-extrabold text-foreground/90">المجتمع فاضي</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">انشر أول خبر أو إنجاز — الطلاب هيلاقوه في صفحة المجتمع مباشرة</p>
         </div>
       )}
 
@@ -315,48 +315,48 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
         {posts.map((p) => {
           const open = openComments === p.id;
           return (
-            <div key={p.id} className={`rounded-2xl border bg-surface ${p.status === "HIDDEN" ? "border-white/[0.04] opacity-60" : "border-white/[0.07]"}`}>
+            <div key={p.id} className={`rounded-2xl border bg-surface ${p.status === "HIDDEN" ? "border-border opacity-60" : "border-border"}`}>
               <div className="p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex items-center gap-2 text-[11px] font-extrabold text-zinc-500">
+                  <span className="flex items-center gap-2 text-[11px] font-extrabold text-muted-foreground">
                     <span className="text-base">{COMMUNITY_POST_TYPES.find((t) => t.value === p.type)?.icon ?? "📰"}</span>
                     {new Intl.DateTimeFormat("ar-EG", { dateStyle: "short", timeStyle: "short" }).format(new Date(p.createdAt))}
                     {p.pinned && <Pin className="h-3 w-3 text-gold" />}
-                    {p.status === "HIDDEN" && <span className="text-red-300">مخفي</span>}
+                    {p.status === "HIDDEN" && <span className="text-red-700 dark:text-red-300">مخفي</span>}
                     {p.autoApproveComments && (
-                      <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
+                      <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                         اعتماد تعليقات فوري
                       </span>
                     )}
                   </span>
                   {p.comments.filter((c) => c.status === "PENDING").length > 0 && (
-                    <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-300">
+                    <span className="rounded-lg bg-amber-500/15 px-2.5 py-1 text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
                       {p.comments.filter((c) => c.status === "PENDING").length} تعليقًا للمراجعة
                     </span>
                   )}
                 </div>
-                <h3 className="mt-2 text-sm font-extrabold text-zinc-100">{p.title}</h3>
-                <p className="mt-1 line-clamp-2 text-xs leading-6 text-zinc-500">{p.body}</p>
+                <h3 className="mt-2 text-sm font-extrabold text-foreground">{p.title}</h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-6 text-muted-foreground">{p.body}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-zinc-400">❤️ {p.likes}</span>
-                  <button onClick={() => setOpenComments(open ? null : p.id)} className="rounded-lg bg-white/[0.04] px-2.5 py-1 text-[11px] font-bold text-zinc-400 hover:text-zinc-200">
+                  <span className="rounded-lg bg-muted/40 px-2.5 py-1 text-[11px] font-bold text-muted-foreground">❤️ {p.likes}</span>
+                  <button onClick={() => setOpenComments(open ? null : p.id)} className="rounded-lg bg-muted/40 px-2.5 py-1 text-[11px] font-bold text-muted-foreground hover:text-foreground/90">
                     {p.comments.length} تعليقًا {open ? "▲" : "▼"}
                   </button>
                   {canManage && (
                     <span className="ms-auto flex flex-wrap gap-1.5">
-                      <Button onClick={() => onStartEditPost(p)} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-gold-light hover:bg-gold/15" title="تعديل المنشور">
+                      <Button onClick={() => onStartEditPost(p)} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-gold-deep dark:text-gold-light hover:bg-gold/15" title="تعديل المنشور">
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
                       <Button onClick={() => stateChange(p.id, { pinned: !p.pinned }, p.pinned ? "أُلغي التثبيت" : "ثُبّت")} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-gold/70" title={p.pinned ? "إلغاء التثبيت" : "تثبيت"}>
                         {p.pinned ? <PinOff className="h-3.5 w-3.5" /> : <Pin className="h-3.5 w-3.5" />}
                       </Button>
-                      <Button onClick={() => stateChange(p.id, { hidden: p.status !== "HIDDEN" }, p.status !== "HIDDEN" ? "أُخفي" : "أُظهر")} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-zinc-400" title={p.status !== "HIDDEN" ? "إخفاء" : "إظهار"}>
+                      <Button onClick={() => stateChange(p.id, { hidden: p.status !== "HIDDEN" }, p.status !== "HIDDEN" ? "أُخفي" : "أُظهر")} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-muted-foreground" title={p.status !== "HIDDEN" ? "إخفاء" : "إظهار"}>
                         {p.status !== "HIDDEN" ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       </Button>
-                      <Button onClick={() => stateChange(p.id, { locked: !p.lockedComments }, p.lockedComments ? "فُتحت التعليقات" : "قُلفت التعليقات")} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-zinc-400" title={p.lockedComments ? "فتح التعليقات" : "قفل التعليقات"}>
+                      <Button onClick={() => stateChange(p.id, { locked: !p.lockedComments }, p.lockedComments ? "فُتحت التعليقات" : "قُلفت التعليقات")} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-muted-foreground" title={p.lockedComments ? "فتح التعليقات" : "قفل التعليقات"}>
                         {p.lockedComments ? <LockOpen className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
                       </Button>
-                      <Button onClick={() => onDeletePost(p.id)} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-red-300" title="حذف">
+                      <Button onClick={() => onDeletePost(p.id)} variant="ghost" className="h-8 w-8 rounded-lg p-0 text-red-700 dark:text-red-300" title="حذف">
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     </span>
@@ -365,19 +365,19 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
               </div>
 
               {open && p.comments.length > 0 && (
-                <ul className="space-y-2 border-t border-white/[0.06] p-4">
+                <ul className="space-y-2 border-t border-border p-4">
                   {p.comments.map((c) => (
-                    <li key={c.id} className={`rounded-xl border p-3.5 ${c.status === "PENDING" ? "border-amber-500/20 bg-amber-500/[0.04]" : c.status === "HIDDEN" ? "border-white/[0.04] bg-white/[0.01] opacity-60" : "border-white/[0.06] bg-white/[0.02]"} ${c.parentId ? "ms-4 border-s-2 border-s-gold/40" : ""}`}>
+                    <li key={c.id} className={`rounded-xl border p-3.5 ${c.status === "PENDING" ? "border-amber-500/20 bg-amber-500/[0.04]" : c.status === "HIDDEN" ? "border-border bg-muted/40 opacity-60" : "border-border bg-muted/40"} ${c.parentId ? "ms-4 border-s-2 border-s-gold/40" : ""}`}>
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-xs font-extrabold text-zinc-300">
+                        <p className="truncate text-xs font-extrabold text-foreground/80">
                           {c.author}
-                          {c.parentId && <span className="text-[10px] text-zinc-500 font-normal ms-1.5">(رد متداخل)</span>}
+                          {c.parentId && <span className="text-[10px] text-muted-foreground font-normal ms-1.5">(رد متداخل)</span>}
                         </p>
                         <span className="flex shrink-0 items-center gap-1.5">
-                          <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${c.status === "PENDING" ? "bg-amber-500/10 text-amber-300" : c.status === "HIDDEN" ? "bg-red-500/10 text-red-300" : "bg-emerald-500/10 text-emerald-300"}`}>
+                          <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${c.status === "PENDING" ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : c.status === "HIDDEN" ? "bg-red-500/10 text-red-700 dark:text-red-300" : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"}`}>
                             {COMMENT_STATUS_LABELS[c.status]}
                           </span>
-                          <button onClick={() => onStartEditComment(c)} className="text-zinc-500 hover:text-gold-light" title="تعديل نص التعليق">
+                          <button onClick={() => onStartEditComment(c)} className="text-muted-foreground hover:text-gold-light" title="تعديل نص التعليق">
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
                           {c.status !== "APPROVED" && (
@@ -386,7 +386,7 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
                             </button>
                           )}
                           {c.status === "APPROVED" && (
-                            <button onClick={() => onModerate(c.id, "HIDE")} className="text-zinc-500 hover:text-amber-300" title="إخفاء">
+                            <button onClick={() => onModerate(c.id, "HIDE")} className="text-muted-foreground hover:text-amber-300" title="إخفاء">
                               <XCircle className="h-4 w-4" />
                             </button>
                           )}
@@ -397,12 +397,12 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
                       </div>
                       {editingCommentId === c.id ? (
                         <div className="mt-2.5 space-y-2 rounded-xl border border-gold/25 bg-gold/[0.04] p-3">
-                          <Label className="text-[11px] font-bold text-gold-light">تعديل نص التعليق:</Label>
+                          <Label className="text-[11px] font-bold text-gold-deep dark:text-gold-light">تعديل نص التعليق:</Label>
                           <Textarea
                             rows={2}
                             value={commentEditText}
                             onChange={(e) => setCommentEditText(e.target.value)}
-                            className="rounded-xl border-white/10 bg-white/[0.03] text-xs"
+                            className="rounded-xl border-border bg-muted/40 text-xs"
                             maxLength={1000}
                           />
                           <div className="flex gap-2">
@@ -418,14 +418,14 @@ export function CommunityManager({ posts, canManage }: { posts: AdminPost[]; can
                               size="sm"
                               variant="ghost"
                               onClick={() => setEditingCommentId(null)}
-                              className="h-8 rounded-lg text-xs text-zinc-400"
+                              className="h-8 rounded-lg text-xs text-muted-foreground"
                             >
                               إلغاء
                             </Button>
                           </div>
                         </div>
                       ) : (
-                        <p className="mt-1.5 whitespace-pre-line text-xs leading-6 text-zinc-400">{c.body}</p>
+                        <p className="mt-1.5 whitespace-pre-line text-xs leading-6 text-muted-foreground">{c.body}</p>
                       )}
                     </li>
                   ))}

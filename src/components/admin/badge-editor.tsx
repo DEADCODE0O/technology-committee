@@ -65,13 +65,13 @@ export function BadgeEditor({ badges, canManage }: { badges: BadgeRow[]; canMana
         <div className="space-y-4 rounded-3xl border border-gold/25 bg-gold/[0.03] p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_2fr]">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">الأيقونة</Label>
+              <Label className="text-xs font-bold text-foreground/80">الأيقونة</Label>
               <div className="flex flex-wrap gap-1.5">
                 {EMOJIS.map((e) => (
                   <button
                     key={e}
                     onClick={() => setNewIcon(e)}
-                    className={`h-10 w-10 rounded-xl border text-lg transition-all ${newIcon === e ? "border-gold bg-gold/[0.15]" : "border-white/10 hover:border-gold/30"}`}
+                    className={`h-10 w-10 rounded-xl border text-lg transition-all ${newIcon === e ? "border-gold bg-gold/[0.15]" : "border-border hover:border-gold/30"}`}
                   >
                     {e}
                   </button>
@@ -80,11 +80,11 @@ export function BadgeEditor({ badges, canManage }: { badges: BadgeRow[]; canMana
             </div>
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-300">الاسم</Label>
+                <Label className="text-xs font-bold text-foreground/80">الاسم</Label>
                 <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="مثال: عقل ريادي" className="h-11 rounded-xl" />
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-300">الوصف</Label>
+                <Label className="text-xs font-bold text-foreground/80">الوصف</Label>
                 <Input value={newDesc} onChange={(e) => setNewDesc(e.target.value)} placeholder="مثال: قدم مشروعًا تقنيًا متميزًا" className="h-11 rounded-xl" />
               </div>
             </div>
@@ -112,7 +112,7 @@ function BadgeCard({ badge, canManage, busy, onSave }: { badge: BadgeRow; canMan
   const [icon, setIcon] = useState(badge.icon);
 
   return (
-    <li className="space-y-3 rounded-3xl border border-white/[0.06] bg-surface p-5">
+    <li className="space-y-3 rounded-3xl border border-border bg-surface p-5">
       <div className="flex items-center gap-4">
         <select
           value={icon}
@@ -129,9 +129,9 @@ function BadgeCard({ badge, canManage, busy, onSave }: { badge: BadgeRow; canMan
           {canManage ? (
             <Input value={name} onChange={(e) => setName(e.target.value)} className="h-10 rounded-lg font-bold" />
           ) : (
-            <p className="truncate text-sm font-extrabold text-zinc-100">{name}</p>
+            <p className="truncate text-sm font-extrabold text-foreground">{name}</p>
           )}
-          <p className="mt-1.5 flex items-center gap-1 text-[11px] text-zinc-500">
+          <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground">
             <Users className="h-3 w-3" />
             {badge.holders} حائزًا
           </p>
@@ -145,14 +145,14 @@ function BadgeCard({ badge, canManage, busy, onSave }: { badge: BadgeRow; canMan
             onClick={() => onSave(name, desc, icon)}
             disabled={busy}
             variant="outline"
-            className="h-9 w-full rounded-lg border-gold/30 bg-gold/[0.06] text-xs font-extrabold text-gold-light"
+            className="h-9 w-full rounded-lg border-gold/30 bg-gold/[0.06] text-xs font-extrabold text-gold-deep dark:text-gold-light"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
             حفظ
           </Button>
         </>
       ) : (
-        <p className="text-xs leading-6 text-zinc-400">{desc}</p>
+        <p className="text-xs leading-6 text-muted-foreground">{desc}</p>
       )}
     </li>
   );

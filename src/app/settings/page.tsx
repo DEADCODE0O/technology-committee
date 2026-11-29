@@ -23,6 +23,7 @@ export default async function SettingsPage() {
   const shellUser = {
     name: user.displayName || user.profile?.fullName || user.email,
     email: user.email,
+    role: user.role,
     avatarUrl: user.avatarUrl,
     avatarFrameId: user.avatarFrameId,
     level: progress.level,

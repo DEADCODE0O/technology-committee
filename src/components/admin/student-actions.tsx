@@ -32,8 +32,8 @@ export function SuspendToggle({ userId, active }: { userId: string; active: bool
       title={active ? "تعليق الحساب" : "تنشيط الحساب"}
       className={`rounded-lg border p-1.5 transition-colors ${
         active
-          ? "border-red-500/20 bg-red-500/[0.04] text-red-300/70 hover:bg-red-500/10"
-          : "border-gold/30 bg-gold/[0.08] text-gold-light hover:bg-gold/[0.15]"
+          ? "border-red-500/20 bg-red-500/[0.04] text-red-700 dark:text-red-300/70 hover:bg-red-500/10"
+          : "border-gold/30 bg-gold/[0.08] text-gold-deep dark:text-gold-light hover:bg-gold/[0.15]"
       }`}
     >
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : active ? <Ban className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -80,17 +80,17 @@ export function AddPointsButton({ userId, studentName, pointRules, workshopId }:
       <Button
         onClick={() => setOpen(true)}
         variant="outline"
-        className="h-9 rounded-lg border-gold/30 bg-gold/[0.06] px-3 text-xs font-extrabold text-gold-light hover:bg-gold/[0.15]"
+        className="h-9 rounded-lg border-gold/30 bg-gold/[0.06] px-3 text-xs font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.15]"
       >
         <Zap className="h-3.5 w-3.5" />
         نقاط
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent dir="rtl" className="max-w-md rounded-3xl border-white/10 bg-surface">
+        <DialogContent dir="rtl" className="max-w-md rounded-3xl border-border bg-surface">
           <DialogHeader>
-            <DialogTitle className="text-base font-extrabold text-zinc-50">نقاط — {studentName}</DialogTitle>
-            <DialogDescription className="text-xs text-zinc-500">كل عملية نقاط تُسجل باسمك في سجل العمليات — التلاعب ممنوع</DialogDescription>
+            <DialogTitle className="text-base font-extrabold text-foreground">نقاط — {studentName}</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">كل عملية نقاط تُسجل باسمك في سجل العمليات — التلاعب ممنوع</DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
@@ -100,7 +100,7 @@ export function AddPointsButton({ userId, studentName, pointRules, workshopId }:
                 type="button"
                 onClick={() => setMode("add")}
                 className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-extrabold transition-colors ${
-                  mode === "add" ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-white/[0.08] text-zinc-500"
+                  mode === "add" ? "border-gold/40 bg-gold/[0.15] text-gold-deep dark:text-gold-light" : "border-border text-muted-foreground"
                 }`}
               >
                 <Zap className="h-4 w-4" />
@@ -110,7 +110,7 @@ export function AddPointsButton({ userId, studentName, pointRules, workshopId }:
                 type="button"
                 onClick={() => setMode("deduct")}
                 className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-sm font-extrabold transition-colors ${
-                  mode === "deduct" ? "border-red-400/40 bg-red-500/[0.12] text-red-300" : "border-white/[0.08] text-zinc-500"
+                  mode === "deduct" ? "border-red-400/40 bg-red-500/[0.12] text-red-700 dark:text-red-300" : "border-border text-muted-foreground"
                 }`}
               >
                 <TrendingDown className="h-4 w-4" />
@@ -119,7 +119,7 @@ export function AddPointsButton({ userId, studentName, pointRules, workshopId }:
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">القاعدة (تعبئة تلقائية)</Label>
+              <Label className="text-xs font-bold text-foreground/80">القاعدة (تعبئة تلقائية)</Label>
               <Select dir="rtl" value={rule} onValueChange={applyRule}>
                 <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -132,7 +132,7 @@ export function AddPointsButton({ userId, studentName, pointRules, workshopId }:
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">
+              <Label className="text-xs font-bold text-foreground/80">
                 عدد النقاط <span className="text-gold">*</span>
                 <span className="text-zinc-600"> ({mode === "deduct" ? "سيتم خصمها" : "ستُضاف"})</span>
               </Label>
@@ -140,7 +140,7 @@ export function AddPointsButton({ userId, studentName, pointRules, workshopId }:
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">السبب <span className="text-gold">*</span></Label>
+              <Label className="text-xs font-bold text-foreground/80">السبب <span className="text-gold">*</span></Label>
               <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="مثال: أداء مميز في ورشة الرسم" className="h-11 rounded-xl" />
             </div>
 
@@ -178,20 +178,20 @@ export function AwardBadgeButton({ userId, studentName, badges }: { userId: stri
       <Button
         onClick={() => setOpen(true)}
         variant="outline"
-        className="h-9 rounded-lg border-white/15 bg-white/[0.03] px-3 text-xs font-extrabold text-zinc-200 hover:border-gold/30"
+        className="h-9 rounded-lg border-border bg-muted/40 px-3 text-xs font-extrabold text-foreground/90 hover:border-gold/30"
       >
         <Medal className="h-3.5 w-3.5" />
         شارة
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent dir="rtl" className="max-w-sm rounded-3xl border-white/10 bg-surface">
+        <DialogContent dir="rtl" className="max-w-sm rounded-3xl border-border bg-surface">
           <DialogHeader>
-            <DialogTitle className="text-base font-extrabold text-zinc-50">منح شارة — {studentName}</DialogTitle>
+            <DialogTitle className="text-base font-extrabold text-foreground">منح شارة — {studentName}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">الشارة</Label>
+              <Label className="text-xs font-bold text-foreground/80">الشارة</Label>
               <Select dir="rtl" value={badgeId} onValueChange={setBadgeId}>
                 <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue placeholder="اختر شارة" /></SelectTrigger>
                 <SelectContent>
@@ -259,7 +259,7 @@ export function ImpersonateStudentButton({
       onClick={handleImpersonate}
       disabled={pending}
       variant="outline"
-      className="h-9 rounded-lg border-amber-500/30 bg-amber-500/[0.08] px-3 text-xs font-extrabold text-amber-300 hover:bg-amber-500/[0.18] hover:border-amber-500/50"
+      className="h-9 rounded-lg border-amber-500/30 bg-amber-500/[0.08] px-3 text-xs font-extrabold text-amber-700 dark:text-amber-300 hover:bg-amber-500/[0.18] hover:border-amber-500/50"
     >
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
       الدخول كطالب
@@ -328,16 +328,16 @@ export function ResetPasswordButton({
           setCustomPass("");
         }}
         variant="outline"
-        className="h-9 rounded-lg border-white/15 bg-white/[0.03] px-3 text-xs font-extrabold text-zinc-200 hover:border-gold/30"
+        className="h-9 rounded-lg border-border bg-muted/40 px-3 text-xs font-extrabold text-foreground/90 hover:border-gold/30"
       >
         <KeyRound className="h-3.5 w-3.5" />
         كلمة سر
       </Button>
 
       <Dialog open={open} onOpenChange={(v) => { if (!pending) setOpen(v); }}>
-        <DialogContent dir="rtl" className="max-w-md rounded-3xl border-white/10 bg-surface">
+        <DialogContent dir="rtl" className="max-w-md rounded-3xl border-border bg-surface">
           <DialogHeader>
-            <DialogTitle className="text-base font-extrabold text-gold-light">
+            <DialogTitle className="text-base font-extrabold text-gold-deep dark:text-gold-light">
               تعيين كلمة سر للطالب
             </DialogTitle>
             <DialogDescription>
@@ -348,7 +348,7 @@ export function ResetPasswordButton({
           {!result ? (
             <div className="space-y-4 pt-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-300">
+                <Label className="text-xs font-bold text-foreground/80">
                   كلمة السر الجديدة (اختياري - اتركها فارغة لتوليد كلمة عشوائية)
                 </Label>
                 <Input
@@ -366,7 +366,7 @@ export function ResetPasswordButton({
                   type="button"
                   variant="outline"
                   onClick={handleGenerate}
-                  className="h-11 flex-1 rounded-xl border-white/10 text-xs font-bold"
+                  className="h-11 flex-1 rounded-xl border-border text-xs font-bold"
                 >
                   توليد كلمة تلقائية
                 </Button>
@@ -384,12 +384,12 @@ export function ResetPasswordButton({
           ) : (
             <div className="space-y-4 pt-2">
               <div className="rounded-2xl border border-gold/30 bg-gold/[0.08] p-4 text-center">
-                <p className="text-xs font-bold text-zinc-400 mb-1">كلمة السر النشطة الآن:</p>
-                <p dir="ltr" className="select-all font-mono text-xl font-black text-gold-light">
+                <p className="text-xs font-bold text-muted-foreground mb-1">كلمة السر النشطة الآن:</p>
+                <p dir="ltr" className="select-all font-mono text-xl font-black text-gold-deep dark:text-gold-light">
                   {result}
                 </p>
                 {studentEmail && (
-                  <p dir="ltr" className="mt-2 text-xs text-zinc-400">
+                  <p dir="ltr" className="mt-2 text-xs text-muted-foreground">
                     البريد: {studentEmail}
                   </p>
                 )}
@@ -408,7 +408,7 @@ export function ResetPasswordButton({
                   type="button"
                   variant="outline"
                   onClick={() => setOpen(false)}
-                  className="h-11 rounded-xl border-white/10 text-xs font-bold px-4"
+                  className="h-11 rounded-xl border-border text-xs font-bold px-4"
                 >
                   إغلاق
                 </Button>
@@ -469,22 +469,22 @@ export function DeleteStudentButton({ userId, studentName }: { userId: string; s
             <DialogTitle className="text-center text-base font-extrabold text-red-400">
               حذف حساب الطالب نهائياً
             </DialogTitle>
-            <DialogDescription className="text-center text-xs leading-relaxed text-zinc-400">
-              هذا الإجراء سيقوم بمسح حساب الطالب <span className="font-bold text-zinc-200">«{studentName}»</span> وجميع بياناته، تسجيلاته، ونقاطه بالكامل من قاعدة البيانات وسيرفر Supabase نهائياً. لن يمكن استرجاع البيانات ولكن سيتمكن الطالب من التسجيل من جديد كحساب جديد بالكامل.
+            <DialogDescription className="text-center text-xs leading-relaxed text-muted-foreground">
+              هذا الإجراء سيقوم بمسح حساب الطالب <span className="font-bold text-foreground/90">«{studentName}»</span> وجميع بياناته، تسجيلاته، ونقاطه بالكامل من قاعدة البيانات وسيرفر Supabase نهائياً. لن يمكن استرجاع البيانات ولكن سيتمكن الطالب من التسجيل من جديد كحساب جديد بالكامل.
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 pt-2">
-            <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-3 text-xs text-zinc-300">
+            <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-3 text-xs text-foreground/80">
               لتأكيد الحذف، اكتب اسم الطالب في الخانة التالية: <span className="font-bold text-red-400 select-all">{studentName}</span>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-bold text-zinc-300">اسم الطالب للتأكيد</Label>
+              <Label className="text-xs font-bold text-foreground/80">اسم الطالب للتأكيد</Label>
               <Input
                 value={confirmName}
                 onChange={(e) => setConfirmName(e.target.value)}
                 placeholder={studentName}
-                className="h-11 rounded-xl bg-surface border-white/15"
+                className="h-11 rounded-xl bg-surface border-border"
               />
             </div>
 
@@ -493,7 +493,7 @@ export function DeleteStudentButton({ userId, studentName }: { userId: string; s
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                className="h-11 flex-1 rounded-xl border-white/10 text-xs font-bold text-zinc-300"
+                className="h-11 flex-1 rounded-xl border-border text-xs font-bold text-foreground/80"
               >
                 إلغاء
               </Button>
@@ -554,8 +554,8 @@ export function ResetStudentAbsencesButton({
         variant="outline"
         className={`h-9 rounded-lg px-3 text-xs font-extrabold transition-colors ${
           restricted
-            ? "border-amber-500/40 bg-amber-500/[0.1] text-amber-300 hover:bg-amber-500/[0.18]"
-            : "border-white/15 bg-white/[0.03] text-zinc-300 hover:border-gold/30"
+            ? "border-amber-500/40 bg-amber-500/[0.1] text-amber-700 dark:text-amber-300 hover:bg-amber-500/[0.18]"
+            : "border-border bg-muted/40 text-foreground/80 hover:border-gold/30"
         }`}
       >
         <ShieldCheck className="h-3.5 w-3.5" />
@@ -563,13 +563,13 @@ export function ResetStudentAbsencesButton({
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent dir="rtl" className="max-w-md rounded-3xl border-white/10 bg-surface">
+        <DialogContent dir="rtl" className="max-w-md rounded-3xl border-border bg-surface">
           <DialogHeader>
-            <DialogTitle className="text-base font-extrabold text-gold-light">
+            <DialogTitle className="text-base font-extrabold text-gold-deep dark:text-gold-light">
               قبول عذر وتصفير غيابات الطالب
             </DialogTitle>
-            <DialogDescription className="text-xs text-zinc-400">
-              الطالب «{studentName}» لديه حالياً <span className="font-bold text-red-300">{absencesCount}</span> غياب غير مبرر
+            <DialogDescription className="text-xs text-muted-foreground">
+              الطالب «{studentName}» لديه حالياً <span className="font-bold text-red-700 dark:text-red-300">{absencesCount}</span> غياب غير مبرر
               {restricted && " (حسابه مقيد وينتقل لقائمة الانتظار تلقائياً)"}.
               تصفير الغيابات سيعيد له أولوية التسجيل المباشر ويرسل له إشعاراً بقبول العذر.
             </DialogDescription>
@@ -577,7 +577,7 @@ export function ResetStudentAbsencesButton({
 
           <div className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">
+              <Label className="text-xs font-bold text-foreground/80">
                 سبب قبول العذر (اختياري — يظهر في سجل العمليات والإشعار)
               </Label>
               <Input
@@ -593,7 +593,7 @@ export function ResetStudentAbsencesButton({
                 type="button"
                 variant="outline"
                 onClick={() => setOpen(false)}
-                className="h-11 flex-1 rounded-xl border-white/10 text-xs font-bold text-zinc-300"
+                className="h-11 flex-1 rounded-xl border-border text-xs font-bold text-foreground/80"
               >
                 إلغاء
               </Button>
@@ -683,7 +683,7 @@ export function ResendStudentOtpButton({
       variant="outline"
       disabled={pending}
       onClick={handleResend}
-      className="h-8 rounded-lg border-amber-500/30 bg-amber-500/10 px-2.5 text-[11px] font-bold text-amber-300 hover:bg-amber-500/20"
+      className="h-8 rounded-lg border-amber-500/30 bg-amber-500/10 px-2.5 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
       title="إعادة إرسال رمز الـ OTP إلى بريد الطالب"
     >
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Mail className="h-3.5 w-3.5" />}

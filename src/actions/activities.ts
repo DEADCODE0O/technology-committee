@@ -14,6 +14,7 @@ import { logAudit } from "@/lib/platform";
 import { MODULES } from "@/lib/permissions";
 import { ACTIVITY_TYPES, ACTIVITY_PUBLISH, ACTIVITY_LEVELS, FORM_FIELD_TYPES } from "@/lib/constants";
 import { parseDateInput } from "@/lib/dates";
+import { quickCreateWorkshopCore, type QuickWorkshopInput } from "@/lib/automation/operations";
 
 const typeValues = ACTIVITY_TYPES.map((t) => t.value as string);
 const publishValues = ACTIVITY_PUBLISH.map((p) => p.value as string);
@@ -50,6 +51,28 @@ function refreshAll(ids?: { activityId?: string; sessionId?: string; externalTok
 }
 
 const parseDate = parseDateInput;
+
+/** إطلاق ورشة سريعة في خطوة واحدة (النشاط + الجلسة + الرابط المستقل) */
+export async function quickLaunchWorkshopAction(input: QuickWorkshopInput) {
+  try {
+    const admin = await requireActionUser(MODULES.WORKSHOPS, "manage");
+    const data = await quickCreateWorkshopCore(input);
+    await logAudit({
+      actor: admin,
+      action: "WORKSHOP_QUICK_CREATED",
+      entity: "Activity",
+      entityId: data.activityId,
+      summary: `إنشاء ورشة سريعة مع رابط مستقل: ${data.title}`,
+      details: { sessionId: data.sessionId },
+    });
+    return { ok: true, data };
+  } catch (err) {
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : "تعذر إنشاء الورشة",
+    };
+  }
+}
 
 // ─── البرامج ─────────────────────────────────────────────────
 

@@ -189,7 +189,7 @@ export default async function AdminSessionPage({
             <span className="text-xl">{ACTIVITY_TYPE_ICONS[activity.type]}</span>
             <h1 className="text-2xl font-extrabold text-foreground">{sessionLabel}</h1>
             <span className={`rounded-full px-3 py-1 text-[11px] font-extrabold ${
-              state === "ONGOING" ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
+              state === "ONGOING" ? "border border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
               : state === "UPCOMING" ? "border border-border bg-muted/35 text-muted-foreground"
               : "border border-border bg-muted/35 text-muted-foreground"
             }`}>
@@ -199,26 +199,26 @@ export default async function AdminSessionPage({
               reportStatus === "COMPLETED" ? (
                 <Link
                   href={`/admin/sessions/${session.id}?tab=documents&sub=report`}
-                  className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold text-emerald-300 hover:bg-emerald-500/20"
+                  className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
                 >
                   ✓ تم التقرير
                 </Link>
               ) : (
                 <Link
                   href={`/admin/sessions/${session.id}?tab=documents&sub=report`}
-                  className="rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold text-amber-200 hover:bg-amber-500/25"
+                  className="rounded-full border border-amber-400/45 bg-amber-500/15 px-3 py-1 text-[11px] font-extrabold text-amber-700 dark:text-amber-200 hover:bg-amber-500/25"
                 >
                   ⚠️ مطلوب التقرير
                 </Link>
               )
             )}
             {activity.publish === "UNLISTED" ? (
-              <span className="rounded-full border border-violet-400/30 bg-violet-400/[0.1] px-3 py-1 text-[10px] font-extrabold text-violet-200">
+              <span className="rounded-full border border-violet-400/30 bg-violet-400/[0.1] px-3 py-1 text-[10px] font-extrabold text-violet-700 dark:text-violet-200">
                 مخفية عن المنصة (بالرابط الخاص فقط)
               </span>
             ) : (
               <Link href={`/sessions/${session.id}`} target="_blank"
-                className="rounded-full border border-gold/25 bg-gold/[0.06] px-3 py-1 text-[10px] font-extrabold text-gold-light hover:bg-gold/[0.12]">
+                className="rounded-full border border-gold/25 bg-gold/[0.06] px-3 py-1 text-[10px] font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.12]">
                 صفحة الطلاب ↗
               </Link>
             )}
@@ -227,7 +227,7 @@ export default async function AdminSessionPage({
                 href={`${(process.env.NEXT_PUBLIC_EXTERNAL_REG_URL || "https://k9m4x2v8q7.vercel.app").replace(/\/+$/, "")}/${session.externalToken}`}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-full border border-violet-400/35 bg-violet-500/[0.12] px-3 py-1 text-[10px] font-extrabold text-violet-200 hover:bg-violet-500/20"
+                className="rounded-full border border-violet-400/35 bg-violet-500/[0.12] px-3 py-1 text-[10px] font-extrabold text-violet-700 dark:text-violet-200 hover:bg-violet-500/20"
               >
                 رابط التسجيل المستقل ↗
               </a>
@@ -295,16 +295,16 @@ export default async function AdminSessionPage({
       )}
 
       {/* التابات */}
-      <nav className="flex flex-wrap gap-2 border-b border-border pb-3" role="tablist">
+      <nav className="flex items-center gap-2 overflow-x-auto border-b border-border pb-3 no-scrollbar" role="tablist">
         {TABS.map((t) => (
           <Link
             key={t.key}
             href={`/admin/sessions/${session.id}?tab=${t.key}`}
             role="tab"
             aria-selected={activeTab === t.key}
-            className={`inline-flex h-10 items-center rounded-xl px-4 text-xs font-extrabold transition-colors ${
+            className={`inline-flex h-10 shrink-0 whitespace-nowrap items-center rounded-xl px-4 text-xs font-extrabold transition-colors ${
               activeTab === t.key
-                ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
+                ? "border border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
                 : "border border-border bg-muted/35 text-muted-foreground hover:text-foreground/90"
             }`}
           >

@@ -48,7 +48,7 @@ export function GateAddForm({ sessionId }: { sessionId: string }) {
   return (
     <div className="rounded-2xl border border-gold/25 bg-gold/[0.04] p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-sm font-extrabold text-gold-light">
+        <p className="flex items-center gap-2 text-sm font-extrabold text-gold-deep dark:text-gold-light">
           <DoorOpen className="h-4 w-4" /> بوابة النادي — إضافة طالب غير مسجل
         </p>
         <Button onClick={() => setOpen((o) => !o)} variant="outline" className="h-9 rounded-lg text-xs font-extrabold">
@@ -66,15 +66,15 @@ export function GateAddForm({ sessionId }: { sessionId: string }) {
             <Input dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" className="h-10 rounded-lg text-start" />
           </div>
           <div className="grid grid-cols-3 gap-2 sm:col-span-2">
-            <select value={grade} onChange={(e) => setGrade(e.target.value)} className="h-10 rounded-lg border border-white/10 bg-white/[0.02] px-2 text-xs">
+            <select value={grade} onChange={(e) => setGrade(e.target.value)} className="h-10 rounded-lg border border-border bg-muted/40 px-2 text-xs">
               <option value="">الفرقة —</option>
               {GRADES.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
             </select>
-            <select value={section} onChange={(e) => setSection(e.target.value)} className="h-10 rounded-lg border border-white/10 bg-white/[0.02] px-2 text-xs">
+            <select value={section} onChange={(e) => setSection(e.target.value)} className="h-10 rounded-lg border border-border bg-muted/40 px-2 text-xs">
               <option value="">الشعبة —</option>
               {SECTIONS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
             </select>
-            <select value={gender} onChange={(e) => setGender(e.target.value)} className="h-10 rounded-lg border border-white/10 bg-white/[0.02] px-2 text-xs">
+            <select value={gender} onChange={(e) => setGender(e.target.value)} className="h-10 rounded-lg border border-border bg-muted/40 px-2 text-xs">
               <option value="">الجنس —</option>
               {GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
             </select>
@@ -88,7 +88,7 @@ export function GateAddForm({ sessionId }: { sessionId: string }) {
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null} إضافة للكشف
             </Button>
           </div>
-          {msg && <p className="text-xs font-bold text-gold-light sm:col-span-2">{msg}</p>}
+          {msg && <p className="text-xs font-bold text-gold-deep dark:text-gold-light sm:col-span-2">{msg}</p>}
         </form>
       )}
     </div>
@@ -100,7 +100,7 @@ export function ManifestExportButton({ sessionId, activityTitle }: { sessionId: 
   return (
     <a
       href={`/api/admin/sessions/${sessionId}/export?manifest=1&status=ALL`}
-      className="inline-flex h-10 items-center gap-2 rounded-xl border border-gold/30 bg-gold/[0.08] px-4 text-xs font-extrabold text-gold-light transition-colors hover:bg-gold/[0.15]"
+      className="inline-flex h-10 items-center gap-2 rounded-xl border border-gold/30 bg-gold/[0.08] px-4 text-xs font-extrabold text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/[0.15]"
       title={`كشف النادي الرسمي لـ ${activityTitle}`}
     >
       <FileSpreadsheet className="h-4 w-4" /> كشف النادي

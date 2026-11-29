@@ -19,8 +19,8 @@ export default async function NewActivityPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-zinc-50">نشاط جديد</h1>
-        <p className="mt-1 text-sm leading-6 text-zinc-500">
+        <h1 className="text-2xl font-extrabold text-foreground">نشاط جديد</h1>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           أنشئ النشاط (كورس / ورشة / فعالية) ثم أضف تنفيذه الأول بمواعيده — يمكن إضافة دفعات وتنفيذات جديدة لاحقًا بنفس الوصف
         </p>
       </div>

@@ -66,11 +66,11 @@ export function SubmissionEvaluator({
           <Textarea rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} maxLength={2000} placeholder="نقاط القوة وما يحتاج تحسينًا..." className="rounded-lg" />
         </div>
       </div>
-      <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-zinc-300">
+      <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-foreground/80">
         <input type="checkbox" checked={award} onChange={(e) => setAward(e.target.checked)} className="accent-gold" />
         منح المكافأة حسب الدرجة ({Math.round((Number(score) || 0) / 100 * defaultXp)} XP من {defaultXp})
       </label>
-      {msg && <p className="text-xs font-bold text-red-300">{msg}</p>}
+      {msg && <p className="text-xs font-bold text-red-700 dark:text-red-300">{msg}</p>}
       <div className="flex flex-wrap gap-2">
         <Button onClick={onEvaluate} disabled={pending} className="h-10 rounded-lg bg-gold px-5 text-xs font-extrabold text-night hover:bg-gold-light">
           {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Award className="h-3.5 w-3.5" />} تقييم نهائي
@@ -86,13 +86,13 @@ export function SubmissionEvaluator({
 export function EvaluatedBadge({ score, xp, late }: { score: number; xp: number; late: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <span className="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-sm font-extrabold text-emerald-300">
+      <span className="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
         <Star className="h-3.5 w-3.5" /> {score}/100
       </span>
       {xp > 0 && (
         <span className="rounded-lg bg-gold/[0.1] px-2.5 py-1.5 text-xs font-extrabold text-gold">+{xp} XP</span>
       )}
-      {late && <span className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-bold text-amber-300">متأخر</span>}
+      {late && <span className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11px] font-bold text-amber-700 dark:text-amber-300">متأخر</span>}
     </div>
   );
 }

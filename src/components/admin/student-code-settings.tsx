@@ -48,7 +48,7 @@ export function StudentCodeSettings({
     <div className="space-y-6">
       {/* مفاتيح الفرق */}
       <div className="space-y-2.5">
-        <Label className="text-sm font-bold text-zinc-200">مطلوب لأي فرقة؟</Label>
+        <Label className="text-sm font-bold text-foreground/90">مطلوب لأي فرقة؟</Label>
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {grades.map((g) => (
             <label
@@ -56,11 +56,11 @@ export function StudentCodeSettings({
               className={`flex cursor-pointer items-center justify-between rounded-2xl border px-4 py-3.5 transition-all ${
                 selected.includes(g.value)
                   ? "border-gold/40 bg-gold/[0.08]"
-                  : "border-white/[0.08] bg-white/[0.02]"
+                  : "border-border bg-muted/40"
               }`}
             >
               <div>
-                <p className={`text-sm font-bold ${selected.includes(g.value) ? "text-gold-light" : "text-zinc-300"}`}>{g.label}</p>
+                <p className={`text-sm font-bold ${selected.includes(g.value) ? "text-gold-deep dark:text-gold-light" : "text-foreground/80"}`}>{g.label}</p>
                 <p className="mt-0.5 text-[10px] text-zinc-600">
                   {selected.includes(g.value) ? "الكود مطلوب عند التسجيل" : "لا يُطلب الكود"}
                 </p>
@@ -73,13 +73,13 @@ export function StudentCodeSettings({
 
       {/* صيغة الكود الثابتة + النص التوضيحي */}
       <div className="rounded-2xl border border-gold/15 bg-gold/[0.03] p-4">
-        <p className="text-xs font-extrabold text-gold-light">صيغة الكود (ثابتة)</p>
-        <p className="mt-1.5 text-sm leading-7 text-zinc-300" dir="ltr">2023 10 8888</p>
-        <p className="mt-1 text-[11px] leading-6 text-zinc-500">سنة الدفعة (4 أرقام — تتحدد تلقائيًا حسب فرقة الطالب) + شهر التقديم (2 أرقام) + رقم الطالب الجامعي (4 أرقام). كل طالب له كوده الخاص — لا يوجد كود موحد.</p>
+        <p className="text-xs font-extrabold text-gold-deep dark:text-gold-light">صيغة الكود (ثابتة)</p>
+        <p className="mt-1.5 text-sm leading-7 text-foreground/80" dir="ltr">2023 10 8888</p>
+        <p className="mt-1 text-[11px] leading-6 text-muted-foreground">سنة الدفعة (4 أرقام — تتحدد تلقائيًا حسب فرقة الطالب) + شهر التقديم (2 أرقام) + رقم الطالب الجامعي (4 أرقام). كل طالب له كوده الخاص — لا يوجد كود موحد.</p>
       </div>
 
       <div className="space-y-1.5">
-        <Label className="text-xs font-bold text-zinc-300">نص توضيحي للطالب</Label>
+        <Label className="text-xs font-bold text-foreground/80">نص توضيحي للطالب</Label>
         <Input value={hintText} onChange={(e) => setHintText(e.target.value)} className="h-11 rounded-xl" />
       </div>
 

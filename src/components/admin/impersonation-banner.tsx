@@ -45,7 +45,7 @@ export function ImpersonationBanner({
         type="button"
         onClick={handleStop}
         disabled={pending}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-bold text-amber-300 transition-all hover:bg-zinc-900 active:scale-95 disabled:opacity-50"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-3 py-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 transition-all hover:bg-card active:scale-95 disabled:opacity-50"
       >
         {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
         إنهاء المعاينة والعودة للوحة الإدارة

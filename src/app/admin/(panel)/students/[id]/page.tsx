@@ -59,7 +59,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
       {/* الرأس */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <Link href="/admin/students" className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-zinc-500 hover:text-gold-light">
+          <Link href="/admin/students" className="mb-1 inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-gold-light">
             <ArrowLeft className="h-3.5 w-3.5" />
             كل الطلاب
           </Link>
@@ -71,8 +71,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
               size="lg"
             />
             <div>
-              <h1 className="text-2xl font-extrabold text-zinc-50">{student.profile?.fullName ?? student.email}</h1>
-              <p className="mt-1 text-sm text-zinc-500">
+              <h1 className="text-2xl font-extrabold text-foreground">{student.profile?.fullName ?? student.email}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
                 {points} نقطة · مستوى {level} · حضر {attendedCount} ورشة · انضم {formatDateAr(student.createdAt)}
                 {student.unexcusedAbsences > 0 && (
                   <span className={`ms-2 font-bold ${student.attendanceRestricted ? "text-amber-400" : "text-rose-400"}`}>
@@ -125,8 +125,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
       <div className="grid min-w-0 gap-6 lg:grid-cols-3">
         {/* العمود الأول: البيانات */}
         <div className="min-w-0 space-y-6">
-          <section className="rounded-3xl border border-white/[0.06] bg-surface p-5">
-            <h2 className="mb-4 text-sm font-extrabold text-zinc-100">المعلومات الشخصية</h2>
+          <section className="rounded-3xl border border-border bg-surface p-5">
+            <h2 className="mb-4 text-sm font-extrabold text-foreground">المعلومات الشخصية</h2>
             <ul className="space-y-2.5 text-sm">
               <Info icon={<Mail className="h-4 w-4" />} label="البريد" value={student.email} ltr />
               <Info
@@ -172,8 +172,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
               <Info icon={<HelpCircle className="h-4 w-4" />} label="مصدر التعارف" value={student.profile?.discoverySource ? DISCOVERY_LABELS[student.profile.discoverySource] ?? "—" : "—"} />
             </ul>
             {joinReasons.length > 0 && (
-              <div className="mt-4 border-t border-white/[0.06] pt-4">
-                <p className="mb-2 text-xs font-bold text-zinc-500">أسباب الانضمام</p>
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="mb-2 text-xs font-bold text-muted-foreground">أسباب الانضمام</p>
                 <div className="flex flex-wrap gap-1.5">
                   {joinReasons.map((r) => (
                     <span key={r} className="rounded-full border border-gold/20 bg-gold/[0.06] px-2.5 py-1 text-[10px] font-bold text-gold-pale">
@@ -186,13 +186,13 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
           </section>
 
           {student.studentData.length > 0 && (
-            <section className="rounded-3xl border border-white/[0.06] bg-surface p-5">
-              <h2 className="mb-4 text-sm font-extrabold text-zinc-100">بيانات محفوظة من طلبات المنصة</h2>
+            <section className="rounded-3xl border border-border bg-surface p-5">
+              <h2 className="mb-4 text-sm font-extrabold text-foreground">بيانات محفوظة من طلبات المنصة</h2>
               <div className="space-y-2">
                 {student.studentData.map((item) => (
-                  <div key={item.id} className="rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2.5">
-                    <p className="text-[10px] font-bold text-zinc-500">{item.label}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-xs font-bold text-zinc-200">{formatStudentData(item.value)}</p>
+                  <div key={item.id} className="rounded-xl border border-border bg-muted/40 px-3 py-2.5">
+                    <p className="text-[10px] font-bold text-muted-foreground">{item.label}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-xs font-bold text-foreground/90">{formatStudentData(item.value)}</p>
                   </div>
                 ))}
               </div>
@@ -200,8 +200,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
           )}
 
           {/* الشارات */}
-          <section className="rounded-3xl border border-white/[0.06] bg-surface p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-zinc-100">
+          <section className="rounded-3xl border border-border bg-surface p-5">
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-foreground">
               <Medal className="h-4 w-4 text-gold/80" />
               الشارات ({student.badges.length})
             </h2>
@@ -213,7 +213,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
                   <li key={sb.badgeId} className="flex items-center gap-3 rounded-xl border border-gold/15 bg-gold/[0.03] px-3 py-2.5">
                     <span className="text-lg">{sb.badge.icon}</span>
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-gold-light">{sb.badge.name}</p>
+                      <p className="truncate text-xs font-bold text-gold-deep dark:text-gold-light">{sb.badge.name}</p>
                       <p className="text-[10px] text-zinc-600">{formatDateAr(sb.awardedAt)}</p>
                     </div>
                   </li>
@@ -223,8 +223,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
           </section>
 
           {/* المواهب */}
-          <section className="rounded-3xl border border-white/[0.06] bg-surface p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-zinc-100">
+          <section className="rounded-3xl border border-border bg-surface p-5">
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-foreground">
               <Palette className="h-4 w-4 text-gold/80" />
               المواهب
             </h2>
@@ -233,9 +233,9 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             ) : (
               <ul className="space-y-3">
                 {student.talents.map((t) => (
-                  <li key={t.id} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3.5">
-                    <p className="text-xs font-bold text-zinc-200">{talentLabel(t.category, t.name, t.customName)}</p>
-                    {t.description && <p className="mt-1 text-[11px] leading-5 text-zinc-500">{t.description}</p>}
+                  <li key={t.id} className="rounded-xl border border-border bg-muted/40 p-3.5">
+                    <p className="text-xs font-bold text-foreground/90">{talentLabel(t.category, t.name, t.customName)}</p>
+                    {t.description && <p className="mt-1 text-[11px] leading-5 text-muted-foreground">{t.description}</p>}
                     <p className="mt-1.5 text-[10px] font-bold text-zinc-600">{TALENT_STATUS_LABELS[t.status]}{t.featured ? " · مميزة على الموقع" : ""}</p>
                     {canTalents && (
                       <div className="mt-2.5">
@@ -252,8 +252,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
         {/* العمود الثاني والثالث */}
         <div className="min-w-0 space-y-6 lg:col-span-2">
           {/* التسجيلات */}
-          <section className="rounded-3xl border border-white/[0.06] bg-surface p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-zinc-100">
+          <section className="rounded-3xl border border-border bg-surface p-5">
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-foreground">
               <CalendarDays className="h-4 w-4 text-gold/80" />
               تسجيلات الورش ({student.registrations.length})
             </h2>
@@ -263,7 +263,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
               <div className="max-h-72 overflow-y-auto">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="border-b border-white/[0.06] text-zinc-500">
+                    <tr className="border-b border-border text-muted-foreground">
                       <th className="py-2.5 text-start font-bold">الورشة</th>
                       <th className="py-2.5 text-start font-bold">الحالة</th>
                       <th className="py-2.5 text-start font-bold">المصدر</th>
@@ -272,24 +272,24 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
                   </thead>
                   <tbody>
                     {student.registrations.map((r) => (
-                      <tr key={r.id} className="border-b border-white/[0.04]">
+                      <tr key={r.id} className="border-b border-border">
                         <td className="py-2.5">
-                          <Link href={`/admin/sessions/${r.session.id}`} className="font-bold text-zinc-200 hover:text-gold-light">
+                          <Link href={`/admin/sessions/${r.session.id}`} className="font-bold text-foreground/90 hover:text-gold-light">
                             {r.session.activity.title}
                           </Link>
                           <p className="text-[10px] text-zinc-600">{r.session.title} · {formatDateAr(r.session.startsAt)}</p>
                         </td>
-                        <td className="py-2.5 text-zinc-400">{REGISTRATION_STATUS_LABELS[r.status]}</td>
-                        <td className="py-2.5 text-zinc-400">{REGISTRATION_SOURCE_LABELS[r.source]}</td>
+                        <td className="py-2.5 text-muted-foreground">{REGISTRATION_STATUS_LABELS[r.status]}</td>
+                        <td className="py-2.5 text-muted-foreground">{REGISTRATION_SOURCE_LABELS[r.source]}</td>
                         <td className="py-2.5">
                           {(() => {
                           const present = r.attendance.some((a) => a.present);
                           const marked = r.attendance.length > 0;
                           return marked ? (
                             present ? (
-                              <span className="flex items-center gap-1 font-bold text-gold-light"><CheckCircle2 className="h-3 w-3" /> حضر</span>
+                              <span className="flex items-center gap-1 font-bold text-gold-deep dark:text-gold-light"><CheckCircle2 className="h-3 w-3" /> حضر</span>
                             ) : (
-                              <span className="flex items-center gap-1 font-bold text-red-300/70"><XCircle className="h-3 w-3" /> غائب</span>
+                              <span className="flex items-center gap-1 font-bold text-red-700 dark:text-red-300/70"><XCircle className="h-3 w-3" /> غائب</span>
                             )
                           ) : (
                             <span className="text-zinc-600">—</span>
@@ -305,8 +305,8 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
           </section>
 
           {/* سجل النقاط */}
-          <section className="rounded-3xl border border-white/[0.06] bg-surface p-5">
-            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-zinc-100">
+          <section className="rounded-3xl border border-border bg-surface p-5">
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-extrabold text-foreground">
               <Zap className="h-4 w-4 text-gold/80" />
               سجل النقاط — {points} نقطة (مجموع الأحداث)
             </h2>
@@ -315,9 +315,9 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
             ) : (
               <ul className="max-h-72 space-y-2 overflow-y-auto">
                 {student.pointEvents.map((e) => (
-                  <li key={e.id} className="flex items-start justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5">
+                  <li key={e.id} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-zinc-200">{e.reason}</p>
+                      <p className="text-xs font-bold text-foreground/90">{e.reason}</p>
                       <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-zinc-600">
                         <ScrollText className="h-3 w-3" />
                         {formatDateAr(e.createdAt)} · بواسطة {e.createdBy?.email === student.email ? "نظام الحضور" : (e.createdBy?.email ?? "النظام")}
@@ -326,7 +326,7 @@ export default async function AdminStudentDetailPage({ params }: { params: Promi
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
-                        e.points > 0 ? "border border-gold/30 bg-gold/[0.08] text-gold-light" : "border border-red-500/20 bg-red-500/[0.05] text-red-300"
+                        e.points > 0 ? "border border-gold/30 bg-gold/[0.08] text-gold-deep dark:text-gold-light" : "border border-red-500/20 bg-red-500/[0.05] text-red-700 dark:text-red-300"
                       }`}>
                         {e.points > 0 ? `+${e.points}` : e.points}
                       </span>
@@ -363,11 +363,11 @@ function formatStudentData(raw: string): string {
 function Info({ icon, label, value, ltr }: { icon: React.ReactNode; label: string; value: string; ltr?: boolean }) {
   return (
     <li className="flex items-center justify-between gap-3">
-      <span className="flex items-center gap-2 text-xs font-bold text-zinc-500">
+      <span className="flex items-center gap-2 text-xs font-bold text-muted-foreground">
         <span className="text-gold/60">{icon}</span>
         {label}
       </span>
-      <span dir={ltr ? "ltr" : "rtl"} className={`truncate text-xs font-bold text-zinc-200 ${ltr ? "text-start" : ""}`}>{value}</span>
+      <span dir={ltr ? "ltr" : "rtl"} className={`truncate text-xs font-bold text-foreground/90 ${ltr ? "text-start" : ""}`}>{value}</span>
     </li>
   );
 }
