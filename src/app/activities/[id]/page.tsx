@@ -14,10 +14,11 @@ import {
 import { getSessionState, decideRegistration, sessionDisplayName } from "@/lib/activities";
 import { resolveImageSrc } from "@/lib/links";
 import { SmartImg } from "@/components/platform/smart-img";
-import { ChevronRight, MapPin, Users, CalendarDays, Clock } from "lucide-react";
+import { ChevronRight, MapPin, Users, CalendarDays, Clock, CheckCircle2, BookOpen, Hourglass } from "lucide-react";
 import { formatCairoDate } from "@/lib/dates";
 import { CommunityLinksCard } from "@/components/platform/community-links-card";
 import { ImagePreviewButton } from "@/components/platform/image-preview-button";
+import { QuickCancelRegistrationButton } from "@/components/platform/quick-cancel-registration-button";
 import { getCachedActivityById } from "@/lib/cache/data-cache";
 
 export const dynamic = "force-dynamic";
@@ -108,29 +109,23 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
   }
 
   const sessionIds = activity.sessions.map((s) => s.id);
-  const myRegInActivity =
+  const myRegsInActivity =
     user && sessionIds.length > 0
-      ? await db.registration.findFirst({
-          where: { userId: user.id, sessionId: { in: sessionIds }, status: "REGISTERED" },
-          select: { id: true },
+      ? await db.registration.findMany({
+          where: { userId: user.id, sessionId: { in: sessionIds }, status: { not: "CANCELLED" } },
+          select: { id: true, sessionId: true, status: true, waitlistOrder: true },
         })
-      : null;
-  const isRegisteredForActivity = Boolean(myRegInActivity);
+      : [];
+  const regBySession = new Map(myRegsInActivity.map((r) => [r.sessionId, r]));
+  const isRegisteredForActivity = myRegsInActivity.some((r) => r.status === "REGISTERED");
+  const openSessionsCount = sessions.filter((s) => s.state !== "COMPLETED" && s.decision.open).length;
 
   const detailContent = (
     <>
       {/* مسار التنقل */}
-      <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-500" aria-label="مسار التنقل">
-        <Link href="/activities" className="hover:text-gold-deep dark:hover:text-gold-light">الأنشطة</Link>
+      <nav className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground" aria-label="مسار التنقل">
+        <Link href="/activities" className="hover:text-gold-deep dark:hover:text-gold-light">الورش والأنشطة</Link>
         <ChevronRight className="h-3 w-3" />
-        {activity.program && (
-          <>
-            <Link href={`/activities?program=${activity.program.id}`} className="hover:text-gold-deep dark:hover:text-gold-light">
-              {activity.program.icon} {activity.program.name}
-            </Link>
-            <ChevronRight className="h-3 w-3" />
-          </>
-        )}
         <span className="font-bold text-gold-deep dark:text-gold-light">{activity.title}</span>
       </nav>
 
@@ -163,7 +158,6 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
               <p className="mb-1 text-xs font-bold text-gold-light">
                 {ACTIVITY_TYPE_ICONS[activity.type]} {typeWord}
                 {activity.level ? ` · ${ACTIVITY_LEVEL_LABELS[activity.level]}` : ""}
-                {activity.program ? ` · ${activity.program.name}` : ""}
               </p>
               <h1 className="text-2xl font-extrabold leading-relaxed text-white sm:text-3xl">{activity.title}</h1>
             </div>
@@ -193,14 +187,45 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
             )}
           </section>
 
-          {/* الجلسات — كل محاضرة تعامل معاملة الورشة */}
-          <section className="mt-6">
-            <h2 className="mb-3 text-base font-extrabold text-foreground">
-              {activity.type === "COURSE" ? `المحاضرات (${sessions.length})` : sessions.length > 1 ? `المواعيد (${sessions.length})` : "موعد الإقامة"}
-            </h2>
+          {/* ── جدول المحاضرات والمواعيد المنسّق ── */}
+          <section className="mt-6 rounded-3xl border border-border bg-card p-4 sm:p-6 shadow-sm">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-border/70 pb-4">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gold/30 bg-gold/[0.1] text-gold-deep dark:text-gold-light">
+                  <BookOpen className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-base font-extrabold text-foreground">
+                    {activity.type === "COURSE"
+                      ? `محتوى الكورس والمحاضرات (${sessions.length})`
+                      : sessions.length > 1
+                      ? `مواعيد وجلسات ${typeWord === "فعالية" ? "الفعالية" : "الورشة"} (${sessions.length})`
+                      : "موعد الإقامة والتسجيل"}
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    {activity.type === "COURSE"
+                      ? "سجّل في كل محاضرة بضغطة واحدة أو ألغِ حجزك في أي وقت قبل الموعد"
+                      : "اضغط على الموعد للتسجيل أو إدارة حجزك"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold">
+                {myRegsInActivity.length > 0 && (
+                  <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">
+                    ✓ مسجّل في {myRegsInActivity.length}
+                  </span>
+                )}
+                {openSessionsCount > 0 && (
+                  <span className="rounded-full border border-gold/30 bg-gold/[0.08] px-2.5 py-1 text-gold-deep dark:text-gold-light">
+                    {openSessionsCount} متاحة للتسجيل
+                  </span>
+                )}
+              </div>
+            </div>
 
             {sessions.length === 0 && (
-              <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-sm">
+              <div className="rounded-2xl border border-dashed border-border bg-muted/25 p-8 text-center">
                 <p className="text-sm font-bold text-foreground">{activity.teaser ?? "لم يُعلن الموعد بعد"}</p>
                 <p className="mt-1 text-xs text-muted-foreground">تابعنا — أول ما يُفتح التسجيل هتلاقيه هنا</p>
               </div>
@@ -208,68 +233,154 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
 
             {[
               { list: live, title: "🔥 جارية الآن" },
-              { list: upcoming, title: "⏳ قادمة — سجّل مقعدك" },
+              { list: upcoming, title: activity.type === "COURSE" ? "📅 المحاضرات القادمة" : "📅 المواعيد القادمة" },
               { list: past, title: "📚 انتهت" },
             ].map(({ list, title }) =>
               list.length > 0 ? (
-                <div key={title} className="mb-5">
-                  <h3 className="mb-2.5 text-sm font-extrabold text-foreground">{title}</h3>
-                  <div className="space-y-2.5">
-                    {list.map((s) => (
-                      <Link key={s.id} href={`/sessions/${s.id}`}
-                        className="group flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm transition-all hover:border-emerald-400/60 dark:hover:border-gold/30 hover:shadow-[0_10px_28px_-10px_rgba(5,120,85,0.22)] dark:hover:shadow-none">
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-extrabold text-foreground">
-                            {activity.type === "COURSE" ? `${s.order}. ${s.label}` : s.label}
-                          </p>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                            <span className="inline-flex items-center gap-1"><CalendarDays className="h-3 w-3 text-gold" /> {fmtDate(s.startsAt)}</span>
-                            <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3 text-gold" /> {fmtTime(s.startsAt)}</span>
-                            {s.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3 w-3 text-gold" /> {s.location}</span>}
-                            <span className="inline-flex items-center gap-1"><Users className="h-3 w-3 text-gold" /> {s.registered} / {s.seats}</span>
-                          </div>
-                          {s.state !== "COMPLETED" && (() => {
-                            const regOpensAt = s.registrationOpensAt ? new Date(s.registrationOpensAt) : null;
-                            const regClosesAt = s.registrationClosesAt ? new Date(s.registrationClosesAt) : null;
-                            const nowMs = now.getTime();
+                <div key={title} className="mb-5 last:mb-0">
+                  <h3 className="mb-3 text-xs font-extrabold uppercase tracking-wide text-muted-foreground">{title}</h3>
+                  <div className="space-y-3">
+                    {list.map((s) => {
+                      const myReg = regBySession.get(s.id);
+                      const isUnlimited = s.seats <= 0 || s.closingMode === "OPEN_UNLIMITED" || s.closingMode === "BY_DATE";
+                      const regOpensAt = s.registrationOpensAt ? new Date(s.registrationOpensAt) : null;
+                      const regClosesAt = s.registrationClosesAt ? new Date(s.registrationClosesAt) : null;
+                      const nowMs = now.getTime();
+                      const indexNum = String(s.order).padStart(2, "0");
 
-                            return (
-                              <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                                {s.decision.reason === "NOT_YET_OPEN" && regOpensAt && regOpensAt.getTime() > nowMs ? (
-                                  <Countdown to={regOpensAt.toISOString()} prefix="التسجيل يُفتح بعد" tone="gold" variant="pill" />
-                                ) : s.decision.open ? (
-                                  regClosesAt && regClosesAt.getTime() > nowMs ? (
-                                    <Countdown to={regClosesAt.toISOString()} prefix="يقفل بعد" tone="success" autoUrgent={true} variant="pill" />
-                                  ) : (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-950/70 px-3 py-1 text-[11px] font-black text-emerald-700 dark:text-emerald-300 shadow-[0_2px_10px_-3px_rgba(5,120,85,0.3)] dark:shadow-[0_0_12px_rgba(16,185,129,0.25)]">
-                                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                                      التسجيل مفتوح الآن
-                                    </span>
-                                  )
-                                ) : s.decision.reason === "FULL" ? (
-                                  <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/70 px-3 py-1 text-[11px] font-black text-rose-600 dark:text-rose-300">
-                                    مكتمل — قائمة انتظار
+                      return (
+                        <div
+                          key={s.id}
+                          className={`rounded-2xl border p-4 transition-all ${
+                            myReg?.status === "REGISTERED"
+                              ? "border-emerald-500/40 bg-emerald-500/[0.04]"
+                              : myReg?.status === "WAITLISTED"
+                              ? "border-amber-500/40 bg-amber-500/[0.04]"
+                              : s.state === "COMPLETED"
+                              ? "border-border/70 bg-muted/25 opacity-85"
+                              : "border-border bg-background/60 hover:border-gold/35"
+                          }`}
+                        >
+                          <div className="flex items-start gap-3.5">
+                            {/* رقم المحاضرة / الجلسة */}
+                            <div
+                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border text-sm font-black ${
+                                myReg?.status === "REGISTERED"
+                                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                  : s.state === "COMPLETED"
+                                  ? "border-border bg-muted text-muted-foreground"
+                                  : "border-gold/35 bg-gold/[0.1] text-gold-deep dark:text-gold-light"
+                              }`}
+                            >
+                              {myReg?.status === "REGISTERED" ? <CheckCircle2 className="h-5 w-5" /> : indexNum}
+                            </div>
+
+                            {/* تفاصيل المحاضرة */}
+                            <div className="min-w-0 flex-1 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <Link
+                                  href={`/sessions/${s.id}`}
+                                  className="text-sm sm:text-base font-extrabold text-foreground hover:text-gold-deep dark:hover:text-gold-light"
+                                >
+                                  {s.label}
+                                </Link>
+
+                                {myReg?.status === "REGISTERED" ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-black text-emerald-700 dark:text-emerald-300">
+                                    <CheckCircle2 className="h-3.5 w-3.5" />
+                                    مسجّل ✓
                                   </span>
-                                ) : (
-                                  <span className="rounded-full bg-muted border border-border px-2.5 py-1 text-[10px] font-extrabold text-muted-foreground">{s.decision.message}</span>
-                                )}
+                                ) : myReg?.status === "WAITLISTED" ? (
+                                  <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-black text-amber-700 dark:text-amber-300">
+                                    <Hourglass className="h-3.5 w-3.5" />
+                                    قائمة الانتظار{myReg.waitlistOrder ? ` #${myReg.waitlistOrder}` : ""}
+                                  </span>
+                                ) : null}
                               </div>
-                            );
-                          })()}
+
+                              {s.description && (
+                                <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                                  {s.description}
+                                </p>
+                              )}
+
+                              <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] font-medium text-muted-foreground">
+                                <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5 text-gold" /> {fmtDate(s.startsAt)}</span>
+                                <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-gold" /> {fmtTime(s.startsAt)}</span>
+                                {s.location && <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 text-gold" /> {s.location}</span>}
+                                <span className="inline-flex items-center gap-1">
+                                  <Users className="h-3.5 w-3.5 text-gold" />
+                                  {isUnlimited ? `${s.registered} مسجلاً (مفتوح ∞)` : `${s.registered} / ${s.seats} مقعد`}
+                                </span>
+                              </div>
+
+                              {/* شريط الحالة + أزرار الإجراء (حجز / تفاصيل / إلغاء) */}
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {s.state !== "COMPLETED" && (
+                                    s.decision.reason === "NOT_YET_OPEN" && regOpensAt && regOpensAt.getTime() > nowMs ? (
+                                      <Countdown to={regOpensAt.toISOString()} prefix="يُفتح بعد" tone="gold" variant="pill" />
+                                    ) : s.decision.open ? (
+                                      regClosesAt && regClosesAt.getTime() > nowMs ? (
+                                        <Countdown to={regClosesAt.toISOString()} prefix="يقفل بعد" tone="success" autoUrgent={true} variant="pill" />
+                                      ) : (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">
+                                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                          التسجيل مفتوح
+                                        </span>
+                                      )
+                                    ) : s.decision.reason === "FULL" ? (
+                                      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/10 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-700 dark:text-rose-300">
+                                        مكتمل — قائمة انتظار
+                                      </span>
+                                    ) : (
+                                      <span className="rounded-full bg-muted border border-border px-2.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+                                        {s.decision.message}
+                                      </span>
+                                    )
+                                  )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-2">
+                                  {myReg && s.state !== "COMPLETED" ? (
+                                    <>
+                                      <Link
+                                        href={`/sessions/${s.id}`}
+                                        className="inline-flex h-8 items-center rounded-xl border border-border bg-card px-3 text-[11px] font-extrabold text-foreground hover:border-gold/40"
+                                      >
+                                        التفاصيل
+                                      </Link>
+                                      <QuickCancelRegistrationButton registrationId={myReg.id} />
+                                    </>
+                                  ) : (
+                                    <Link
+                                      href={`/sessions/${s.id}`}
+                                      className={`inline-flex h-9 items-center rounded-xl px-4 text-xs font-black transition-all ${
+                                        s.state === "COMPLETED"
+                                          ? "border border-border bg-muted/40 text-muted-foreground hover:text-foreground"
+                                          : s.decision.open
+                                          ? "bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm hover:brightness-105"
+                                          : s.decision.reason === "FULL"
+                                          ? "border border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20"
+                                          : "border border-gold/40 bg-gold/[0.1] text-gold-deep dark:text-gold-light hover:bg-gold/[0.18]"
+                                      }`}
+                                    >
+                                      {s.state === "COMPLETED"
+                                        ? "عرض التفاصيل"
+                                        : s.decision.open
+                                        ? "احجز مقعدك ←"
+                                        : s.decision.reason === "FULL"
+                                        ? "قائمة الانتظار"
+                                        : "التفاصيل"}
+                                    </Link>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <span className={`rounded-xl px-4 py-2 text-xs font-black transition-all ${
-                          s.state === "COMPLETED"
-                            ? "border border-border bg-muted/40 text-muted-foreground"
-                            : s.decision.open
-                            ? "bg-gradient-to-b from-emerald-400 to-emerald-600 text-white shadow-[0_6px_20px_-4px_rgba(5,150,105,0.55)] group-hover:shadow-[0_9px_28px_-5px_rgba(5,150,105,0.7)] group-hover:from-emerald-300 group-hover:to-emerald-500"
-                            : s.decision.reason === "FULL"
-                            ? "border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 group-hover:bg-rose-100 dark:group-hover:bg-rose-900/50"
-                            : "border border-gold/40 dark:border-gold/25 bg-gold/[0.08] dark:bg-gold/[0.08] text-gold-deep dark:text-gold-light group-hover:bg-gold/[0.18]"
-                        }`}>
-                          {s.state === "COMPLETED" ? "التفاصيل" : s.decision.open ? "احجز الآن" : s.decision.reason === "FULL" ? "قائمة الانتظار" : "التفاصيل"}
-                        </span>
-                      </Link>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               ) : null
@@ -282,62 +393,63 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
           <div className="rounded-3xl border border-border bg-card p-5 shadow-sm">
             <p className="text-xs font-bold text-muted-foreground">النوع</p>
             <p className="mt-1 text-sm font-extrabold text-foreground">{ACTIVITY_TYPE_ICONS[activity.type]} {typeWord}</p>
-            {activity.program && (
-              <>
-                <p className="mt-3 text-xs font-bold text-muted-foreground">البرنامج</p>
-                <Link href={`/activities?program=${activity.program.id}`} className="mt-1 block text-sm font-extrabold text-gold-deep dark:text-gold-light hover:underline">
-                  {activity.program.icon} {activity.program.name}
-                </Link>
-              </>
-            )}
             {activity.level && (
               <>
                 <p className="mt-3 text-xs font-bold text-muted-foreground">المستوى</p>
                 <p className="mt-1 text-sm font-extrabold text-foreground">{ACTIVITY_LEVEL_LABELS[activity.level]}</p>
               </>
             )}
-            <p className="mt-3 text-xs font-bold text-muted-foreground">{activity.type === "COURSE" ? "المحاضرات" : "المواعيد"}</p>
+            <p className="mt-3 text-xs font-bold text-muted-foreground">{activity.type === "COURSE" ? "عدد المحاضرات" : "عدد المواعيد"}</p>
             <p className="mt-1 text-sm font-extrabold text-foreground">{sessions.length}</p>
             {sessions.length > 0 && (
               <>
                 <p className="mt-3 text-xs font-bold text-muted-foreground">إجمالي التسجيلات</p>
-                <p className="mt-1 text-sm font-extrabold text-foreground">{totalRegistered} / {totalSeats} مقعد</p>
+                <p className="mt-1 text-sm font-extrabold text-foreground">
+                  {totalSeats > 0 ? `${totalRegistered} / ${totalSeats} مقعد` : `${totalRegistered} مسجلاً (مقاعد مفتوحة)`}
+                </p>
               </>
             )}
           </div>
 
-          {upcoming[0] && (
-            <Link href={`/sessions/${upcoming[0].id}`}
-              className="block rounded-3xl border border-emerald-300/80 dark:border-gold/35 bg-gradient-to-b from-emerald-50 via-white to-white dark:from-gold/[0.1] dark:via-surface dark:to-surface p-5 shadow-[0_12px_32px_-14px_rgba(5,120,85,0.25)] dark:shadow-none transition-all hover:border-emerald-400 dark:hover:border-gold/60 hover:shadow-[0_18px_40px_-14px_rgba(5,120,85,0.35)] dark:hover:shadow-[0_15px_35px_-10px_rgba(34,211,238,0.3)]">
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-gold/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 dark:text-gold-light">
-                ⭐ أقرب {sessionWord === "محاضرة" ? "محاضرة" : "موعد"}
-              </span>
-              <p className="mt-2 text-base font-black text-zinc-900 dark:text-zinc-100">{upcoming[0].label}</p>
-              <div className="mt-3">
-                {(() => {
-                  const upOpensAt = upcoming[0].registrationOpensAt ? new Date(upcoming[0].registrationOpensAt) : null;
-                  const upClosesAt = upcoming[0].registrationClosesAt ? new Date(upcoming[0].registrationClosesAt) : null;
-                  const nowMs = now.getTime();
+          {upcoming[0] && (() => {
+            const firstReg = regBySession.get(upcoming[0].id);
+            return (
+              <Link href={`/sessions/${upcoming[0].id}`}
+                className={`block rounded-3xl border p-5 transition-all ${
+                  firstReg
+                    ? "border-emerald-500/40 bg-emerald-500/[0.06] hover:border-emerald-500/60"
+                    : "border-emerald-300/80 dark:border-gold/35 bg-gradient-to-b from-emerald-50 via-white to-white dark:from-gold/[0.1] dark:via-surface dark:to-surface shadow-[0_12px_32px_-14px_rgba(5,120,85,0.25)] dark:shadow-none hover:border-emerald-400 dark:hover:border-gold/60"
+                }`}>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-gold/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-700 dark:text-gold-light">
+                  {firstReg ? "✓ أنت مسجّل في أقرب موعد" : `⭐ أقرب ${sessionWord === "محاضرة" ? "محاضرة" : "موعد"}`}
+                </span>
+                <p className="mt-2 text-base font-black text-foreground">{upcoming[0].label}</p>
+                <div className="mt-3">
+                  {(() => {
+                    const upOpensAt = upcoming[0].registrationOpensAt ? new Date(upcoming[0].registrationOpensAt) : null;
+                    const upClosesAt = upcoming[0].registrationClosesAt ? new Date(upcoming[0].registrationClosesAt) : null;
+                    const nowMs = now.getTime();
 
-                  if (upcoming[0].decision.reason === "NOT_YET_OPEN" && upOpensAt && upOpensAt.getTime() > nowMs) {
-                    return <Countdown to={upOpensAt.toISOString()} prefix="التسجيل يُفتح بعد" tone="gold" variant="pill" />;
-                  }
-                  if (upClosesAt && upClosesAt.getTime() > nowMs) {
-                    return <Countdown to={upClosesAt.toISOString()} prefix="يقفل بعد" tone="success" autoUrgent={true} variant="pill" />;
-                  }
-                  return (
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 px-3 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      التسجيل متاح الآن
-                    </span>
-                  );
-                })()}
-              </div>
-              <p className="mt-4 inline-flex items-center gap-1 text-xs font-black text-emerald-700 dark:text-gold-light group-hover:underline">
-                احجز مقعدك الآن ←
-              </p>
-            </Link>
-          )}
+                    if (upcoming[0].decision.reason === "NOT_YET_OPEN" && upOpensAt && upOpensAt.getTime() > nowMs) {
+                      return <Countdown to={upOpensAt.toISOString()} prefix="التسجيل يُفتح بعد" tone="gold" variant="pill" />;
+                    }
+                    if (upClosesAt && upClosesAt.getTime() > nowMs) {
+                      return <Countdown to={upClosesAt.toISOString()} prefix="يقفل بعد" tone="success" autoUrgent={true} variant="pill" />;
+                    }
+                    return (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-300 dark:border-emerald-500/30 px-3 py-1 text-xs font-black text-emerald-700 dark:text-emerald-300">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        التسجيل متاح الآن
+                      </span>
+                    );
+                  })()}
+                </div>
+                <p className="mt-4 inline-flex items-center gap-1 text-xs font-black text-emerald-700 dark:text-gold-light">
+                  {firstReg ? "إدارة تسجيلك أو الإلغاء ←" : "احجز مقعدك الآن ←"}
+                </p>
+              </Link>
+            );
+          })()}
         </aside>
       </div>
     </>

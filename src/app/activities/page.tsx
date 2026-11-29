@@ -14,7 +14,7 @@ import { resolveImageSrc } from "@/lib/links";
 import { SmartImg } from "@/components/platform/smart-img";
 import { formatCairoDate } from "@/lib/dates";
 
-import { getCachedPublishedActivities, getCachedPrograms } from "@/lib/cache/data-cache";
+import { getCachedPublishedActivities } from "@/lib/cache/data-cache";
 
 export const dynamic = "force-dynamic";
 
@@ -100,7 +100,7 @@ function classifyActivity(a: ActivityWithSessions, now: Date): "OPEN" | "UPCOMIN
 export default async function ActivitiesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ type?: string; program?: string }> | { type?: string; program?: string };
+  searchParams?: Promise<{ type?: string }> | { type?: string };
 }) {
   const sp = (searchParams ? await Promise.resolve(searchParams) : {}) || {};
   const typeFilter: TypeFilter = (["COURSE", "WORKSHOP", "EVENT"] as const).includes(sp.type as "COURSE")
@@ -109,18 +109,11 @@ export default async function ActivitiesPage({
 
   // الأنشطة المنشورة + جلساتها (المحاضرات/مواعيد الورش)
   let activities: any[] = [];
-  let programs: any[] = [];
 
   try {
-    const [allActivities, allPrograms] = await Promise.all([
-      getCachedPublishedActivities(),
-      getCachedPrograms(),
-    ]);
-
-    programs = allPrograms;
+    const allActivities = await getCachedPublishedActivities();
     activities = allActivities.filter((a) => {
       if (typeFilter !== "ALL" && a.type !== typeFilter) return false;
-      if (sp.program && a.programId !== sp.program) return false;
       return true;
     });
   } catch (err) {
@@ -157,13 +150,7 @@ export default async function ActivitiesPage({
     ...ACTIVITY_TYPES.map((t) => ({ key: t.value as TypeFilter, label: t.plural })),
   ];
 
-  const qs = (t: TypeFilter, program?: string) => {
-    const params = new URLSearchParams();
-    if (t !== "ALL") params.set("type", t);
-    if (program) params.set("program", program);
-    const s = params.toString();
-    return s ? `/activities?${s}` : "/activities";
-  };
+  const qs = (t: TypeFilter) => (t !== "ALL" ? `/activities?type=${t}` : "/activities");
 
   const user = await getCurrentUser();
   if (!user) {
@@ -174,6 +161,21 @@ export default async function ActivitiesPage({
     redirect("/login?returnTo=/activities");
   }
   const isStudent = user.role === "STUDENT" || Boolean(user.profile);
+
+  const allSessionIds = (activities as ActivityWithSessions[]).flatMap((a) => a.sessions.map((s) => s.id));
+  const myActiveRegs =
+    allSessionIds.length > 0
+      ? await db.registration.findMany({
+          where: { userId: user.id, sessionId: { in: allSessionIds }, status: { not: "CANCELLED" } },
+          select: { sessionId: true, status: true },
+        })
+      : [];
+  const regSessionSet = new Set(myActiveRegs.map((r) => r.sessionId));
+  const registeredActivityIds = new Set(
+    (activities as ActivityWithSessions[])
+      .filter((a) => a.sessions.some((s) => regSessionSet.has(s.id)))
+      .map((a) => a.id)
+  );
 
   let shellUser: {
     name: string;
@@ -208,42 +210,13 @@ export default async function ActivitiesPage({
 
   const activitiesContent = (
     <>
-      {/* ── البرامج ── */}
-      <section aria-label="البرامج">
-        <h2 className="mb-3 text-base font-extrabold text-gold-deep dark:text-gold-light">البرامج</h2>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          <Link href={qs(typeFilter)}
-            className={`flex items-center gap-2.5 rounded-2xl border p-3.5 transition-colors ${
-              !sp.program ? "border-gold/40 bg-gold/[0.10]" : "border-border bg-card hover:border-gold/30 shadow-xs"
-            }`}>
-            <span className="text-xl leading-none">✨</span>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-extrabold text-foreground">كل البرامج</p>
-              <p className="text-[10px] text-muted-foreground">{activities.length} نشاطًا</p>
-            </div>
-          </Link>
-          {programs.map((p) => (
-            <Link key={p.id} href={qs(typeFilter, p.id)}
-              className={`flex items-center gap-2.5 rounded-2xl border p-3.5 transition-colors ${
-                sp.program === p.id ? "border-gold/40 bg-gold/[0.10]" : "border-border bg-card hover:border-gold/30 shadow-xs"
-              }`}>
-              <span className="text-xl leading-none">{p.icon}</span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-extrabold text-foreground">{p.name}</p>
-                <p className="text-[10px] text-muted-foreground">{p._count.activities} نشاطًا</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── فلاتر النوع ── */}
-      <div className="mt-6 flex flex-wrap items-center gap-2" role="tablist" aria-label="نوع النشاط">
+      {/* ── فلاتر النوع (الورش / الكورسات / الفعاليات) ── */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="نوع النشاط">
         {TABS.map((t) => (
-          <Link key={t.key} href={qs(t.key, sp.program)} role="tab" aria-selected={typeFilter === t.key}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-4 text-xs font-extrabold transition-colors ${
+          <Link key={t.key} href={qs(t.key)} role="tab" aria-selected={typeFilter === t.key}
+            className={`inline-flex h-10 shrink-0 whitespace-nowrap items-center gap-1.5 rounded-xl px-4 text-xs font-extrabold transition-colors ${
               typeFilter === t.key
-                ? "border border-gold/45 bg-gold/[0.14] text-gold-deep dark:text-gold-light"
+                ? "border border-gold/45 bg-gold/[0.14] text-gold-deep dark:text-gold-light shadow-2xs"
                 : "border border-border bg-card text-muted-foreground hover:border-gold/35 hover:text-gold-deep dark:hover:text-zinc-200"
             }`}>
             {t.key !== "ALL" && ACTIVITY_TYPE_ICONS[t.key]} {t.label}
@@ -261,10 +234,10 @@ export default async function ActivitiesPage({
 
       {/* ── التسجيل مفتوح الآن ── */}
       {openNow.length > 0 && (
-        <section className="mt-8" aria-label="التسجيل مفتوح الآن">
+        <section className="mt-6" aria-label="التسجيل مفتوح الآن">
           <h2 className="mb-3 text-base font-extrabold text-emerald-700 dark:text-emerald-400">🔥 التسجيل مفتوح الآن — لا تفوّتها</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {openNow.map((a) => <ActivityCard key={a.id} a={a} state="OPEN" now={now} />)}
+            {openNow.map((a) => <ActivityCard key={a.id} a={a} state="OPEN" now={now} isRegistered={registeredActivityIds.has(a.id)} />)}
           </div>
         </section>
       )}
@@ -274,7 +247,7 @@ export default async function ActivitiesPage({
         <section className="mt-8" aria-label="أنشطة قادمة">
           <h2 className="mb-3 text-base font-extrabold text-gold-deep dark:text-gold-light">⏳ قادم قريبًا</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((a) => <ActivityCard key={a.id} a={a} state="UPCOMING" now={now} />)}
+            {upcoming.map((a) => <ActivityCard key={a.id} a={a} state="UPCOMING" now={now} isRegistered={registeredActivityIds.has(a.id)} />)}
           </div>
         </section>
       )}
@@ -284,7 +257,7 @@ export default async function ActivitiesPage({
         <section className="mt-8" aria-label="أنشطة منتهية">
           <h2 className="mb-3 text-base font-extrabold text-foreground">📚 من الأرشيف — فاتتك؟</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {past.map((a) => <ActivityCard key={a.id} a={a} state="PAST" now={now} />)}
+            {past.map((a) => <ActivityCard key={a.id} a={a} state="PAST" now={now} isRegistered={registeredActivityIds.has(a.id)} />)}
           </div>
         </section>
       )}
@@ -301,12 +274,12 @@ export default async function ActivitiesPage({
         openTaskCount={openTaskCount}
         pendingCount={pendingCount}
       >
-        <div className="mb-6">
+        <div className="mb-5">
           <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            <span className="text-gold-gradient">اكتشف الأنشطة والبرامج</span>
+            <span className="text-gold-gradient">الورش والكورسات والأنشطة</span>
           </h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground font-medium">
-            تصفح الكورسات وورش العمل والفعاليات المتاحة وسجّل مقعدك فورًا.
+          <p className="mt-1.5 text-sm leading-6 text-muted-foreground font-medium">
+            تصفح الورش والكورسات ومحاضراتها المتاحة وسجّل مقعدك فورًا.
           </p>
         </div>
         {activitiesContent}
@@ -315,13 +288,23 @@ export default async function ActivitiesPage({
   }
 
   return (
-    <SitePageShell title="الأنشطة والبرامج">
+    <SitePageShell title="الورش والكورسات والأنشطة">
       {activitiesContent}
     </SitePageShell>
   );
 }
 
-function ActivityCard({ a, state, now }: { a: Card; state: "OPEN" | "UPCOMING" | "PAST"; now: Date }) {
+function ActivityCard({
+  a,
+  state,
+  now,
+  isRegistered,
+}: {
+  a: Card;
+  state: "OPEN" | "UPCOMING" | "PAST";
+  now: Date;
+  isRegistered?: boolean;
+}) {
   const s = a.focusSession;
   const registered = s?.registeredCount ?? s?.registrations?.length ?? 0;
   const seats = s?.seats ?? 0;
@@ -395,14 +378,19 @@ function ActivityCard({ a, state, now }: { a: Card; state: "OPEN" | "UPCOMING" |
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
 
-        {/* الشارات العلوية: النوع والبرنامج */}
+        {/* الشارات العلوية: النوع + عدد المحاضرات + حالة تسجيل الطالب */}
         <div className="absolute start-3 top-3 flex flex-wrap gap-1.5 z-10">
           <span className="rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-extrabold text-gold-light backdrop-blur border border-white/10">
             {ACTIVITY_TYPE_ICONS[a.type]} {ACTIVITY_TYPE_LABELS[a.type]}
           </span>
-          {a.program && (
-            <span className="rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-zinc-200 backdrop-blur border border-white/10">
-              {a.program.icon} {a.program.name}
+          {a.sessions.length > 1 && (
+            <span className="rounded-full bg-black/65 px-2.5 py-1 text-[10px] font-bold text-zinc-100 backdrop-blur border border-white/10">
+              {a.sessions.length} {a.type === "COURSE" ? "محاضرات" : "مواعيد"}
+            </span>
+          )}
+          {isRegistered && (
+            <span className="rounded-full bg-emerald-600/95 px-2.5 py-1 text-[10px] font-black text-white backdrop-blur border border-emerald-300/40 shadow-sm">
+              ✓ مسجّل
             </span>
           )}
         </div>

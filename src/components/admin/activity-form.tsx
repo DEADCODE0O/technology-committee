@@ -35,10 +35,9 @@ export type ActivityFormValues = {
 
 export function ActivityForm({
   initial,
-  programs,
 }: {
   initial?: ActivityFormValues;
-  programs: { id: string; name: string; icon: string }[];
+  programs?: { id: string; name: string; icon: string }[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -103,40 +102,25 @@ export function ActivityForm({
 
   return (
     <div className="space-y-5 rounded-3xl border border-border bg-surface p-5 sm:p-6">
-      {/* النوع + البرنامج */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-2">
-          <Label className="text-sm font-bold text-foreground/90">نوع النشاط</Label>
-          <div className="grid grid-cols-3 gap-2">
-            {ACTIVITY_TYPES.map((t) => (
-              <button
-                key={t.value}
-                type="button"
-                onClick={() => setV((p) => ({ ...p, type: t.value }))}
-                className={`flex h-16 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-extrabold transition-colors ${
-                  v.type === t.value
-                    ? "border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
-                    : "border-border bg-muted/40 text-muted-foreground hover:border-gold/25"
-                }`}
-              >
-                <span className="text-lg leading-none">{t.icon}</span>
-                {t.label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-2">
-          <Label className="text-sm font-bold text-foreground/90">البرنامج (اختياري)</Label>
-          <Select value={v.programId || "NONE"} onValueChange={(val) => setV((p) => ({ ...p, programId: val === "NONE" ? "" : val }))}>
-            <SelectTrigger dir="rtl" className="h-11 w-full"><SelectValue placeholder="بدون برنامج — نشاط مستقل" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="NONE">بدون برنامج — نشاط مستقل</SelectItem>
-              {programs.map((p) => (
-                <SelectItem key={p.id} value={p.id}>{p.icon} {p.name}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <p className="text-[11px] leading-5 text-muted-foreground">يمكن ربط النشاط ببرنامج لاحقًا أو تركه مستقلًا</p>
+      {/* نوع النشاط */}
+      <div className="space-y-2">
+        <Label className="text-sm font-bold text-foreground/90">نوع النشاط</Label>
+        <div className="grid grid-cols-3 gap-2.5">
+          {ACTIVITY_TYPES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => setV((p) => ({ ...p, type: t.value }))}
+              className={`flex h-16 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-extrabold transition-colors cursor-pointer ${
+                v.type === t.value
+                  ? "border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
+                  : "border-border bg-muted/40 text-muted-foreground hover:border-gold/25"
+              }`}
+            >
+              <span className="text-lg leading-none">{t.icon}</span>
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 

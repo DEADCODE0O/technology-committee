@@ -34,9 +34,7 @@ export default async function AdminActivityDetailPage({
   const activity = await db.activity.findUnique({
     where: { id },
     include: {
-      program: { select: { id: true, name: true, icon: true } },
       formFields: { orderBy: { order: "asc" } },
-      runs: { orderBy: { order: "asc" } },
       sessions: {
         orderBy: { startsAt: "asc" },
         include: {
@@ -62,12 +60,6 @@ export default async function AdminActivityDetailPage({
     },
   });
   if (!activity) notFound();
-
-  const programs = await db.program.findMany({
-    where: { status: "ACTIVE" },
-    orderBy: { order: "asc" },
-    select: { id: true, name: true, icon: true },
-  });
 
   const now = new Date();
   const sessionWord = ACTIVITY_TYPE_SESSION_WORD[activity.type] ?? "جلسة";
@@ -120,27 +112,6 @@ export default async function AdminActivityDetailPage({
       reportStatus: s.document?.reportStatus ?? "PENDING",
     };
   });
-
-  // بيانات التنفيذات/الدفعات
-  const runs: AdminRun[] = (activity.runs ?? []).map((r) => ({
-    id: r.id,
-    title: r.title,
-    description: r.description,
-    order: r.order,
-    seats: r.seats,
-    registrationOpensAt: r.registrationOpensAt ? r.registrationOpensAt.toISOString() : null,
-    registrationClosesAt: r.registrationClosesAt ? r.registrationClosesAt.toISOString() : null,
-    closingMode: r.closingMode,
-    registrationOpen: r.registrationOpen,
-    allowGuests: r.allowGuests,
-    sessions: activity.sessions
-      .filter((s) => s.runId === r.id)
-      .map((s) => ({ id: s.id, title: s.title, startsAt: s.startsAt.toISOString(), runId: s.runId, registeredCount: s.registrations.length })),
-  }));
-  const unlinkedSessions = activity.sessions
-    .filter((s) => !s.runId)
-    .map((s) => ({ id: s.id, title: s.title, startsAt: s.startsAt.toISOString(), runId: null as string | null, registeredCount: s.registrations.length }));
-  const runWord = isCourse ? "دفعة" : "تنفيذ";
 
   const openCount = sessions.filter((s) =>
     decideRegistration({
@@ -215,9 +186,9 @@ export default async function AdminActivityDetailPage({
             )}
           </div>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span>{ACTIVITY_TYPE_LABELS[activity.type]}{activity.program ? ` · ${activity.program.icon} ${activity.program.name}` : " · مستقل"}</span>
+            <span>{ACTIVITY_TYPE_LABELS[activity.type]}</span>
             <span>{sessions.length} {isCourse ? "محاضرات" : "مواعيد"}</span>
-            <span className={openCount > 0 ? "text-emerald-400/80" : "text-muted-foreground"}>
+            <span className={openCount > 0 ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-muted-foreground"}>
               {openCount > 0 ? `${openCount} مفتوحة للتسجيل` : "لا يوجد تسجيل مفتوح"}
             </span>
             <span>{totalRegistered} تسجيلًا إجمالًا</span>
@@ -247,16 +218,6 @@ export default async function AdminActivityDetailPage({
       </nav>
 
       {/* المحتوى */}
-      {activeTab === "runs" && (
-        <RunManager
-          activityId={activity.id}
-          runs={runs}
-          unlinkedSessions={unlinkedSessions}
-          activityWord={runWord}
-          canManage={canManage}
-        />
-      )}
-
       {activeTab === "sessions" && (
         canManage ? (
           <SessionManager
@@ -310,7 +271,6 @@ export default async function AdminActivityDetailPage({
           <div className="min-w-0">
             <h2 className="mb-3 text-base font-extrabold text-foreground">بيانات النشاط</h2>
             <ActivityForm
-              programs={programs}
               initial={{
                 id: activity.id,
                 type: activity.type,
@@ -322,6 +282,8 @@ export default async function AdminActivityDetailPage({
                 presenter: activity.presenter ?? "",
                 level: activity.level ?? "",
                 publish: activity.publish,
+                whatsappUrl: activity.whatsappUrl ?? "",
+                telegramUrl: activity.telegramUrl ?? "",
               }}
             />
           </div>
