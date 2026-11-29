@@ -1,0 +1,55 @@
+name: Build Android APKs (Student & Admin)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        app:
+          - name: student-app
+            dir: mobile/student-app
+            artifact: EndAndBeginning-Student-APK
+          - name: admin-app
+            dir: mobile/admin-app
+            artifact: EndAndBeginning-Admin-APK
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Install Capacitor dependencies & generate Android project
+        working-directory: ${{ matrix.app.dir }}
+        run: |
+          npm install --no-audit --no-fund
+          npx cap add android
+          # تفعيل إذن الكاميرا داخل Student App لمسح QR الحضور
+          if [ "${{ matrix.app.name }}" = "student-app" ]; then
+            sed -i 's/<\/manifest>/    <uses-permission android:name="android.permission.CAMERA" \/>\n<\/manifest>/' android/app/src/main/AndroidManifest.xml
+          fi
+          npx cap sync android
+
+      - name: Build Android APK
+        working-directory: ${{ matrix.app.dir }}/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload ready-to-install APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app.artifact }}
+          path: ${{ matrix.app.dir }}/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30

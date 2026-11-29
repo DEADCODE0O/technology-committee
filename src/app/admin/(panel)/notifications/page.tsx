@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { canUser, MODULES } from "@/lib/permissions";
 import { NotificationsPanel } from "@/components/admin/notifications-panel";
+import { PushBroadcastCard } from "@/components/admin/push-broadcast-card";
 import { parseTarget, describeTarget } from "@/lib/targeting";
 import { GRADE_LABELS, SECTION_LABELS, GENDER_LABELS } from "@/lib/constants";
 
@@ -12,7 +13,7 @@ export default async function AdminNotificationsPage() {
   const user = await requireAdmin();
   const canManage = canUser(user, MODULES.NOTIFICATIONS, "manage");
 
-  const [notifications, sessions, driveAssets] = await Promise.all([
+  const [notifications, sessions, driveAssets, pushSubscribersCount] = await Promise.all([
     db.notification.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
@@ -25,6 +26,7 @@ export default async function AdminNotificationsPage() {
       include: { activity: { select: { title: true, type: true } } },
     }),
     db.driveAsset.findMany({ orderBy: { createdAt: "desc" }, take: 20, select: { id: true, title: true, url: true } }),
+    db.pushSubscription.count(),
   ]);
 
   return (
@@ -39,6 +41,9 @@ export default async function AdminNotificationsPage() {
           <span className="font-bold text-foreground/80">تعديل</span> أي إشعار مرسل أو حذفه.
         </p>
       </div>
+
+      {/* إرسال إشعار فوري لهواتف الطلاب (Web Push + Mobile) */}
+      {canManage && <PushBroadcastCard subscribersCount={pushSubscribersCount} />}
 
       <NotificationsPanel
         canManage={canManage}

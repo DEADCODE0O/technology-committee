@@ -26,6 +26,12 @@ export const metadata: Metadata = {
     "تطوير المهارات",
     "منصة تعليمية",
   ],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "النهاية والبداية",
+  },
   icons: {
     icon: "/images/logo.png",
     apple: "/images/logo.png",

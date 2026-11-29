@@ -6,7 +6,7 @@
 //  2) تقرير الورشة والصور (التقاط كاميرا الموبايل + ضغط تلقائي + PDF + اعتماد)
 // ═══════════════════════════════════════════════════════════════
 
-import { useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -72,6 +72,10 @@ import {
   saveSessionDocumentOverrides,
 } from "@/actions/session-documents";
 import { A4PreviewModal } from "./a4-preview-modal";
+import {
+  loadSessionPhotosFromVault,
+  saveSessionPhotosToVault,
+} from "@/lib/documents/local-vault";
 
 interface SessionDocumentsPanelProps {
   source: SessionDocSourceData;
@@ -188,6 +192,38 @@ export function SessionDocumentsPanel({
   );
   const [reportImages, setReportImages] = useState<DocGalleryImage[]>(source.reportImages || []);
   const [reportStatus, setReportStatus] = useState<ReportStatus>(source.reportStatus);
+  const vaultLoadedRef = useRef(false);
+
+  // استدعاء الصور المحفوظة محليًا في خزنة الجهاز (أو المسترجعة من ملف باك أب الترم .zip) تلقائيًا
+  useEffect(() => {
+    let active = true;
+    loadSessionPhotosFromVault(source.sessionId)
+      .then((vaultImgs) => {
+        if (!active) return;
+        if (vaultImgs.length > 0) {
+          setReportImages((prev) => {
+            const existingIds = new Set(prev.map((x) => x.id));
+            const merged = [...prev];
+            for (const v of vaultImgs) {
+              if (!existingIds.has(v.id)) merged.push(v);
+            }
+            return merged;
+          });
+        }
+      })
+      .finally(() => {
+        vaultLoadedRef.current = true;
+      });
+    return () => {
+      active = false;
+    };
+  }, [source.sessionId]);
+
+  // مزامنة تلقائية للصور المحلية داخل خزنة الجهاز لتدخل تلقائيًا في باك أب الترم (.zip)
+  useEffect(() => {
+    if (!vaultLoadedRef.current) return;
+    saveSessionPhotosToVault(source.sessionId, reportImages).catch(() => {});
+  }, [source.sessionId, reportImages]);
 
   // ===== أقسام التخصيص القابلة للطي =====
   const [showRequestEditor, setShowRequestEditor] = useState(false);

@@ -7,6 +7,7 @@ import {
   TermPlannerWorkspace,
   type TermWithItems,
 } from "@/components/admin/term-planner-workspace";
+import { TermBackupVaultCard } from "@/components/admin/term-backup-vault-card";
 import {
   parseBlockedRanges,
   parseExcludedWeekdays,
@@ -96,6 +97,13 @@ export default async function AdminTermPlanPage() {
       </div>
 
       <TermPlannerWorkspace terms={payload} canManage={canManage} />
+
+      {/* خزنة الصور المحلية وباك أب الترم الكامل (.zip) */}
+      <TermBackupVaultCard
+        activeTermId={payload.find((t) => t.isActive)?.id ?? payload[0]?.id ?? null}
+        activeTermName={payload.find((t) => t.isActive)?.name ?? payload[0]?.name}
+        academicYear={payload.find((t) => t.isActive)?.academicYear ?? payload[0]?.academicYear}
+      />
     </div>
   );
 }

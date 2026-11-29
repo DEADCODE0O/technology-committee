@@ -1,0 +1,27 @@
+{
+  "name": "النهاية والبداية — منصة الورش والأنشطة",
+  "short_name": "النهاية والبداية",
+  "description": "منصة الورش التطبيقية والكورسات والمهام — تسجيل فوري ومتابعة المحاضرات والحضور.",
+  "dir": "rtl",
+  "lang": "ar",
+  "start_url": "/panel",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050a18",
+  "theme_color": "#050a18",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

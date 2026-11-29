@@ -16,6 +16,7 @@ import { GamificationSettings } from "@/components/admin/gamification-settings";
 import { AdminSectionTabs } from "@/components/admin/admin-section-tabs";
 import { SupabaseHealthCard } from "@/components/admin/supabase-health-card";
 import { AutomationMcpCard } from "@/components/admin/automation-mcp-card";
+import { TermBackupVaultCard } from "@/components/admin/term-backup-vault-card";
 import { getSupabaseHealthStats } from "@/lib/data-retention";
 import { getAutomationKeyMeta } from "@/lib/automation/api-auth";
 
@@ -64,6 +65,9 @@ export default async function AdminSettingsPage() {
         canManage={canManage}
         baseUrl={baseUrl}
       />
+
+      {/* خزنة الصور المحلية وباك أب الترم الكامل (.zip) */}
+      <TermBackupVaultCard />
 
       {/* إطارات الصور والقلوب */}
       <section className="rounded-3xl border border-border bg-card p-6">
