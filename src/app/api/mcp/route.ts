@@ -200,6 +200,20 @@ const MCP_TOOLS = [
       properties: {},
     },
   },
+  {
+    name: "send_push_notification",
+    description:
+      "Send a free instant push notification to subscribed student phones (Android APK / iPhone PWA / Web).",
+    inputSchema: {
+      type: "object",
+      required: ["title", "body"],
+      properties: {
+        title: { type: "string", description: "Short notification title." },
+        body: { type: "string", description: "Notification body message." },
+        url: { type: "string", description: "Optional in-app path to open (default '/activities')." },
+      },
+    },
+  },
 ] as const;
 
 interface JsonRpcRequest {
@@ -308,6 +322,15 @@ async function executeTool(
 
     case "get_platform_stats":
       return getPlatformStatsCore();
+
+    case "send_push_notification": {
+      const { sendPushBroadcast } = await import("@/lib/push/web-push-server");
+      return sendPushBroadcast({
+        title: String(args.title ?? ""),
+        body: String(args.body ?? ""),
+        url: args.url ? String(args.url) : "/activities",
+      });
+    }
 
     default:
       throw new Error(`Unknown MCP tool: ${name}`);

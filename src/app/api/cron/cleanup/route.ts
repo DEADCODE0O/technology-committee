@@ -35,8 +35,17 @@ async function handleCleanup(request: NextRequest) {
 
   const result = await runDataRetentionMaintenance();
 
+  let pushReminders = { sessionRemindersSent: 0, engagementSent: 0 };
+  try {
+    const { runAutomatedPushReminders } = await import("@/lib/push/web-push-server");
+    pushReminders = await runAutomatedPushReminders();
+  } catch (err) {
+    console.error("Automated push reminders error:", err);
+  }
+
   return NextResponse.json({
     ok: result.success,
     report: result,
+    pushReminders,
   });
 }

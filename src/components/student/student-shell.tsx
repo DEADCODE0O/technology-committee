@@ -16,6 +16,7 @@ import {
 import { logoutAction } from "@/actions/auth";
 import { AvatarWithFrame } from "@/components/ui/avatar-with-frame";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { PwaPushBanner } from "@/components/student/pwa-push-banner";
 
 // ═══════════════════════════════════════════════════════════════
 //  غلاف بوابة الطالب (v3 — شريط سفلي ثابت وسلس بـ 5 أزرار أساسية)
@@ -197,6 +198,7 @@ export function StudentShell({
             : "mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 sm:py-7 lg:px-8 lg:pb-8"
         }
       >
+        <PwaPushBanner />
         {children}
       </main>
 

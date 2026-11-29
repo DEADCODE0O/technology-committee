@@ -47,6 +47,7 @@
     "tool-results",
     "upload",
     "download",
-    "db"
+    "db",
+    "mobile"
   ]
 }
