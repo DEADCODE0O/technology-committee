@@ -2,6 +2,8 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { getSessionState } from "@/lib/activities";
 import { getStudentProgress } from "@/lib/progress";
+import { getStudentRank } from "@/lib/platform";
+import { getAccountFlair } from "@/lib/account-style";
 import { jsonOk, loadMobileAppConfig, requireMobileUser } from "@/lib/mobile-auth";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +13,7 @@ export async function GET(req: NextRequest) {
   if (auth.error) return auth.error;
   const user = auth.user;
 
-  const [config, progress, myRegs, publishedActivities, notifications, pendingTasksCount] =
+  const [config, progress, rank, myRegs, publishedActivities, notifications, pendingTasksCount, badges] =
     await Promise.all([
       loadMobileAppConfig(),
       getStudentProgress(user.id).catch(() => ({
@@ -26,6 +28,7 @@ export async function GET(req: NextRequest) {
         tasksCompleted: 0,
         questsCompleted: 0,
       })),
+      getStudentRank(user.id).catch(() => null),
       db.registration.findMany({
         where: { userId: user.id, status: { in: ["REGISTERED", "WAITLISTED"] } },
         orderBy: { session: { startsAt: "asc" } },
@@ -64,21 +67,22 @@ export async function GET(req: NextRequest) {
       db.notification.findMany({
         orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
         take: 8,
-        select: {
-          id: true,
-          type: true,
-          title: true,
-          body: true,
-          pinned: true,
-          createdAt: true,
-        },
+        select: { id: true, type: true, title: true, body: true, pinned: true, createdAt: true },
       }),
       db.taskAssignment.count({
         where: { userId: user.id, status: "ASSIGNED" },
       }),
+      db.studentBadge.findMany({
+        where: { userId: user.id },
+        include: { badge: true },
+        orderBy: { awardedAt: "desc" },
+        take: 20,
+      }),
     ]);
 
   const now = new Date();
+  const flair = getAccountFlair(progress.level);
+
   const upcomingRegistrations = myRegs
     .map((r) => {
       const state = getSessionState(r.session, now);
@@ -94,6 +98,7 @@ export async function GET(req: NextRequest) {
         activityId: r.session.activity.id,
         activityTitle: r.session.activity.title,
         activityType: r.session.activity.type,
+        image: r.session.activity.image,
         startsAt: r.session.startsAt.toISOString(),
         endsAt: r.session.endsAt?.toISOString() ?? null,
         location: r.session.location,
@@ -147,22 +152,36 @@ export async function GET(req: NextRequest) {
       id: user.id,
       email: user.email,
       fullName: user.profile?.fullName || user.displayName || user.email.split("@")[0],
+      username: user.username,
+      bio: user.bio,
+      avatarUrl: user.avatarUrl,
+      avatarFrameId: user.avatarFrameId,
       hasProfile: Boolean(user.profile),
       grade: user.profile?.grade ?? null,
       section: user.profile?.section ?? null,
       phone: user.profile?.phone ?? null,
       unexcusedAbsences: user.unexcusedAbsences,
       attendanceRestricted: user.attendanceRestricted,
+      rankTitle: flair.rankTitle,
+      rank,
     },
     stats: {
       xp: progress.xp,
       level: progress.level,
+      nextLevel: progress.nextLevel,
       progressToNext: progress.progressToNext,
+      streakWeeks: progress.streakWeeks,
       attendedCount: progress.attendedCount,
       tasksCompleted: progress.tasksCompleted,
       pendingTasksCount,
       activeRegistrationsCount: upcomingRegistrations.length,
     },
+    badges: badges.map((b) => ({
+      id: b.badge.id,
+      name: b.badge.name,
+      description: b.badge.description,
+      icon: b.badge.icon,
+    })),
     upcomingRegistrations,
     featuredActivities,
     notifications: notifications.map((n) => ({
