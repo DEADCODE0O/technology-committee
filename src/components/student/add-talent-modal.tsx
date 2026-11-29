@@ -96,17 +96,17 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="max-w-md rounded-3xl border border-white/10 bg-surface/95 p-6 backdrop-blur-xl sm:p-7">
+      <DialogContent className="max-w-md rounded-3xl border border-border bg-surface/95 p-6 backdrop-blur-xl sm:p-7">
         <DialogHeader className="text-start">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 text-gold">
               <Palette className="h-5 w-5" />
             </span>
             <div>
-              <DialogTitle className="text-lg font-extrabold text-zinc-100">
+              <DialogTitle className="text-lg font-extrabold text-foreground">
                 إضافة موهبة جديدة
               </DialogTitle>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-muted-foreground">
                 أبرز قدراتك ومهاراتك في ملفك الشخصي ({currentCount}/5 مواهب)
               </p>
             </div>
@@ -116,7 +116,7 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           {/* تصنيف الموهبة */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">تصنيف الموهبة</Label>
+            <Label className="text-xs font-bold text-foreground/80">تصنيف الموهبة</Label>
             <Select
               dir="rtl"
               value={category}
@@ -125,7 +125,7 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
                 setName("");
               }}
             >
-              <SelectTrigger className="h-11 rounded-xl bg-black/40 border-white/10">
+              <SelectTrigger className="h-11 rounded-xl bg-black/40 border-border">
                 <SelectValue placeholder="اختر مجال موهبتك" />
               </SelectTrigger>
               <SelectContent>
@@ -141,9 +141,9 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
           {/* قائمة المواهب ضمن التصنيف */}
           {category && category !== "OTHER" && options.length > 0 && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-300">الموهبة</Label>
+              <Label className="text-xs font-bold text-foreground/80">الموهبة</Label>
               <Select dir="rtl" value={name} onValueChange={setName}>
-                <SelectTrigger className="h-11 rounded-xl bg-black/40 border-white/10">
+                <SelectTrigger className="h-11 rounded-xl bg-black/40 border-border">
                   <SelectValue placeholder="اختر موهبتك المحددة" />
                 </SelectTrigger>
                 <SelectContent>
@@ -172,7 +172,7 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
 
           {/* نبذة عن موهبتك */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">
+            <Label className="text-xs font-bold text-foreground/80">
               نبذة مختصرة أو إنجازاتك في الموهبة (اختياري)
             </Label>
             <Textarea
@@ -180,13 +180,13 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
               onChange={(e) => setDescription(e.target.value)}
               placeholder="اكتب نبذة بسيطة عن خبرتك أو ما تفضله في هذه الموهبة..."
               rows={3}
-              className="resize-none rounded-xl bg-black/40 border-white/10 text-xs"
+              className="resize-none rounded-xl bg-black/40 border-border text-xs"
             />
           </div>
 
           {/* رابط أعمال أو بروفايل */}
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">
+            <Label className="text-xs font-bold text-foreground/80">
               رابط أعمال أو معرض (Portfolio / GitHub / Behance - اختياري)
             </Label>
             <Input
@@ -195,7 +195,7 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
               value={portfolioUrl}
               onChange={(e) => setPortfolioUrl(e.target.value)}
               placeholder="https://..."
-              className="h-11 rounded-xl bg-black/40 border-white/10 text-start font-mono text-xs"
+              className="h-11 rounded-xl bg-black/40 border-border text-start font-mono text-xs"
             />
           </div>
 
@@ -204,7 +204,7 @@ export function AddTalentModal({ currentCount }: { currentCount: number }) {
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
-              className="h-11 rounded-xl border-white/10 bg-white/[0.02] text-xs font-bold text-zinc-400"
+              className="h-11 rounded-xl border-border bg-muted/35 text-xs font-bold text-muted-foreground"
             >
               إلغاء
             </Button>

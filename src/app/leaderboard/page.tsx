@@ -171,7 +171,7 @@ export default async function LeaderboardPage({
                 <h3 className="mt-3 flex items-center justify-center">
                   <LeveledName name={first.fullName} level={first.level} size="xl" showLevelChip={false} truncate={false} />
                 </h3>
-                <p className="mt-1 flex items-center justify-center gap-1.5 text-xs font-bold text-zinc-400">
+                <p className="mt-1 flex items-center justify-center gap-1.5 text-xs font-bold text-muted-foreground">
                   <GraduationCap className="h-3.5 w-3.5 text-gold" />
                   {GRADE_LABELS[first.grade] ?? "—"} — {SECTION_LABELS[first.section] ?? "—"}
                 </p>
@@ -193,10 +193,10 @@ export default async function LeaderboardPage({
               {/* المركز الثاني */}
               <div className="flex flex-col items-center">
                 <div className="w-full rounded-3xl border border-zinc-500/40 bg-surface p-5 text-center shadow-lg">
-                  <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-700/30 text-zinc-300">
+                  <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-700/30 text-foreground/80">
                     <Medal className="h-6 w-6" />
                   </div>
-                  <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-extrabold text-zinc-300 border border-zinc-600/40">
+                  <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 text-[10px] font-extrabold text-foreground/80 border border-zinc-600/40">
                     🥈 المركز الثاني
                   </span>
                   <div className="my-3 flex justify-center">
@@ -212,8 +212,8 @@ export default async function LeaderboardPage({
                   <h3 className="flex items-center justify-center">
                     <LeveledName name={second.fullName} level={second.level} size="md" showLevelChip={false} />
                   </h3>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">{GRADE_LABELS[second.grade] ?? "—"}</p>
-                  <p className="mt-3 text-xl font-black text-zinc-200">{second.points} <span className="text-xs font-bold text-zinc-500">نقطة</span></p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{GRADE_LABELS[second.grade] ?? "—"}</p>
+                  <p className="mt-3 text-xl font-black text-foreground/90">{second.points} <span className="text-xs font-bold text-muted-foreground">نقطة</span></p>
                 </div>
               </div>
 
@@ -239,8 +239,8 @@ export default async function LeaderboardPage({
                   <h3 className="flex items-center justify-center">
                     <LeveledName name={first.fullName} level={first.level} size="lg" showLevelChip={false} />
                   </h3>
-                  <p className="mt-0.5 text-[11px] text-zinc-400">{GRADE_LABELS[first.grade] ?? "—"}</p>
-                  <p className="mt-3 text-2xl font-black text-gold-deep dark:text-gold-light">{first.points} <span className="text-xs font-bold text-zinc-400">نقطة</span></p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{GRADE_LABELS[first.grade] ?? "—"}</p>
+                  <p className="mt-3 text-2xl font-black text-gold-deep dark:text-gold-light">{first.points} <span className="text-xs font-bold text-muted-foreground">نقطة</span></p>
                 </div>
               </div>
             </div>
@@ -272,16 +272,16 @@ export default async function LeaderboardPage({
                     />
                   </div>
 
-                  <h3 className="text-lg font-black text-zinc-50 flex items-center justify-center gap-1.5">
+                  <h3 className="text-lg font-black text-foreground flex items-center justify-center gap-1.5">
                     <LeveledName name={first.fullName} level={first.level} size="md" showLevelChip={false} />
                   </h3>
-                  <p className="mt-0.5 text-xs text-zinc-400">
+                  <p className="mt-0.5 text-xs text-muted-foreground">
                     {GRADE_LABELS[first.grade] ?? "—"} — {SECTION_LABELS[first.section] ?? "—"}
                   </p>
 
                   <div className="mt-3 inline-flex items-center gap-2 rounded-2xl bg-gold/15 border border-gold/40 px-5 py-2">
                     <span className="text-2xl font-black text-gold-light">{first.points}</span>
-                    <span className="text-xs font-bold text-zinc-400">نقطة تميز</span>
+                    <span className="text-xs font-bold text-muted-foreground">نقطة تميز</span>
                   </div>
                 </div>
 
@@ -290,10 +290,10 @@ export default async function LeaderboardPage({
                   {/* 🥈 المركز الثاني */}
                   <div className="rounded-2xl border border-zinc-500/40 bg-surface/90 p-3.5 text-center shadow-md">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="rounded-full bg-zinc-800/80 px-2 py-0.5 text-[10px] font-extrabold text-zinc-300 border border-zinc-600/40">
+                      <span className="rounded-full bg-zinc-800/80 px-2 py-0.5 text-[10px] font-extrabold text-foreground/80 border border-zinc-600/40">
                         🥈 المركز الثاني
                       </span>
-                      <span className="text-sm font-black text-zinc-400">#2</span>
+                      <span className="text-sm font-black text-muted-foreground">#2</span>
                     </div>
 
                     <div className="my-2 flex justify-center">
@@ -310,11 +310,11 @@ export default async function LeaderboardPage({
                     <h3 className="text-xs font-bold truncate text-foreground">
                       {second.fullName}
                     </h3>
-                    <p className="text-[10px] text-zinc-500 truncate mt-0.5">
+                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                       {GRADE_LABELS[second.grade] ?? "—"}
                     </p>
-                    <p className="mt-2 text-sm font-black text-zinc-200">
-                      {second.points} <span className="text-[10px] text-zinc-500">نقطة</span>
+                    <p className="mt-2 text-sm font-black text-foreground/90">
+                      {second.points} <span className="text-[10px] text-muted-foreground">نقطة</span>
                     </p>
                   </div>
 
@@ -341,11 +341,11 @@ export default async function LeaderboardPage({
                     <h3 className="text-xs font-bold truncate text-foreground">
                       {third.fullName}
                     </h3>
-                    <p className="text-[10px] text-zinc-500 truncate mt-0.5">
+                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">
                       {GRADE_LABELS[third.grade] ?? "—"}
                     </p>
                     <p className="mt-2 text-sm font-black text-amber-400">
-                      {third.points} <span className="text-[10px] text-zinc-500">نقطة</span>
+                      {third.points} <span className="text-[10px] text-muted-foreground">نقطة</span>
                     </p>
                   </div>
                 </div>
@@ -356,10 +356,10 @@ export default async function LeaderboardPage({
               {/* 🥈 المركز الثاني (يسار الأول أولمبياً) */}
               <div className="flex flex-col items-center">
                 <div className="w-full rounded-2xl sm:rounded-3xl border border-zinc-500/40 bg-surface/90 p-3 sm:p-5 text-center shadow-lg transition-transform hover:-translate-y-1">
-                  <div className="mx-auto mb-1.5 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-zinc-700/30 text-zinc-300">
+                  <div className="mx-auto mb-1.5 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-zinc-700/30 text-foreground/80">
                     <Medal className="h-5 w-5 sm:h-6 sm:w-6" />
                   </div>
-                  <span className="rounded-full bg-zinc-800/80 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold text-zinc-300 border border-zinc-600/40">
+                  <span className="rounded-full bg-zinc-800/80 px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold text-foreground/80 border border-zinc-600/40">
                     المركز الثاني
                   </span>
                   <div className="my-2 sm:my-3 flex justify-center">
@@ -375,16 +375,16 @@ export default async function LeaderboardPage({
                   <h3 className="flex items-center justify-center">
                     <LeveledName name={second.fullName} level={second.level} size="sm" showLevelChip={false} />
                   </h3>
-                  <p className="hidden sm:block mt-0.5 text-[11px] text-zinc-500">
+                  <p className="hidden sm:block mt-0.5 text-[11px] text-muted-foreground">
                     {GRADE_LABELS[second.grade] ?? "—"} — {SECTION_LABELS[second.section] ?? "—"}
                   </p>
-                  <p className="mt-2 text-sm sm:text-lg font-black text-zinc-200">
-                    {second.points} <span className="text-[10px] sm:text-xs font-bold text-zinc-500">نقطة</span>
+                  <p className="mt-2 text-sm sm:text-lg font-black text-foreground/90">
+                    {second.points} <span className="text-[10px] sm:text-xs font-bold text-muted-foreground">نقطة</span>
                   </p>
                 </div>
                 {/* منصة الارتفاع */}
                 <div className="h-16 sm:h-24 w-full rounded-b-2xl border-x border-b border-zinc-500/30 bg-gradient-to-b from-zinc-800/50 to-zinc-900/80 flex items-center justify-center">
-                  <span className="text-xl sm:text-2xl font-black text-zinc-400">#2</span>
+                  <span className="text-xl sm:text-2xl font-black text-muted-foreground">#2</span>
                 </div>
               </div>
 
@@ -407,14 +407,14 @@ export default async function LeaderboardPage({
                       showLevel
                     />
                   </div>
-                  <h3 className="truncate text-sm sm:text-lg font-black text-zinc-50 flex items-center justify-center gap-1.5">
+                  <h3 className="truncate text-sm sm:text-lg font-black text-foreground flex items-center justify-center gap-1.5">
                     <span>{first.fullName}</span>
                   </h3>
-                  <p className="hidden sm:block mt-0.5 text-[11px] text-zinc-400">
+                  <p className="hidden sm:block mt-0.5 text-[11px] text-muted-foreground">
                     {GRADE_LABELS[first.grade] ?? "—"} — {SECTION_LABELS[first.section] ?? "—"}
                   </p>
                   <p className="mt-2 text-base sm:text-2xl font-black text-gold-deep dark:text-gold-light">
-                    {first.points} <span className="text-[10px] sm:text-xs font-bold text-zinc-400">نقطة</span>
+                    {first.points} <span className="text-[10px] sm:text-xs font-bold text-muted-foreground">نقطة</span>
                   </p>
                 </div>
                 {/* منصة الارتفاع الأكثر علواً */}
@@ -446,11 +446,11 @@ export default async function LeaderboardPage({
                   <h3 className="flex items-center justify-center">
                     <LeveledName name={third.fullName} level={third.level} size="sm" showLevelChip={false} />
                   </h3>
-                  <p className="hidden sm:block mt-0.5 text-[11px] text-zinc-500">
+                  <p className="hidden sm:block mt-0.5 text-[11px] text-muted-foreground">
                     {GRADE_LABELS[third.grade] ?? "—"} — {SECTION_LABELS[third.section] ?? "—"}
                   </p>
                   <p className="mt-2 text-sm sm:text-lg font-black text-amber-400">
-                    {third.points} <span className="text-[10px] sm:text-xs font-bold text-zinc-500">نقطة</span>
+                    {third.points} <span className="text-[10px] sm:text-xs font-bold text-muted-foreground">نقطة</span>
                   </p>
                 </div>
                 {/* منصة الارتفاع */}
@@ -467,10 +467,10 @@ export default async function LeaderboardPage({
               ═══════════════════════════════════════════════════════════════ */}
           {remainingRows.length > 0 && (
             <div className="mt-8 space-y-2.5">
-              <h3 className="text-sm font-extrabold text-zinc-400 px-2 mb-3">
+              <h3 className="text-sm font-extrabold text-muted-foreground px-2 mb-3">
                 بقية قائمة النخبة (المراكز التالية)
               </h3>
-              <ol className="overflow-hidden rounded-3xl border border-white/[0.08] divide-y divide-white/[0.04]">
+              <ol className="overflow-hidden rounded-3xl border border-border divide-y divide-white/[0.04]">
                 {remainingRows.map((r, i) => {
                   const rank = i + 4;
                   const isTopTen = rank <= 10;
@@ -486,7 +486,7 @@ export default async function LeaderboardPage({
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs sm:text-sm font-black ${
                           isTopTen
                             ? "bg-gold/[0.14] text-gold-deep dark:text-gold-light border border-gold/30"
-                            : "bg-white/[0.04] text-zinc-400 border border-white/[0.06]"
+                            : "bg-muted/35 text-muted-foreground border border-border"
                         }`}
                       >
                         #{rank}
@@ -513,7 +513,7 @@ export default async function LeaderboardPage({
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[10px] sm:text-xs text-zinc-500">
+                        <p className="mt-0.5 text-[10px] sm:text-xs text-muted-foreground">
                           {GRADE_LABELS[r.grade] ?? "—"} — {SECTION_LABELS[r.section] ?? "—"}
                         </p>
                       </div>
@@ -523,7 +523,7 @@ export default async function LeaderboardPage({
                         <span className="text-sm sm:text-base font-black text-gold-deep dark:text-gold-light">
                           {r.points}
                         </span>
-                        <span className="ms-1 text-[10px] font-bold text-zinc-500">نقطة</span>
+                        <span className="ms-1 text-[10px] font-bold text-muted-foreground">نقطة</span>
                       </div>
                     </li>
                   );
@@ -532,7 +532,7 @@ export default async function LeaderboardPage({
             </div>
           )}
 
-          <p className="mt-6 text-center text-xs text-zinc-500 leading-6">
+          <p className="mt-6 text-center text-xs text-muted-foreground leading-6">
             ✨ يتم تحديث الترتيب لحظياً مع كل نقطة مكتسبة — الترتيب التاريخي محفوظ لكل موسم، وفرصتك للصعود مستمرة!
           </p>
         </>
@@ -543,11 +543,11 @@ export default async function LeaderboardPage({
         <section className="mt-14" aria-labelledby="teams-rank">
           <h2
             id="teams-rank"
-            className="mb-4 flex items-center justify-center gap-2 text-base font-extrabold text-zinc-200"
+            className="mb-4 flex items-center justify-center gap-2 text-base font-extrabold text-foreground/90"
           >
             <Swords className="h-5 w-5 text-gold" /> ترتيب الفرق التنافسية
           </h2>
-          <ol className="overflow-hidden rounded-3xl border border-white/[0.08] divide-y divide-white/[0.04]">
+          <ol className="overflow-hidden rounded-3xl border border-border divide-y divide-white/[0.04]">
             {rankedTeams.map((t, i) => (
               <li
                 key={t.name}
@@ -559,19 +559,19 @@ export default async function LeaderboardPage({
                   className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs sm:text-sm font-black ${
                     i < 3
                       ? "bg-gold/[0.14] text-gold-light border border-gold/30"
-                      : "bg-white/[0.04] text-zinc-400"
+                      : "bg-muted/35 text-muted-foreground"
                   }`}
                 >
                   #{i + 1}
                 </span>
                 <span className="text-2xl" aria-hidden="true">{t.icon}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs sm:text-sm font-extrabold text-zinc-100">{t.name}</p>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">{t.members} عضو نشط</p>
+                  <p className="truncate text-xs sm:text-sm font-extrabold text-foreground">{t.name}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{t.members} عضو نشط</p>
                 </div>
                 <div className="shrink-0 text-end">
                   <span className="text-sm sm:text-base font-black text-gold-light">{t.points}</span>
-                  <span className="ms-1 text-[10px] font-bold text-zinc-500">نقطة</span>
+                  <span className="ms-1 text-[10px] font-bold text-muted-foreground">نقطة</span>
                 </div>
               </li>
             ))}

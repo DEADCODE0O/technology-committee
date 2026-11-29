@@ -30,7 +30,7 @@ export function ChangePasswordForm({ hasPassword = true }: { hasPassword?: boole
     <div className="space-y-4">
       {hasPassword ? (
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">كلمة السر الحالية</Label>
+          <Label className="text-sm font-bold text-foreground/90">كلمة السر الحالية</Label>
           <Input dir="ltr" type="password" value={current} onChange={(e) => setCurrent(e.target.value)} className="h-11 rounded-xl" autoComplete="current-password" />
         </div>
       ) : (
@@ -40,11 +40,11 @@ export function ChangePasswordForm({ hasPassword = true }: { hasPassword?: boole
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">الجديدة</Label>
+          <Label className="text-sm font-bold text-foreground/90">الجديدة</Label>
           <Input dir="ltr" type="password" value={next} onChange={(e) => setNext(e.target.value)} className="h-11 rounded-xl" autoComplete="new-password" />
         </div>
         <div className="space-y-2">
-          <Label className="text-sm font-bold text-zinc-200">تأكيد الجديدة</Label>
+          <Label className="text-sm font-bold text-foreground/90">تأكيد الجديدة</Label>
           <Input dir="ltr" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} className="h-11 rounded-xl" autoComplete="new-password" />
         </div>
       </div>

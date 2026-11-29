@@ -7,13 +7,15 @@
 //  + منح/عكس نقاط الحضور تلقائيًا (مرة واحدة لكل جلسة)
 // ═══════════════════════════════════════════════════════════════
 
+import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
 import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { db } from "@/lib/db";
-import { requireActionUser, requireStudentAction } from "@/lib/auth";
+import { getCurrentUser, requireActionUser, requireStudentAction } from "@/lib/auth";
 import { logAudit } from "@/lib/platform";
 import { MODULES } from "@/lib/permissions";
 import { getSessionState } from "@/lib/activities";
+import { normalizePhone } from "@/lib/validation";
 
 // منح نقاط حضور إن كانت القاعدة مفعّلة ولم تُمنح من قبل (مرة واحدة لكل جلسة)
 async function awardAttendancePoints(sessionId: string, userId: string, adminId: string): Promise<string | null> {
@@ -161,9 +163,9 @@ export async function setAttendance(
     if (!reg) return { ok: false, error: "التسجيل غير موجود" };
     if (reg.status !== "REGISTERED") return { ok: false, error: "الحضور يُسجل للمسجلين فقط (وليس قائمة الانتظار أو الملغيين)" };
 
-    // الحضور يُسجل أثناء الجلسة أو بعد انتهائها (وليس قبل بدايتها)
-    if (getSessionState(reg.session) === "UPCOMING") {
-      return { ok: false, error: "الحضور يُسجل أثناء الجلسة أو بعد انتهائها — الجلسة لم تبدأ بعد" };
+    // الحضور يُسجل عند فتح التحضير في القاعة أو أثناء/بعد الجلسة
+    if (!reg.session.checkinOpen && getSessionState(reg.session) === "UPCOMING") {
+      return { ok: false, error: "افتح التحضير بالـ QR أولًا أو انتظر بدء الجلسة" };
     }
 
     const existing = reg.attendance.find((a) => a.sessionId === reg.sessionId) ?? null;
@@ -237,7 +239,7 @@ export async function markAllPresent(sessionId: string): Promise<{ ok: boolean; 
     const admin = await requireActionUser(MODULES.ATTENDANCE, "manage");
     const session = await db.session.findUnique({ where: { id: sessionId }, include: { activity: true } });
     if (!session) return { ok: false, error: "الجلسة غير موجودة" };
-    if (getSessionState(session) === "UPCOMING") return { ok: false, error: "الجلسة لم تبدأ بعد" };
+    if (!session.checkinOpen && getSessionState(session) === "UPCOMING") return { ok: false, error: "افتح التحضير أولًا أو انتظر بدء الجلسة" };
 
     const regs = await db.registration.findMany({
       where: { sessionId, status: "REGISTERED" },
@@ -286,7 +288,7 @@ export async function markRestAbsent(sessionId: string): Promise<{ ok: boolean; 
     const admin = await requireActionUser(MODULES.ATTENDANCE, "manage");
     const session = await db.session.findUnique({ where: { id: sessionId }, include: { activity: true } });
     if (!session) return { ok: false, error: "الجلسة غير موجودة" };
-    if (getSessionState(session) === "UPCOMING") return { ok: false, error: "الجلسة لم تبدأ بعد" };
+    if (!session.checkinOpen && getSessionState(session) === "UPCOMING") return { ok: false, error: "افتح التحضير أولًا أو انتظر بدء الجلسة" };
 
     const regs = await db.registration.findMany({
       where: { sessionId, status: "REGISTERED" },
@@ -404,19 +406,34 @@ export async function resetAbsences(
 // ─── QR Check-in — الطالب يمسح كود الجلسة ────────────────────
 
 export async function qrCheckIn(
-  qrToken: string
-): Promise<{ ok: boolean; error?: string; activityTitle?: string; sessionTitle?: string; sessionId?: string }> {
+  rawToken: string
+): Promise<{
+  ok: boolean;
+  error?: string;
+  activityTitle?: string;
+  sessionTitle?: string;
+  sessionId?: string;
+  pointsEarned?: number;
+  alreadyCheckedIn?: boolean;
+}> {
   try {
-    const user = await requireStudentAction();
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, error: "سجّل دخولك أولًا لتسجيل حضورك" };
+
+    // استخراج التوكن سواء أُرسل كرابط كامل أو كرمز مباشر
+    const cleaned = (rawToken || "").trim();
+    const match = cleaned.match(/\/checkin\/([A-Za-z0-9_-]+)/);
+    const qrToken = match ? match[1] : cleaned;
+    if (!qrToken) return { ok: false, error: "كود الحضور غير صالح" };
 
     const session = await db.session.findUnique({
       where: { qrToken },
       include: { activity: true },
     });
-    if (!session) return { ok: false, error: "رابط الحضور غير صحيح" };
+    if (!session) return { ok: false, error: "كود الحضور غير صحيح أو تم تجديده — امسح الكود الحالي في القاعة" };
     if (session.status === "CANCELLED") return { ok: false, error: "هذه الجلسة ملغاة" };
-    if (getSessionState(session) === "UPCOMING") {
-      return { ok: false, error: "كود الحضور يعمل أثناء الجلسة أو بعده — الجلسة لم تبدأ بعد" };
+    if (!session.checkinOpen && getSessionState(session) === "UPCOMING") {
+      return { ok: false, error: "التحضير لم يُفتح بعد — انتظر فتح التحضير داخل القاعة" };
     }
 
     const reg = await db.registration.findUnique({
@@ -430,26 +447,42 @@ export async function qrCheckIn(
       where: { registrationId: reg.id, sessionId: session.id },
     });
     if (existing?.present) {
-      return { ok: true, activityTitle: session.activity.title, sessionTitle: session.title, sessionId: session.id };
+      return {
+        ok: true,
+        alreadyCheckedIn: true,
+        activityTitle: session.activity.title,
+        sessionTitle: session.title,
+        sessionId: session.id,
+      };
     }
     if (existing) {
       await db.attendance.update({
         where: { id: existing.id },
-        data: { present: true, method: "QR", markedAt: new Date() },
+        data: { present: true, status: "PRESENT", method: "QR", markedAt: new Date() },
       });
     } else {
       await db.attendance.create({
-        data: { registrationId: reg.id, sessionId: session.id, present: true, method: "QR", markedAt: new Date() },
+        data: {
+          registrationId: reg.id,
+          sessionId: session.id,
+          present: true,
+          status: "PRESENT",
+          method: "QR",
+          markedAt: new Date(),
+        },
       });
     }
 
     // نقاط الحضور مرة واحدة لكل جلسة
+    let pointsEarned = 0;
     const rule = await db.pointRule.findUnique({ where: { action: "WORKSHOP_ATTENDANCE" } });
     if (rule && rule.active && rule.points > 0 && reg.userId) {
       const dup = await db.pointEvent.findFirst({
         where: { userId: reg.userId, sessionId: session.id, ruleAction: "WORKSHOP_ATTENDANCE" },
       });
       if (!dup) {
+        const { stampSeasonId, evaluateQuests } = await import("@/lib/progress");
+        const seasonId = await stampSeasonId();
         await db.pointEvent.create({
           data: {
             userId: reg.userId,
@@ -457,9 +490,12 @@ export async function qrCheckIn(
             reason: "حضور جلسة (QR)",
             ruleAction: rule.action,
             sessionId: session.id,
+            seasonId,
             createdById: reg.userId,
           },
         });
+        pointsEarned = rule.points;
+        await evaluateQuests(reg.userId, "ATTEND", "ATTENDANCE").catch(() => {});
       }
     }
 
@@ -472,9 +508,157 @@ export async function qrCheckIn(
     });
 
     refresh(session.id, session.activityId);
-    return { ok: true, activityTitle: session.activity.title, sessionTitle: session.title, sessionId: session.id };
+    revalidatePath(`/admin/sessions/${session.id}`);
+    return {
+      ok: true,
+      activityTitle: session.activity.title,
+      sessionTitle: session.title,
+      sessionId: session.id,
+      pointsEarned,
+    };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "خطأ غير متوقع" };
+  }
+}
+
+// ─── تحكم الأدمن المباشر في مراحل الورشة والتحضير بالـ QR ───────
+
+export async function toggleSessionCheckinAction(
+  sessionId: string,
+  open: boolean
+): Promise<{ ok: boolean; checkinOpen?: boolean; error?: string }> {
+  try {
+    const admin = await requireActionUser(MODULES.ATTENDANCE, "manage");
+    const session = await db.session.update({
+      where: { id: sessionId },
+      data: { checkinOpen: open },
+      select: { id: true, activityId: true, title: true, checkinOpen: true },
+    });
+    await logAudit({
+      actor: admin,
+      action: open ? "SESSION_CHECKIN_OPENED" : "SESSION_CHECKIN_CLOSED",
+      entity: "SESSION",
+      entityId: sessionId,
+      summary: `${open ? "فتح" : "إغلاق"} التحضير بالـ QR لجلسة «${session.title}»`,
+    });
+    revalidatePath(`/admin/sessions/${sessionId}`);
+    revalidatePath(`/admin/activities/${session.activityId}`);
+    return { ok: true, checkinOpen: session.checkinOpen };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "تعذر تحديث حالة التحضير" };
+  }
+}
+
+export async function rotateSessionQrTokenAction(
+  sessionId: string
+): Promise<{ ok: boolean; qrToken?: string; error?: string }> {
+  try {
+    const admin = await requireActionUser(MODULES.ATTENDANCE, "manage");
+    const nextToken = randomBytes(12).toString("hex");
+    const session = await db.session.update({
+      where: { id: sessionId },
+      data: { qrToken: nextToken, qrRotatedAt: new Date() },
+      select: { id: true, activityId: true, title: true, qrToken: true },
+    });
+    await logAudit({
+      actor: admin,
+      action: "SESSION_QR_ROTATED",
+      entity: "SESSION",
+      entityId: sessionId,
+      summary: `تجديد رمز QR الحضور لجلسة «${session.title}»`,
+    });
+    revalidatePath(`/admin/sessions/${sessionId}`);
+    return { ok: true, qrToken: session.qrToken };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "تعذر تجديد رمز الـ QR" };
+  }
+}
+
+export async function lockRegistrationForPdfAction(
+  sessionId: string
+): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const admin = await requireActionUser(MODULES.WORKSHOPS, "manage");
+    const session = await db.session.update({
+      where: { id: sessionId },
+      data: { registrationOpen: false },
+      select: { id: true, activityId: true, title: true, externalToken: true },
+    });
+    purgeCacheTag("activities");
+    purgeCacheTag(`session-${sessionId}`);
+    purgeCacheTag(`activity-${session.activityId}`);
+    if (session.externalToken) purgeCacheTag(`ext-${session.externalToken}`);
+
+    await logAudit({
+      actor: admin,
+      action: "SESSION_LOCKED_FOR_PDF",
+      entity: "SESSION",
+      entityId: sessionId,
+      summary: `قفل التسجيل تجهيزًا لطباعة كشف الشُّعب PDF — «${session.title}»`,
+    });
+    revalidatePath(`/admin/sessions/${sessionId}`);
+    revalidatePath(`/admin/activities/${session.activityId}`);
+    revalidatePath(`/sessions/${sessionId}`);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "تعذر قفل التسجيل" };
+  }
+}
+
+// ─── حضور ضيف مسجّل بالرابط المستقل عبر رقم هاتفه ─────────────
+export async function guestQrCheckIn(
+  rawToken: string,
+  phoneInput: string
+): Promise<{ ok: boolean; fullName?: string; sessionTitle?: string; error?: string }> {
+  try {
+    const cleaned = (rawToken || "").trim();
+    const match = cleaned.match(/\/checkin\/([A-Za-z0-9_-]+)/);
+    const qrToken = match ? match[1] : cleaned;
+    const phone = normalizePhone(phoneInput || "");
+    if (!/^01[0125]\d{8}$/.test(phone)) {
+      return { ok: false, error: "أدخل رقم هاتف مصري صحيح (11 رقمًا)" };
+    }
+
+    const session = await db.session.findUnique({
+      where: { qrToken },
+      include: { activity: true },
+    });
+    if (!session) return { ok: false, error: "كود الحضور غير صالح أو تم تجديده" };
+    if (!session.checkinOpen && getSessionState(session) === "UPCOMING") {
+      return { ok: false, error: "التحضير لم يُفتح بعد داخل القاعة" };
+    }
+
+    const reg = await db.registration.findFirst({
+      where: { sessionId: session.id, phone, status: "REGISTERED" },
+      include: { attendance: true },
+    });
+    if (!reg) return { ok: false, error: "لم نجد تسجيلًا بهذا الرقم في هذه الجلسة" };
+
+    const existing = reg.attendance.find((a) => a.sessionId === session.id);
+    if (!existing?.present) {
+      if (existing) {
+        await db.attendance.update({
+          where: { id: existing.id },
+          data: { present: true, status: "PRESENT", method: "QR", markedAt: new Date() },
+        });
+      } else {
+        await db.attendance.create({
+          data: {
+            registrationId: reg.id,
+            sessionId: session.id,
+            present: true,
+            status: "PRESENT",
+            method: "QR",
+            markedAt: new Date(),
+          },
+        });
+      }
+      refresh(session.id, session.activityId);
+      revalidatePath(`/admin/sessions/${session.id}`);
+    }
+    return { ok: true, fullName: reg.fullName, sessionTitle: session.title };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "تعذر تسجيل الحضور" };
   }
 }
 

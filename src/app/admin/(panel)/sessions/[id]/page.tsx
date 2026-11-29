@@ -14,6 +14,7 @@ import { WhatsAppIcon, TelegramIcon } from "@/components/platform/community-link
 import { ImageWithPreview } from "@/components/admin/image-preview-modal";
 import { SessionIntakeExplorer } from "@/components/admin/session-intake-explorer";
 import { SessionDocumentsPanel } from "@/components/admin/documents/session-documents-panel";
+import { SessionWorkflowBar } from "@/components/admin/session-workflow-bar";
 import { loadSessionDocSource, normalizeReportStatus } from "@/lib/documents/server";
 
 export const dynamic = "force-dynamic";
@@ -293,6 +294,22 @@ export default async function AdminSessionPage({
           </div>
         </div>
       )}
+
+      {/* شريط مراحل الورشة الأربعة */}
+      <SessionWorkflowBar
+        sessionId={session.id}
+        sessionTitle={sessionLabel}
+        activityTitle={activity.title}
+        registrationOpen={session.registrationOpen}
+        registeredCount={registeredCount}
+        presentCount={adminSession.presentCount}
+        checkinOpen={session.checkinOpen}
+        qrToken={session.qrToken}
+        externalToken={session.externalToken}
+        reportStatus={reportStatus}
+        canManage={canManage}
+        canAttendance={canAttendance}
+      />
 
       {/* التابات */}
       <nav className="flex items-center gap-2 overflow-x-auto border-b border-border pb-3 no-scrollbar" role="tablist">
