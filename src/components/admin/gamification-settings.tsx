@@ -64,18 +64,18 @@ export function GamificationSettings({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-extrabold text-zinc-100">إطارات الصور الرمزية (Avatar Frames)</p>
+              <p className="text-sm font-extrabold text-foreground">إطارات الصور الرمزية (Avatar Frames)</p>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   framesOn
-                    ? "border border-gold/30 bg-gold/10 text-gold-light"
-                    : "border border-white/10 bg-white/[0.03] text-zinc-400"
+                    ? "border border-gold/30 bg-gold/10 text-gold-deep dark:text-gold-light"
+                    : "border border-border bg-muted/40 text-muted-foreground"
                 }`}
               >
                 {framesOn ? "ظاهرة" : "مخفية"}
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-5 text-zinc-400">
+            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
               التحكم في ظهور الإطارات الزخرفية الملكية ثلاثية الأبعاد حول صور الطلاب في البروفايل، المتصدرين، والمجتمع. عند إخفائها تظهر الصور نقية دائرية.
             </p>
           </div>
@@ -94,18 +94,18 @@ export function GamificationSettings({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-extrabold text-zinc-100">قلوب التفاعل ومستويات الـ Charm (Charm Hearts)</p>
+              <p className="text-sm font-extrabold text-foreground">قلوب التفاعل ومستويات الـ Charm (Charm Hearts)</p>
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   heartsOn
-                    ? "border border-gold/30 bg-gold/10 text-gold-light"
-                    : "border border-white/10 bg-white/[0.03] text-zinc-400"
+                    ? "border border-gold/30 bg-gold/10 text-gold-deep dark:text-gold-light"
+                    : "border border-border bg-muted/40 text-muted-foreground"
                 }`}
               >
                 {heartsOn ? "ظاهرة" : "مخفية"}
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-5 text-zinc-400">
+            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">
               التحكم في ظهور القلوب المجنحة ثلاثية الأبعاد بجانب أسماء الطلاب في البروفايل وعند كتابة وقراءة التعليقات المجتمعية.
             </p>
           </div>

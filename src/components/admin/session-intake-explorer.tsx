@@ -296,7 +296,7 @@ export function SessionIntakeExplorer({
               <button
                 type="button"
                 onClick={() => setFilterMode((m) => (m === "OR" ? "AND" : "OR"))}
-                className="rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1 text-xs font-black text-gold-light hover:bg-gold/20"
+                className="rounded-lg border border-gold/40 bg-gold/10 px-2.5 py-1 text-xs font-black text-gold-deep dark:text-gold-light hover:bg-gold/20"
               >
                 {filterMode === "OR" ? "أي من الخيارات (OR)" : "جميع الخيارات معاً (AND)"}
               </button>
@@ -340,7 +340,7 @@ export function SessionIntakeExplorer({
             <Filter className="h-4 w-4 text-emerald-500" />
             <span className="text-xs font-bold text-foreground">لوحة الفلترة والتخصيص</span>
             {hasActiveFilters && (
-              <Badge variant="outline" className="border-gold/40 text-gold-light text-[10px]">
+              <Badge variant="outline" className="border-gold/40 text-gold-deep dark:text-gold-light text-[10px]">
                 فلاتر مفعلة ({selectedChoices.length + (selectedSection !== "ALL" ? 1 : 0)})
               </Badge>
             )}
@@ -366,7 +366,7 @@ export function SessionIntakeExplorer({
             {selectedChoices.map((c) => (
               <span
                 key={c}
-                className="inline-flex items-center gap-1 rounded-lg border border-gold/30 bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold-light"
+                className="inline-flex items-center gap-1 rounded-lg border border-gold/30 bg-gold/10 px-2 py-0.5 text-xs font-bold text-gold-deep dark:text-gold-light"
               >
                 <span>{c}</span>
                 <button
@@ -575,7 +575,7 @@ export function SessionIntakeExplorer({
                             <div className="flex items-center justify-between text-[11px] text-muted-foreground mb-1">
                               <span className="font-bold truncate">{ans.label}</span>
                               {secName && (
-                                <span className="rounded bg-gold/10 text-gold-light px-1.5 py-0.2 text-[9px] font-bold">
+                                <span className="rounded bg-gold/10 text-gold-deep dark:text-gold-light px-1.5 py-0.2 text-[9px] font-bold">
                                   {secName}
                                 </span>
                               )}

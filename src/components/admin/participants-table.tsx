@@ -92,16 +92,16 @@ export function ParticipantsTable({
       {/* شريط الأدوات */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2 text-xs font-bold">
-          <span className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1.5 text-gold-light">{registered.length} مسجل</span>
-          {waitlisted.length > 0 && <span className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-zinc-400">{waitlisted.length} قائمة انتظار</span>}
-          {cancelled.length > 0 && <span className="rounded-full border border-white/10 bg-white/[0.02] px-3 py-1.5 text-zinc-600">{cancelled.length} ملغي</span>}
+          <span className="rounded-full border border-gold/30 bg-gold/[0.08] px-3 py-1.5 text-gold-deep dark:text-gold-light">{registered.length} مسجل</span>
+          {waitlisted.length > 0 && <span className="rounded-full border border-border bg-muted/40 px-3 py-1.5 text-muted-foreground">{waitlisted.length} قائمة انتظار</span>}
+          {cancelled.length > 0 && <span className="rounded-full border border-border bg-muted/40 px-3 py-1.5 text-zinc-600">{cancelled.length} ملغي</span>}
         </div>
         {canManage && (
           <div className="flex gap-2">
             <Button
               onClick={() => setManualOpen(true)}
               variant="outline"
-              className="h-10 rounded-xl border-gold/40 bg-gold/[0.08] text-xs font-extrabold text-gold-light hover:bg-gold/[0.15]"
+              className="h-10 rounded-xl border-gold/40 bg-gold/[0.08] text-xs font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.15]"
             >
               <UserPlus className="h-4 w-4" />
               تسجيل يدوي
@@ -111,10 +111,10 @@ export function ParticipantsTable({
       </div>
 
       {canManage && (
-        <div className="rounded-2xl border border-white/[0.06] bg-surface p-4">
+        <div className="rounded-2xl border border-border bg-surface p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-extrabold text-zinc-200">خيارات تصدير Excel</p>
+              <p className="text-xs font-extrabold text-foreground/90">خيارات تصدير Excel</p>
               <p className="mt-0.5 text-[11px] text-zinc-600">الفلاتر هنا تحدد من يدخل ملف التصدير فقط.</p>
             </div>
             <a href={exportHref()} className="inline-flex h-9 items-center gap-2 rounded-xl bg-gradient-to-b from-gold-light to-gold px-3.5 text-xs font-extrabold text-night">
@@ -135,27 +135,27 @@ export function ParticipantsTable({
 
       {/* الجدول */}
       {participants.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-10 text-center text-sm text-zinc-500">
+        <p className="rounded-2xl border border-dashed border-gold/15 bg-muted/40 px-4 py-10 text-center text-sm text-muted-foreground">
           مفيش تسجيلات لسه — أول طالب يسجل هيظهر هنا
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-white/[0.06]">
+        <div className="overflow-hidden rounded-2xl border border-border">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-sm">
               <thead>
-                <tr className="border-b border-white/[0.06] bg-white/[0.02] text-xs">
-                  <th className="px-4 py-3 text-start font-bold text-zinc-500">الطالب</th>
-                  <th className="px-4 py-3 text-start font-bold text-zinc-500">الهاتف</th>
-                  <th className="px-4 py-3 text-start font-bold text-zinc-500">الفرقة / الشعبة</th>
-                  <th className="px-4 py-3 text-start font-bold text-zinc-500">المصدر</th>
-                  <th className="px-4 py-3 text-start font-bold text-zinc-500">الحالة</th>
-                  {canManage && <th className="px-4 py-3 text-start font-bold text-zinc-500">إجراءات</th>}
+                <tr className="border-b border-border bg-muted/40 text-xs">
+                  <th className="px-4 py-3 text-start font-bold text-muted-foreground">الطالب</th>
+                  <th className="px-4 py-3 text-start font-bold text-muted-foreground">الهاتف</th>
+                  <th className="px-4 py-3 text-start font-bold text-muted-foreground">الفرقة / الشعبة</th>
+                  <th className="px-4 py-3 text-start font-bold text-muted-foreground">المصدر</th>
+                  <th className="px-4 py-3 text-start font-bold text-muted-foreground">الحالة</th>
+                  {canManage && <th className="px-4 py-3 text-start font-bold text-muted-foreground">إجراءات</th>}
                 </tr>
               </thead>
               <tbody>
                 {[...registered, ...waitlisted, ...cancelled].map((p) => (
                   <Fragment key={p.id}>
-                    <tr className={`border-b border-white/[0.04] ${p.status === "CANCELLED" ? "opacity-45" : ""}`}>
+                    <tr className={`border-b border-border ${p.status === "CANCELLED" ? "opacity-45" : ""}`}>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           {p.answers && (
@@ -168,23 +168,23 @@ export function ParticipantsTable({
                             </button>
                           )}
                           <div>
-                            <p className="font-bold text-zinc-100">{p.fullName}</p>
+                            <p className="font-bold text-foreground">{p.fullName}</p>
                             {p.studentCode && <p className="text-[10px] text-zinc-600" dir="ltr">كود: {p.studentCode}</p>}
                           </div>
                         </div>
                       </td>
                       <td className="px-4 py-3" dir="ltr"><span className="text-start">{p.phone ?? "—"}</span></td>
-                      <td className="px-4 py-3 text-zinc-400">
+                      <td className="px-4 py-3 text-muted-foreground">
                         {p.grade ? `${GRADE_LABELS[p.grade] ?? "—"} / ${SECTION_LABELS[p.section ?? ""] ?? "—"}` : "—"}
                         {p.gender && <span className="ms-1 text-zinc-600">({GENDER_LABELS[p.gender]})</span>}
                       </td>
                       <td className="px-4 py-3">
                         <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
                           p.source === "ACCOUNT"
-                            ? "border border-gold/25 bg-gold/[0.06] text-gold-light"
+                            ? "border border-gold/25 bg-gold/[0.06] text-gold-deep dark:text-gold-light"
                             : p.source === "GUEST"
                             ? "border border-sky-400/25 bg-sky-400/[0.08] text-sky-300"
-                            : "border border-white/10 bg-white/[0.02] text-zinc-400"
+                            : "border border-border bg-muted/40 text-muted-foreground"
                         }`}>
                           {REGISTRATION_SOURCE_LABELS[p.source]}
                         </span>
@@ -192,10 +192,10 @@ export function ParticipantsTable({
                       <td className="px-4 py-3">
                         <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
                           p.status === "REGISTERED"
-                            ? "border border-gold/25 bg-gold/[0.06] text-gold-light"
+                            ? "border border-gold/25 bg-gold/[0.06] text-gold-deep dark:text-gold-light"
                             : p.status === "WAITLISTED"
-                              ? "border border-zinc-500/25 bg-white/[0.02] text-zinc-300"
-                              : "border border-red-500/20 bg-red-500/[0.04] text-red-300/70"
+                              ? "border border-zinc-500/25 bg-muted/40 text-foreground/80"
+                              : "border border-red-500/20 bg-red-500/[0.04] text-red-700 dark:text-red-300/70"
                         }`}>
                           {REGISTRATION_STATUS_LABELS[p.status]}{p.status === "WAITLISTED" && p.waitlistOrder ? ` #${p.waitlistOrder}` : ""}
                         </span>
@@ -205,12 +205,12 @@ export function ParticipantsTable({
                           <div className="flex items-center gap-1.5">
                             {busyId === p.id && <Loader2 className="h-4 w-4 animate-spin text-gold" />}
                             {p.status === "WAITLISTED" && (
-                              <button onClick={() => doPromote(p)} title="ترقية لمقعد" className="rounded-lg border border-gold/30 bg-gold/[0.06] p-1.5 text-gold-light hover:bg-gold/[0.15]">
+                              <button onClick={() => doPromote(p)} title="ترقية لمقعد" className="rounded-lg border border-gold/30 bg-gold/[0.06] p-1.5 text-gold-deep dark:text-gold-light hover:bg-gold/[0.15]">
                                 <ArrowUp className="h-3.5 w-3.5" />
                               </button>
                             )}
                             {p.status !== "CANCELLED" && (
-                              <button onClick={() => doCancel(p)} title="إلغاء التسجيل" className="rounded-lg border border-red-500/20 bg-red-500/[0.04] p-1.5 text-red-300/70 hover:bg-red-500/10 hover:text-red-300">
+                              <button onClick={() => doCancel(p)} title="إلغاء التسجيل" className="rounded-lg border border-red-500/20 bg-red-500/[0.04] p-1.5 text-red-700 dark:text-red-300/70 hover:bg-red-500/10 hover:text-red-300">
                                 <XCircle className="h-3.5 w-3.5" />
                               </button>
                             )}
@@ -219,14 +219,14 @@ export function ParticipantsTable({
                       )}
                     </tr>
                     {expanded === p.id && p.answers && (
-                      <tr className="border-b border-white/[0.04] bg-gold/[0.02]">
+                      <tr className="border-b border-border bg-gold/[0.02]">
                         <td colSpan={canManage ? 6 : 5} className="px-6 py-3">
                           <p className="mb-2 text-[11px] font-bold text-gold/80">إجابات أسئلة الورشة:</p>
                           <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                             {Array.isArray(p.answers) ? p.answers.map((a) => (
-                              <li key={a.fieldId} className="rounded-lg bg-white/[0.03] px-3 py-2 text-xs">
-                                <span className="font-bold text-zinc-500">{a.label}:</span>{" "}
-                                <span className="font-bold text-zinc-200">{Array.isArray(a.value) ? a.value.join("، ") : a.value}</span>
+                              <li key={a.fieldId} className="rounded-lg bg-muted/40 px-3 py-2 text-xs">
+                                <span className="font-bold text-muted-foreground">{a.label}:</span>{" "}
+                                <span className="font-bold text-foreground/90">{Array.isArray(a.value) ? a.value.join("، ") : a.value}</span>
                               </li>
                             )) : null}
                           </ul>
@@ -282,50 +282,50 @@ function ManualRegistrationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent dir="rtl" className="max-w-lg rounded-3xl border-white/10 bg-surface">
+      <DialogContent dir="rtl" className="max-w-lg rounded-3xl border-border bg-surface">
         <DialogHeader>
-          <DialogTitle className="text-lg font-extrabold text-zinc-50">تسجيل يدوي — طالب بدون حساب</DialogTitle>
-          <DialogDescription className="text-xs leading-6 text-zinc-500">
-            بياناته تتخزن مع تسجيله في الورشة — <span className="text-zinc-400">بدون إنشاء حساب</span> ويظهر في التقارير بمصدر «تسجيل يدوي»
+          <DialogTitle className="text-lg font-extrabold text-foreground">تسجيل يدوي — طالب بدون حساب</DialogTitle>
+          <DialogDescription className="text-xs leading-6 text-muted-foreground">
+            بياناته تتخزن مع تسجيله في الورشة — <span className="text-muted-foreground">بدون إنشاء حساب</span> ويظهر في التقارير بمصدر «تسجيل يدوي»
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label className="text-xs font-bold text-zinc-300">الاسم الكامل <span className="text-gold">*</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">الاسم الكامل <span className="text-gold">*</span></Label>
             <Input value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="مثال: أحمد محمد علي" className="h-11 rounded-xl" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">الهاتف <span className="text-gold">*</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">الهاتف <span className="text-gold">*</span></Label>
             <Input dir="ltr" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="01xxxxxxxxx" className="h-11 rounded-xl text-start" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">البريد (اختياري)</Label>
+            <Label className="text-xs font-bold text-foreground/80">البريد (اختياري)</Label>
             <Input dir="ltr" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 rounded-xl text-start" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">الفرقة <span className="text-gold">*</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">الفرقة <span className="text-gold">*</span></Label>
             <Select dir="rtl" value={grade} onValueChange={setGrade}>
               <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>{GRADES.map((g) => <SelectItem key={g.value} value={g.value}>{g.label}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">الشعبة <span className="text-gold">*</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">الشعبة <span className="text-gold">*</span></Label>
             <Select dir="rtl" value={section} onValueChange={setSection}>
               <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>{SECTIONS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">الجنس <span className="text-gold">*</span></Label>
+            <Label className="text-xs font-bold text-foreground/80">الجنس <span className="text-gold">*</span></Label>
             <Select dir="rtl" value={gender} onValueChange={setGender}>
               <SelectTrigger className="h-11 w-full rounded-xl"><SelectValue placeholder="—" /></SelectTrigger>
               <SelectContent>{GENDERS.map((g) => <SelectItem key={g.value} value={g.value}>{g.label}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-bold text-zinc-300">كود الطالب (اختياري)</Label>
+            <Label className="text-xs font-bold text-foreground/80">كود الطالب (اختياري)</Label>
             <Input dir="ltr" value={studentCode} onChange={(e) => setStudentCode(e.target.value)} className="h-11 rounded-xl text-start" />
           </div>
         </div>

@@ -74,7 +74,7 @@ export default async function AdminPointsPage() {
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5">
                     <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
-                      e.points > 0 ? "border border-gold/30 bg-gold/[0.08] text-gold-light" : "border border-red-500/20 bg-red-500/[0.05] text-red-300"
+                      e.points > 0 ? "border border-gold/30 bg-gold/[0.08] text-gold-deep dark:text-gold-light" : "border border-red-500/20 bg-red-500/[0.05] text-red-700 dark:text-red-300"
                     }`}>
                       {e.points > 0 ? `+${e.points}` : e.points}
                     </span>

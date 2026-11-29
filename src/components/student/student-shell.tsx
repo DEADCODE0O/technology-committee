@@ -2,19 +2,29 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { LayoutDashboard, LogOut, Compass, User, Bell, Trophy, ShieldCheck } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Compass,
+  ClipboardList,
+  User,
+  Bell,
+  Trophy,
+  ShieldCheck,
+} from "lucide-react";
 import { logoutAction } from "@/actions/auth";
 import { AvatarWithFrame } from "@/components/ui/avatar-with-frame";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 // ═══════════════════════════════════════════════════════════════
-//  غلاف بوابة الطالب (v2 — نظيف وعملي بـ 4 أزرار سفلية للموبايل)
-//  الرئيسية · الورش · المتصدرون · حسابي
+//  غلاف بوابة الطالب (v3 — شريط سفلي ثابت وسلس بـ 5 أزرار أساسية)
+//  الرئيسية · الورش · مهامي · المتصدرون · حسابي
 // ═══════════════════════════════════════════════════════════════
 
 const NAV = [
   { key: "dashboard", label: "الرئيسية", href: "/panel", icon: LayoutDashboard },
   { key: "activities", label: "الورش", href: "/activities", icon: Compass },
+  { key: "tasks", label: "مهامي", href: "/tasks", icon: ClipboardList },
   { key: "leaderboard", label: "المتصدرون", href: "/leaderboard", icon: Trophy },
   { key: "profile", label: "حسابي", href: "/profile", icon: User },
 ];
@@ -24,6 +34,7 @@ export function StudentShell({
   active,
   children,
   unreadCount = 0,
+  openTaskCount = 0,
   hideBottomNav = false,
   chatMode = false,
 }: {
@@ -44,6 +55,11 @@ export function StudentShell({
   hideBottomNav?: boolean;
   chatMode?: boolean;
 }) {
+  const isNavActive = (key: string) =>
+    active === key ||
+    (key === "dashboard" && active === "panel") ||
+    (key === "profile" && active === "settings");
+
   return (
     <div className="relative flex min-h-svh flex-col bg-background">
       <div className="noise-overlay" aria-hidden="true" />
@@ -65,15 +81,11 @@ export function StudentShell({
 
           <nav className="flex items-center gap-1.5" aria-label="قائمة الطالب">
             {NAV.map((n) => {
-              const isCurrentActive =
-                active === n.key ||
-                (n.key === "dashboard" && active === "panel") ||
-                (n.key === "profile" && active === "settings");
+              const isCurrentActive = isNavActive(n.key);
               return (
                 <Link
                   key={n.key}
                   href={n.href}
-                  prefetch={false}
                   className={`relative hidden h-10 items-center gap-2 rounded-xl px-3.5 text-xs lg:text-sm font-bold transition-colors lg:inline-flex ${
                     isCurrentActive
                       ? "border border-gold/40 bg-gold/[0.12] text-gold-deep dark:text-gold-light"
@@ -82,6 +94,11 @@ export function StudentShell({
                 >
                   <n.icon className="h-4 w-4" />
                   {n.label}
+                  {n.key === "tasks" && openTaskCount > 0 && (
+                    <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-extrabold text-white">
+                      {openTaskCount > 9 ? "9+" : openTaskCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -172,41 +189,42 @@ export function StudentShell({
         {children}
       </main>
 
-      {/* ── شريط التنقل السفلي النظيف للموبايل (4 أزرار فقط) ── */}
+      {/* ── شريط التنقل السفلي الثابت للموبايل (5 أزرار متناغمة وسلسة) ── */}
       {!(hideBottomNav || chatMode) && (
         <nav
           aria-label="تنقل الطالب السفلي"
           className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 backdrop-blur-2xl lg:hidden shadow-[0_-4px_25px_-5px_rgba(24,24,27,0.08)]"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
-          <ul className="grid grid-cols-4 items-center px-2">
+          <ul className="grid grid-cols-5 items-center px-1">
             {NAV.map((n) => {
-              const isActive =
-                active === n.key ||
-                (n.key === "dashboard" && active === "panel") ||
-                (n.key === "profile" && active === "settings");
+              const isActive = isNavActive(n.key);
               return (
                 <li key={n.key} className="relative">
                   <Link
                     href={n.href}
-                    prefetch={false}
                     aria-current={isActive ? "page" : undefined}
-                    className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all ${
+                    className={`flex h-16 flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition-all active:scale-95 ${
                       isActive
-                        ? "text-gold-deep dark:text-gold-light"
+                        ? "text-gold-deep dark:text-gold-light font-black"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     <span
-                      className={`flex h-8 w-12 items-center justify-center rounded-2xl transition-all ${
+                      className={`relative flex h-8 w-11 items-center justify-center rounded-2xl transition-all ${
                         isActive ? "bg-gold/20 text-gold-deep dark:text-gold-light" : ""
                       }`}
                     >
-                      <n.icon className="h-5 w-5" />
+                      <n.icon className={`h-5 w-5 transition-transform ${isActive ? "scale-105" : ""}`} />
+                      {n.key === "tasks" && openTaskCount > 0 && (
+                        <span className="absolute -top-1 -end-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[8px] font-black text-white">
+                          {openTaskCount > 9 ? "9+" : openTaskCount}
+                        </span>
+                      )}
                     </span>
-                    <span className="truncate">{n.label}</span>
+                    <span className="truncate max-w-[66px]">{n.label}</span>
                     {isActive && (
-                      <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-gold" />
+                      <span className="absolute top-0 inset-x-2.5 h-0.5 rounded-full bg-gold" />
                     )}
                   </Link>
                 </li>

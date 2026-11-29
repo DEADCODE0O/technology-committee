@@ -636,12 +636,12 @@ export function SessionDocumentsPanel({
     <div className="space-y-4">
       {/* شريط التقدم العام أثناء توليد الـ PDF/ZIP */}
       {busyMessage && (
-        <div className="sticky top-2 z-30 flex items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-sm font-bold text-amber-200 shadow-lg backdrop-blur-md">
+        <div className="sticky top-2 z-30 flex items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-sm font-bold text-amber-700 dark:text-amber-200 shadow-lg backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <Loader2 className="h-5 w-5 shrink-0 animate-spin text-amber-400" />
             <span>{busyMessage}</span>
           </div>
-          <span className="hidden text-xs text-amber-300/80 sm:inline">يرجى عدم إغلاق الصفحة</span>
+          <span className="hidden text-xs text-amber-700 dark:text-amber-300/80 sm:inline">يرجى عدم إغلاق الصفحة</span>
         </div>
       )}
 
@@ -651,10 +651,10 @@ export function SessionDocumentsPanel({
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
             <div>
-              <p className="text-sm font-bold text-amber-200">
+              <p className="text-sm font-bold text-amber-700 dark:text-amber-200">
                 انتهت هذه المحاضرة ومطلوب إعداد التقرير الرسمي والصور
               </p>
-              <p className="mt-0.5 text-xs text-amber-200/75">
+              <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-200/75">
                 ارفع صورتين أو أكثر من الموبايل ثم اضغط «تنزيل PDF التقرير واعتماده» لإزالة هذا التنبيه تلقائيًا.
               </p>
             </div>
@@ -737,7 +737,7 @@ export function SessionDocumentsPanel({
                   onClick={() => setParticipantMode("REGISTERED")}
                   className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                     participantMode === "REGISTERED"
-                      ? "bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40"
+                      ? "bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 ring-1 ring-cyan-500/40"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -748,7 +748,7 @@ export function SessionDocumentsPanel({
                   onClick={() => setParticipantMode("ATTENDED")}
                   className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                     participantMode === "ATTENDED"
-                      ? "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40"
+                      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/40"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -853,7 +853,7 @@ export function SessionDocumentsPanel({
                           {estPages === 1 ? "صفحة" : "صفحات"} A4
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+                      <span className="shrink-0 rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-extrabold text-amber-700 dark:text-amber-300">
                         {group.count}
                       </span>
                     </div>
@@ -1002,7 +1002,7 @@ export function SessionDocumentsPanel({
 
                 {/* الترويسة والتوقيعات */}
                 <div className="border-t border-border pt-3">
-                  <p className="mb-2.5 text-xs font-extrabold text-amber-300">
+                  <p className="mb-2.5 text-xs font-extrabold text-amber-700 dark:text-amber-300">
                     الترويسة الرسمية والتوقيعات (خاصة بالورق المطبوع فقط)
                   </p>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1134,17 +1134,17 @@ export function SessionDocumentsPanel({
           <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-2.5">
               {reportStatus === "COMPLETED" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="h-4 w-4" />
                   تم إنجاز التقرير واعتماده
                 </span>
               ) : reportStatus === "DRAFT" ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-extrabold text-cyan-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-cyan-500/15 px-3 py-1 text-xs font-extrabold text-cyan-700 dark:text-cyan-300">
                   <Clock className="h-4 w-4" />
                   مسودة محفوظة
                 </span>
               ) : showPendingReportWarning ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-extrabold text-amber-700 dark:text-amber-300">
                   <AlertTriangle className="h-4 w-4" />
                   مطلوب التقرير
                 </span>
@@ -1249,7 +1249,7 @@ export function SessionDocumentsPanel({
                   type="button"
                   disabled={uploadingPhotos}
                   onClick={() => cameraInputRef.current?.click()}
-                  className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-sm font-extrabold text-amber-200 transition active:scale-[0.99] hover:bg-amber-500/20 disabled:opacity-60"
+                  className="flex min-h-[56px] items-center justify-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/15 px-4 py-3 text-sm font-extrabold text-amber-700 dark:text-amber-200 transition active:scale-[0.99] hover:bg-amber-500/20 disabled:opacity-60"
                 >
                   {uploadingPhotos ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -1283,7 +1283,7 @@ export function SessionDocumentsPanel({
                     key={img.id}
                     className="overflow-hidden rounded-xl border border-border bg-background/50"
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-zinc-900">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-card">
                       <img
                         src={img.src}
                         alt={img.caption || `صورة ${idx + 1}`}
@@ -1471,7 +1471,7 @@ export function SessionDocumentsPanel({
               <div className="space-y-2">
                 {resolvedRep.elements.map((el, idx) => (
                   <div key={`rep-el-${idx}`} className="flex items-center gap-2">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-xs font-extrabold text-amber-300">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-xs font-extrabold text-amber-700 dark:text-amber-300">
                       {idx + 1}
                     </span>
                     <Input

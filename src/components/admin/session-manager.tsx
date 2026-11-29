@@ -298,213 +298,241 @@ export function SessionManager({
         </div>
       )}
 
-      <ul className="space-y-2.5">
+      <ul className="space-y-3.5">
         {sessions.map((s) => (
-          <li key={s.id} className={`rounded-2xl border p-4 ${s.status === "CANCELLED" ? "border-red-400/20 bg-red-500/[0.03]" : s.state === "COMPLETED" ? "border-border bg-muted/35" : "border-gold/20 bg-gold/[0.04]"}`}>
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3 min-w-0 flex-1">
-                {s.image && (
-                  <button
-                    type="button"
-                    onClick={() => setPreviewImg({ src: s.image!, title: `${sessionWord}: ${s.title}` })}
-                    className="group relative shrink-0 w-24 aspect-video overflow-hidden rounded-xl border border-border hover:border-gold/40 transition-colors cursor-pointer bg-black/40"
-                    title="فحص وتكبير وتحميل صورة الجلسة"
+          <li
+            key={s.id}
+            className={`rounded-3xl border p-4 sm:p-5 space-y-3.5 shadow-2xs ${
+              s.status === "CANCELLED"
+                ? "border-red-500/25 bg-red-500/[0.04]"
+                : s.state === "COMPLETED"
+                  ? "border-border bg-card"
+                  : "border-gold/30 bg-card"
+            }`}
+          >
+            {/* الصف العلوي: الصورة المصغرة + العنوان + الشارات */}
+            <div className="flex items-start gap-3">
+              {s.image && (
+                <button
+                  type="button"
+                  onClick={() => setPreviewImg({ src: s.image!, title: `${sessionWord}: ${s.title}` })}
+                  className="group relative shrink-0 w-20 sm:w-24 aspect-video overflow-hidden rounded-xl border border-border hover:border-gold/40 transition-colors cursor-pointer bg-muted"
+                  title="تكبير صورة الجلسة"
+                >
+                  <img
+                    src={resolveImageSrc(s.image) || s.image}
+                    alt={s.title}
+                    className="h-full w-full object-cover object-center"
+                  />
+                </button>
+              )}
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <p
+                    className={`text-sm sm:text-base font-extrabold ${
+                      s.status === "CANCELLED" ? "text-muted-foreground line-through" : "text-foreground"
+                    }`}
                   >
-                    <img src={resolveImageSrc(s.image) || s.image} alt={s.title} className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-105" />
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Maximize2 className="h-4 w-4 text-gold-light" />
-                    </span>
-                  </button>
-                )}
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className={`text-sm font-extrabold ${s.status === "CANCELLED" ? "text-muted-foreground line-through" : "text-foreground"}`}>
-                      {isCourse && `${s.order}. `}{s.title}
-                    </p>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
-                    s.state === "ONGOING" ? "border border-gold/40 bg-gold/[0.12] text-gold-light"
-                    : s.state === "UPCOMING" ? "border border-border bg-muted/35 text-muted-foreground"
-                    : "border border-border bg-muted/35 text-muted-foreground"
-                  }`}>
-                    {s.state === "ONGOING" ? "جارية" : s.state === "UPCOMING" ? "قادمة" : "منتهية"}
+                    {isCourse && `${s.order}. `}
+                    {s.title}
+                  </p>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                      s.state === "ONGOING"
+                        ? "border border-gold/40 bg-gold/15 text-gold-deep dark:text-gold-light"
+                        : "border border-border bg-muted/60 text-muted-foreground"
+                    }`}
+                  >
+                    {s.state === "ONGOING" ? "جارية الآن" : s.state === "UPCOMING" ? "قادمة" : "منتهية"}
                   </span>
                   {s.state === "COMPLETED" && s.status !== "CANCELLED" && (
                     s.reportStatus === "COMPLETED" ? (
                       <a
                         href={`/admin/sessions/${s.id}?tab=documents&sub=report`}
-                        className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-300 hover:bg-emerald-500/20"
+                        className="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300"
                       >
                         ✓ تم التقرير
                       </a>
                     ) : (
                       <a
                         href={`/admin/sessions/${s.id}?tab=documents&sub=report`}
-                        className="rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-200 hover:bg-amber-500/25"
+                        className="rounded-full border border-amber-500/45 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-700 dark:text-amber-200"
                       >
                         ⚠️ مطلوب التقرير
                       </a>
                     )
                   )}
                   {!s.registrationOpen && (
-                    <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-300">التسجيل مغلق يدويًا</span>
+                    <span className="rounded-full bg-red-500/15 px-2 py-0.5 text-[10px] font-bold text-red-700 dark:text-red-300">
+                      مغلق يدويًا
+                    </span>
                   )}
                 </div>
-                <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                  <span>{formatCairoDate(s.startsAt, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}</span>
+
+                {/* المعلومات الأساسية بوضوح على الموبايل */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span className="font-semibold text-foreground/80">
+                    {formatCairoDate(s.startsAt, {
+                      weekday: "short",
+                      day: "numeric",
+                      month: "short",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      hour12: true,
+                    })}
+                  </span>
                   {s.location && <span>📍 {s.location}</span>}
-                  <span className="inline-flex items-center gap-1"><Users className="h-3 w-3" /> {s.registeredCount}/{s.seats}</span>
-                  {s.presentCount > 0 && <span className="text-gold/80">✓ {s.presentCount} حاضروا</span>}
-                </p>
-                {/* نافذة التسجيل */}
-                <p className="mt-1 text-[10px] leading-5 text-zinc-600">
-                  التسجيل: {s.registrationOpensAt ? `يُفتح ${formatCairoDate(s.registrationOpensAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}` : "دائمًا متاح"}
-                  {s.registrationClosesAt ? ` · يقفل ${formatCairoDate(s.registrationClosesAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true })}` : ""}
-                  {" · "}{CLOSING_MODES.find((m) => m.value === s.closingMode)?.label ?? s.closingMode}
-                </p>
-                {(s.materialUrl || s.onlineUrl || s.whatsappUrl || s.telegramUrl) && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {s.whatsappUrl && (
-                      <a href={s.whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400 hover:bg-emerald-500/20">
-                        <MessageCircle className="h-3 w-3" /> جروب واتساب
-                      </a>
-                    )}
-                    {s.telegramUrl && (
-                      <a href={s.telegramUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-400 hover:bg-sky-500/20">
-                        ✈️ تليجرام
-                      </a>
-                    )}
-                    {s.materialUrl && (
-                      <a href={s.materialUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/35 px-2.5 py-1 text-[10px] font-bold text-foreground/80 hover:border-gold/30">
-                        📁 {s.materialLabel || "المواد"} {detectLinkType(s.materialUrl) === "DRIVE" ? "(درايف)" : ""}
-                      </a>
-                    )}
-                    {s.onlineUrl && (
-                      <a href={s.onlineUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/35 px-2.5 py-1 text-[10px] font-bold text-foreground/80 hover:border-gold/30">
-                        🔗 {s.onlineLabel || "أونلاين"}
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                <Link2Quick href={`/admin/sessions/${s.id}?tab=documents`} label="PDF الشُّعب" />
-                <Link2Quick href={`/admin/sessions/${s.id}`} label="إدارة" />
-                {canManage && (
-                  <>
-                    <button onClick={() => setQrFor(qrFor === s.id ? null : s.id)} title="كود QR للجلسة"
-                      className={`rounded-lg border p-2 transition-colors ${qrFor === s.id ? "border-gold/40 bg-gold/[0.15] text-gold-light" : "border-border bg-muted/35 text-muted-foreground hover:text-gold-light"}`}>
-                      <QrCode className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => openEdit(s)} title="تعديل" className="rounded-lg border border-border bg-muted/35 p-2 text-muted-foreground transition-colors hover:text-gold-light">
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button onClick={() => remove(s)} title="حذف" className="rounded-lg border border-border bg-muted/35 p-2 text-muted-foreground transition-colors hover:text-red-300">
-                      <Trash2 className="h-4 w-4" />
-                    </button>
-                  </>
-                )}
+                  <span className="inline-flex items-center gap-1 font-bold text-foreground/80">
+                    <Users className="h-3.5 w-3.5 text-gold" />
+                    {s.registeredCount}/{s.seats === 0 ? "∞" : s.seats}
+                  </span>
+                  {s.presentCount > 0 && (
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                      ✓ {s.presentCount} حاضر
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
-            {/* رابط التسجيل المستقل (معزول عن المنصة) */}
-            {(s.externalToken || canManage) && (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-violet-400/20 bg-violet-500/[0.05] px-3 py-2.5">
-                {s.externalToken ? (
+            {/* شبكة الإجراءات الرئيسية 2×2 — كبيرة ومريحة للموبايل */}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {s.externalToken ? (
+                <button
+                  type="button"
+                  onClick={() => copyExternalUrl(s.id, s.externalToken!)}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-violet-500/35 bg-violet-500/10 px-3 text-xs font-extrabold text-violet-700 dark:text-violet-200 transition active:scale-95 hover:bg-violet-500/20 cursor-pointer"
+                >
+                  {copiedExtId === s.id ? (
+                    <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                  <span className="truncate">{copiedExtId === s.id ? "تم النسخ ✓" : "نسخ الرابط"}</span>
+                </button>
+              ) : canManage ? (
+                <button
+                  type="button"
+                  disabled={pending || extBusyId === s.id}
+                  onClick={() => handleExternalLink(s, "generate")}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-violet-500/35 bg-violet-500/10 px-3 text-xs font-extrabold text-violet-700 dark:text-violet-200 transition active:scale-95 hover:bg-violet-500/20 cursor-pointer disabled:opacity-50"
+                >
+                  {extBusyId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}
+                  <span className="truncate">إنشاء رابط</span>
+                </button>
+              ) : (
+                <div />
+              )}
+
+              <a
+                href={`/admin/sessions/${s.id}?tab=documents`}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 text-xs font-extrabold text-amber-700 dark:text-amber-200 transition active:scale-95 hover:bg-amber-500/20"
+              >
+                <span className="truncate">PDF الشُّعب والتقرير</span>
+              </a>
+
+              <a
+                href={`/admin/sessions/${s.id}?tab=attendance`}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-border bg-muted/50 px-3 text-xs font-bold text-foreground transition active:scale-95 hover:border-gold/40"
+              >
+                <QrCode className="h-3.5 w-3.5 text-gold" />
+                <span className="truncate">الحضور وQR</span>
+              </a>
+
+              <a
+                href={`/admin/sessions/${s.id}`}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-gold/35 bg-gold/15 px-3 text-xs font-extrabold text-gold-deep dark:text-gold-light transition active:scale-95 hover:bg-gold/25"
+              >
+                <span className="truncate">إدارة الجلسة</span>
+              </a>
+            </div>
+
+            {/* أدوات ثانوية مرتبة بدون تزاحم */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {s.externalToken && (
                   <>
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold text-violet-200">
-                        <Link2 className="h-3.5 w-3.5 text-violet-300 shrink-0" />
-                        <span>رابط تسجيل مستقل (بدون دخول أو ظهور للمنصة)</span>
-                      </p>
-                      <p
-                        dir="ltr"
-                        className="truncate rounded-lg border border-border bg-black/30 px-2.5 py-1 font-mono text-[11px] text-foreground/80 select-all"
-                      >
-                        {sessionExternalUrl(s.externalToken)}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => copyExternalUrl(s.id, s.externalToken!)}
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-violet-400/35 bg-violet-500/15 px-2.5 text-[11px] font-extrabold text-violet-100 hover:bg-violet-500/25"
-                      >
-                        {copiedExtId === s.id ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
-                        {copiedExtId === s.id ? "تم النسخ" : "نسخ الرابط"}
-                      </button>
-                      <a
-                        href={sessionExternalUrl(s.externalToken)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-white/[0.04] px-2.5 text-[11px] font-bold text-foreground/90 hover:border-violet-400/35 hover:text-violet-200"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        معاينة
-                      </a>
-                      {canManage && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={pending || extBusyId === s.id}
-                            onClick={() => handleExternalLink(s, "regenerate")}
-                            title="تغيير الرابط وإيقاف القديم"
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted/35 px-2.5 text-[11px] font-bold text-foreground/80 hover:border-amber-400/35 hover:text-amber-200 disabled:opacity-50"
-                          >
-                            {extBusyId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
-                            تجديد
-                          </button>
-                          <button
-                            type="button"
-                            disabled={pending || extBusyId === s.id}
-                            onClick={() => handleExternalLink(s, "revoke")}
-                            title="إلغاء وإيقاف الرابط المستقل"
-                            className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-400/20 bg-red-500/[0.06] px-2.5 text-[11px] font-bold text-red-300 hover:bg-red-500/15 disabled:opacity-50"
-                          >
-                            <Unlink className="h-3.5 w-3.5" />
-                            إلغاء
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[11px] font-bold text-foreground/80">
-                        رابط تسجيل مستقل (خارج المنصة):{" "}
-                        <span className="text-muted-foreground">غير مفعّل</span>
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        أنشئ رابطًا مباشرًا يرسل للمشاركين للتسجيل بدون تسجيل دخول أو أي إشارة للمنصة.
-                      </p>
-                    </div>
+                    <a
+                      href={sessionExternalUrl(s.externalToken)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted/40 px-2.5 text-[11px] font-bold text-muted-foreground hover:text-foreground"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      معاينة الرابط
+                    </a>
                     {canManage && (
-                      <button
-                        type="button"
-                        disabled={pending || extBusyId === s.id}
-                        onClick={() => handleExternalLink(s, "generate")}
-                        className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-violet-400/35 bg-violet-500/15 px-3 text-[11px] font-extrabold text-violet-100 hover:bg-violet-500/25 disabled:opacity-50"
-                      >
-                        {extBusyId === s.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
-                        إنشاء رابط تسجيل مستقل
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          disabled={pending || extBusyId === s.id}
+                          onClick={() => handleExternalLink(s, "regenerate")}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted/40 px-2.5 text-[11px] font-bold text-muted-foreground hover:text-foreground disabled:opacity-50 cursor-pointer"
+                        >
+                          <RefreshCw className="h-3 w-3" />
+                          تجديد
+                        </button>
+                        <button
+                          type="button"
+                          disabled={pending || extBusyId === s.id}
+                          onClick={() => handleExternalLink(s, "revoke")}
+                          className="inline-flex h-8 items-center gap-1 rounded-lg border border-red-500/20 bg-red-500/5 px-2.5 text-[11px] font-bold text-red-700 dark:text-red-300 disabled:opacity-50 cursor-pointer"
+                        >
+                          <Unlink className="h-3 w-3" />
+                          إيقاف الرابط
+                        </button>
+                      </>
                     )}
                   </>
                 )}
               </div>
-            )}
+
+              {canManage && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setQrFor(qrFor === s.id ? null : s.id)}
+                    title="كود QR"
+                    className={`inline-flex h-8 items-center gap-1 rounded-lg border px-2.5 text-[11px] font-bold transition cursor-pointer ${
+                      qrFor === s.id
+                        ? "border-gold/40 bg-gold/15 text-gold-deep dark:text-gold-light"
+                        : "border-border bg-muted/40 text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <QrCode className="h-3.5 w-3.5" />
+                    QR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(s)}
+                    title="تعديل"
+                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-muted/40 px-2.5 text-[11px] font-bold text-muted-foreground hover:text-foreground cursor-pointer"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    تعديل
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => remove(s)}
+                    title="حذف"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/5 text-red-700 dark:text-red-300 hover:bg-red-500/15 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
 
             {/* QR الجلسة */}
             {qrFor === s.id && sessionQrUrl(s.qrToken) && (
-              <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl border border-gold/20 bg-night/60 p-4">
+              <div className="mt-3 flex flex-wrap items-center gap-4 rounded-2xl border border-gold/25 bg-muted/40 p-4">
                 <div className="rounded-xl bg-white p-2">
                   <img src={`/api/qr?data=${encodeURIComponent(sessionQrUrl(s.qrToken)!)}&size=180`} alt={`QR — ${s.title}`} width={180} height={180} className="h-auto w-[160px]" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-extrabold text-gold-light">كود حضور هذه الجلسة</p>
+                  <p className="text-xs font-extrabold text-gold-deep dark:text-gold-light">كود حضور هذه الجلسة</p>
                   <p className="mt-1 break-all rounded-lg bg-muted/35 px-2 py-1.5 text-[10px] text-muted-foreground" dir="ltr">{sessionQrUrl(s.qrToken)}</p>
-                  <Button variant="outline" size="sm" onClick={() => window.print()} className="mt-2 rounded-lg border-white/15 text-xs text-foreground/80">
+                  <Button variant="outline" size="sm" onClick={() => window.print()} className="mt-2 rounded-lg border-border text-xs text-foreground/80">
                     <Printer className="h-3.5 w-3.5" /> طباعة
                   </Button>
                 </div>
@@ -517,7 +545,7 @@ export function SessionManager({
       {/* نموذج الإضافة/التعديل */}
       {adding ? (
         <div className="space-y-4 rounded-3xl border border-gold/25 bg-surface p-5">
-          <h3 className="text-sm font-extrabold text-gold-light">
+          <h3 className="text-sm font-extrabold text-gold-deep dark:text-gold-light">
             {editing ? "تعديل الجلسة" : isCourse ? "محاضرة جديدة" : `تحديد ${sessionWord}`}
           </h3>
           <div className="space-y-2">
@@ -555,7 +583,7 @@ export function SessionManager({
                   variant="outline"
                   size="sm"
                   onClick={() => setPreviewImg({ src: form.image, title: form.title || "صورة الجلسة" })}
-                  className="h-8 gap-1.5 rounded-lg border-gold/30 bg-gold/[0.1] text-xs font-bold text-gold-light hover:bg-gold/20"
+                  className="h-8 gap-1.5 rounded-lg border-gold/30 bg-gold/[0.1] text-xs font-bold text-gold-deep dark:text-gold-light hover:bg-gold/20"
                 >
                   <Maximize2 className="h-3.5 w-3.5" /> فحص وتكبير وتحميل
                 </Button>
@@ -583,7 +611,7 @@ export function SessionManager({
 
           {/* ── التسجيل: كل جلسة معاملة الورشة ── */}
           <div className="space-y-4 rounded-2xl border border-gold/25 bg-gold/[0.03] p-4">
-            <p className="text-xs font-extrabold text-gold-light">التسجيل في هذه الجلسة — مستقل عن موعد الإقامة</p>
+            <p className="text-xs font-extrabold text-gold-deep dark:text-gold-light">التسجيل في هذه الجلسة — مستقل عن موعد الإقامة</p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -627,13 +655,13 @@ export function SessionManager({
                       type="checkbox"
                       checked={form.seats === "0"}
                       onChange={(e) => setForm((p) => ({ ...p, seats: e.target.checked ? "0" : "50" }))}
-                      className="rounded border-white/20 bg-white/5 text-gold"
+                      className="rounded border-white/20 bg-muted/40 text-gold"
                     />
                     <span>مفتوح بدون حد أقصى ∞</span>
                   </label>
                 </div>
                 {form.seats === "0" ? (
-                  <div className="flex h-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 px-3 text-xs font-bold text-gold-light">
+                  <div className="flex h-10 items-center justify-center rounded-xl border border-gold/30 bg-gold/10 px-3 text-xs font-bold text-gold-deep dark:text-gold-light">
                     مقاعد مفتوحة للجميع (بدون حد أقصى)
                   </div>
                 ) : (
@@ -674,8 +702,8 @@ export function SessionManager({
             {(!editing || !editing.externalToken) ? (
               <div className="flex items-center justify-between gap-3 rounded-xl border border-violet-400/20 bg-violet-500/[0.05] px-3 py-2.5">
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-xs font-bold text-violet-200">
-                    <Link2 className="h-3.5 w-3.5 text-violet-300" />
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-violet-700 dark:text-violet-200">
+                    <Link2 className="h-3.5 w-3.5 text-violet-700 dark:text-violet-300" />
                     إنشاء رابط تسجيل مستقل (بدون دخول للمنصة)
                   </p>
                   <p className="mt-0.5 text-[10px] leading-5 text-muted-foreground">
@@ -688,7 +716,7 @@ export function SessionManager({
                 />
               </div>
             ) : (
-              <p className="rounded-xl border border-violet-400/20 bg-violet-500/[0.05] px-3 py-2 text-[11px] font-bold text-violet-200">
+              <p className="rounded-xl border border-violet-400/20 bg-violet-500/[0.05] px-3 py-2 text-[11px] font-bold text-violet-700 dark:text-violet-200">
                 ✓ الرابط المستقل مفعّل لهذه الجلسة — يمكنك نسخه أو تجديده أو إلغاؤه مباشرة من بطاقة الجلسة.
               </p>
             )}
@@ -761,14 +789,14 @@ export function SessionManager({
             <Button onClick={submit} disabled={pending} className="h-11 flex-1 rounded-xl bg-gradient-to-b from-gold-light to-gold text-sm font-extrabold text-night">
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : editing ? "حفظ" : isCourse ? "إضافة المحاضرة" : "حفظ الموعد"}
             </Button>
-            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }} className="h-11 rounded-xl border-white/15 text-sm text-foreground/80">
+            <Button variant="outline" onClick={() => { setAdding(false); setEditing(null); }} className="h-11 rounded-xl border-border text-sm text-foreground/80">
               إلغاء
             </Button>
           </div>
         </div>
       ) : (
         canManage && (
-          <Button onClick={openAdd} variant="outline" className="h-11 w-full rounded-xl border-gold/30 bg-gold/[0.06] text-sm font-extrabold text-gold-light hover:bg-gold/[0.12]">
+          <Button onClick={openAdd} variant="outline" className="h-11 w-full rounded-xl border-gold/30 bg-gold/[0.06] text-sm font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.12]">
             <Plus className="h-4 w-4" />
             {isCourse ? "إضافة محاضرة" : `تحديد ${sessionWord}`}
           </Button>
@@ -788,7 +816,7 @@ export function SessionManager({
 
 function Link2Quick({ href, label }: { href: string; label: string }) {
   return (
-    <a href={href} className="inline-flex h-9 items-center rounded-xl border border-gold/30 bg-gold/[0.08] px-3.5 text-[11px] font-extrabold text-gold-light transition-colors hover:bg-gold/[0.16]">
+    <a href={href} className="inline-flex h-9 items-center rounded-xl border border-gold/30 bg-gold/[0.08] px-3.5 text-[11px] font-extrabold text-gold-deep dark:text-gold-light transition-colors hover:bg-gold/[0.16]">
       {label}
     </a>
   );

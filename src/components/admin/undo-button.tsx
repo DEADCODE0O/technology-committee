@@ -48,12 +48,12 @@ export function UndoButton({ auditId, summary }: { auditId: string; summary: str
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent dir="rtl" className="max-w-md rounded-3xl border-border bg-card">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-sm font-extrabold text-zinc-50">
+            <DialogTitle className="flex items-center gap-2 text-sm font-extrabold text-foreground">
               <Undo2 className="h-4 w-4 text-sky-300" />
               التراجع عن هذه العملية؟
             </DialogTitle>
-            <DialogDescription className="text-xs leading-6 text-zinc-500">
-              <span className="flex items-start gap-1.5 rounded-xl border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2 text-[11px] text-zinc-400">
+            <DialogDescription className="text-xs leading-6 text-muted-foreground">
+              <span className="flex items-start gap-1.5 rounded-xl border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2 text-[11px] text-muted-foreground">
                 <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sky-300/70" />
                 سيُعاد الوضع كما كان قبل: «{summary}» — التراجع نفسه يُوثَّق في السجل ولا يمسح التاريخ.
               </span>
@@ -70,7 +70,7 @@ export function UndoButton({ auditId, summary }: { auditId: string; summary: str
               {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Undo2 className="h-4 w-4" />}
               تنفيذ التراجع
             </Button>
-            <Button onClick={() => setOpen(false)} variant="outline" className="h-11 flex-1 rounded-xl border-white/10 text-xs font-bold text-zinc-300">
+            <Button onClick={() => setOpen(false)} variant="outline" className="h-11 flex-1 rounded-xl border-border text-xs font-bold text-foreground/80">
               إلغاء
             </Button>
           </div>

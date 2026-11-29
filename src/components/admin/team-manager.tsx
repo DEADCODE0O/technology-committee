@@ -71,13 +71,13 @@ export function TeamManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-zinc-100">
+          <h1 className="flex items-center gap-2.5 text-xl font-extrabold text-foreground">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gold/30 bg-gold/[0.1] text-gold">
               <Users className="h-5 w-5" />
             </span>
             الفرق
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">{teams.length} فريقًا · ترتيب الفرق يظهر في صفحة المتصدرين</p>
+          <p className="mt-1 text-sm text-muted-foreground">{teams.length} فريقًا · ترتيب الفرق يظهر في صفحة المتصدرين</p>
         </div>
         {canManage && (
           <div className="flex items-center gap-2">
@@ -100,7 +100,7 @@ export function TeamManager({
         onSuccess={() => router.refresh()}
       />
 
-      {msg && <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-light">{msg}</p>}
+      {msg && <p className="rounded-xl border border-gold/25 bg-gold/[0.06] px-4 py-3 text-sm font-bold text-gold-deep dark:text-gold-light">{msg}</p>}
 
       {/* إنشاء فريق */}
       {creating && canManage && (
@@ -132,51 +132,51 @@ export function TeamManager({
 
       {/* الفرق */}
       {teams.length === 0 && (
-        <div className="rounded-3xl border border-white/[0.06] bg-surface p-10 text-center">
+        <div className="rounded-3xl border border-border bg-surface p-10 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/20 bg-gold/[0.06] text-2xl">🛡️</span>
-          <h2 className="mt-4 text-base font-extrabold text-zinc-200">لا فرق بعد</h2>
-          <p className="mt-1.5 text-sm text-zinc-500">أنشئ فريقًا وأضف الأعضاء — الفرق تتنافس بترتيب خاص في المتصدرين</p>
+          <h2 className="mt-4 text-base font-extrabold text-foreground/90">لا فرق بعد</h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">أنشئ فريقًا وأضف الأعضاء — الفرق تتنافس بترتيب خاص في المتصدرين</p>
         </div>
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {teams.map((t) => (
-          <article key={t.id} className="rounded-3xl border border-white/[0.07] bg-surface p-5">
+          <article key={t.id} className="rounded-3xl border border-border bg-surface p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="text-2xl">{t.icon}</span>
                 <div className="min-w-0">
-                  <h3 className="truncate text-sm font-extrabold text-zinc-100">{t.name}</h3>
-                  <p className="text-[11px] text-zinc-500">{t.members.length} أعضاء · {t.points} نقطة</p>
+                  <h3 className="truncate text-sm font-extrabold text-foreground">{t.name}</h3>
+                  <p className="text-[11px] text-muted-foreground">{t.members.length} أعضاء · {t.points} نقطة</p>
                 </div>
               </div>
               {canManage && (
                 <Button
                   onClick={() => confirm(`حذف فريق «${t.name}»؟`) && run(() => deleteTeam(t.id), "حُذف الفريق")}
-                  variant="ghost" className="h-8 w-8 shrink-0 rounded-lg p-0 text-red-300" title="حذف"
+                  variant="ghost" className="h-8 w-8 shrink-0 rounded-lg p-0 text-red-700 dark:text-red-300" title="حذف"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               )}
             </div>
 
-            {t.description && <p className="mt-2 text-xs leading-6 text-zinc-500">{t.description}</p>}
+            {t.description && <p className="mt-2 text-xs leading-6 text-muted-foreground">{t.description}</p>}
 
             {/* الأعضاء */}
             {t.members.length > 0 && (
               <ul className="mt-3 space-y-1.5">
                 {t.members.map((m) => (
-                  <li key={m.userId} className="flex items-center justify-between gap-2 rounded-xl bg-white/[0.02] px-3 py-2">
+                  <li key={m.userId} className="flex items-center justify-between gap-2 rounded-xl bg-muted/40 px-3 py-2">
                     <span className="flex min-w-0 items-center gap-2">
                       {m.role === "LEADER" && <Crown className="h-3.5 w-3.5 shrink-0 text-gold" />}
-                      <span className="truncate text-xs font-bold text-zinc-200">{m.name}</span>
+                      <span className="truncate text-xs font-bold text-foreground/90">{m.name}</span>
                     </span>
                     {canManage && (
                       <span className="flex shrink-0 gap-1.5">
                         {m.role !== "LEADER" && (
                           <button
                             onClick={() => run(() => setTeamMember({ teamId: t.id, userId: m.userId, role: "LEADER" }), "عُيّن قائدًا")}
-                            className="text-zinc-500 hover:text-gold" title="تعيين قائدًا"
+                            className="text-muted-foreground hover:text-gold" title="تعيين قائدًا"
                           >
                             <Crown className="h-3.5 w-3.5" />
                           </button>
@@ -198,7 +198,7 @@ export function TeamManager({
             {t.achievements.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2">
                 {t.achievements.map((a) => (
-                  <span key={a.id} className="rounded-lg bg-gold/[0.08] px-2.5 py-1 text-[11px] font-bold text-gold-light" title={a.title}>
+                  <span key={a.id} className="rounded-lg bg-gold/[0.08] px-2.5 py-1 text-[11px] font-bold text-gold-deep dark:text-gold-light" title={a.title}>
                     {a.icon} {a.title}
                   </span>
                 ))}
@@ -207,11 +207,11 @@ export function TeamManager({
 
             {/* أدوات إدارة */}
             {canManage && (
-              <div className="mt-4 grid gap-2 border-t border-white/[0.06] pt-4 sm:grid-cols-2">
+              <div className="mt-4 grid gap-2 border-t border-border pt-4 sm:grid-cols-2">
                 <div className="flex gap-2">
                   <select value="" onChange={(e) => {
                     if (e.target.value) run(() => setTeamMember({ teamId: t.id, userId: e.target.value, role: "MEMBER" }), "أُضيف العضو");
-                  }} className="h-9 min-w-0 flex-1 rounded-lg border border-white/10 bg-white/[0.02] px-2 text-xs">
+                  }} className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-muted/40 px-2 text-xs">
                     <option value="">+ إضافة عضو...</option>
                     {students
                       .filter((s) => !t.members.some((m) => m.userId === s.id))

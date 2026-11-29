@@ -18,7 +18,7 @@ export function DeleteActivityButton({ activityId, activityTitle }: { activityId
       <button
         onClick={() => setConfirming(true)}
         title="حذف (فقط إن لم يكن عليه تسجيلات)"
-        className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 text-xs font-bold text-zinc-400 transition-colors hover:border-red-500/30 hover:text-red-300"
+        className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-border bg-muted/40 px-4 text-xs font-bold text-muted-foreground transition-colors hover:border-red-500/30 hover:text-red-300"
       >
         <Trash2 className="h-4 w-4" />
         حذف
@@ -39,12 +39,12 @@ export function DeleteActivityButton({ activityId, activityTitle }: { activityId
           })
         }
         disabled={pending}
-        className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/[0.08] px-4 text-xs font-extrabold text-red-300"
+        className="inline-flex h-11 items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/[0.08] px-4 text-xs font-extrabold text-red-700 dark:text-red-300"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
         تأكيد حذف «{activityTitle.slice(0, 18)}»
       </button>
-      <button onClick={() => setConfirming(false)} className="rounded-xl border border-white/10 px-3 py-2 text-xs font-bold text-zinc-400">
+      <button onClick={() => setConfirming(false)} className="rounded-xl border border-border px-3 py-2 text-xs font-bold text-muted-foreground">
         إلغاء
       </button>
     </div>

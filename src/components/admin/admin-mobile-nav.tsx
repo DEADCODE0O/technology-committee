@@ -72,7 +72,8 @@ export function AdminMobileNav({ items, userEmail, userRoleLabel }: AdminMobileN
       isActive:
         pathname.startsWith("/admin/activities") ||
         pathname.startsWith("/admin/sessions") ||
-        pathname.startsWith("/admin/programs"),
+        pathname.startsWith("/admin/programs") ||
+        pathname.startsWith("/admin/tasks"),
     },
     {
       key: "students",

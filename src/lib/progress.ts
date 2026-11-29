@@ -58,7 +58,7 @@ const _getCachedStudentProgress = (userId: string) =>
   unstable_cache(
     async () => {
       const season = await getActiveSeason();
-      const [allAgg, seasonAgg, attendance] = await Promise.all([
+      const [allAgg, seasonAgg, attendance, tasksDone] = await Promise.all([
         db.pointEvent.aggregate({ where: { userId }, _sum: { points: true } }),
         season
           ? db.pointEvent.aggregate({ where: { userId, seasonId: season.id }, _sum: { points: true } })
@@ -67,6 +67,7 @@ const _getCachedStudentProgress = (userId: string) =>
           where: { present: true, registration: { userId } },
           select: { markedAt: true, createdAt: true },
         }),
+        db.taskAssignment.count({ where: { userId, status: "EVALUATED" } }),
       ]);
 
       const xp = allAgg._sum.points ?? 0;
@@ -84,7 +85,7 @@ const _getCachedStudentProgress = (userId: string) =>
         seasonName: season?.name ?? null,
         streakWeeks: computeStreakWeeks(dates),
         attendedCount: attendance.length,
-        tasksCompleted: 0,
+        tasksCompleted: tasksDone,
         questsCompleted: 0,
       };
     },

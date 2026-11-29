@@ -64,20 +64,20 @@ export default async function LeaderboardPage({
   const third = rows[2] ?? null;
   const remainingRows = rows.slice(3);
 
-  const unverified = await getUnverifiedSessionUser();
-  if (unverified) {
-    redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
-  }
-
   const user = await getCurrentUser();
   if (!user) {
+    const unverified = await getUnverifiedSessionUser();
+    if (unverified) {
+      redirect(`/register/verify?email=${encodeURIComponent(unverified.email)}&notice=need_verification`);
+    }
     redirect("/login?returnTo=/leaderboard");
   }
-  const isStudent = user.role === "STUDENT";
+  const isStudent = user.role === "STUDENT" || Boolean(user.profile);
 
   let shellUser: {
     name: string;
     email: string;
+    role?: string;
     avatarUrl?: string | null;
     avatarFrameId?: string | null;
     level?: number;
@@ -94,6 +94,7 @@ export default async function LeaderboardPage({
     shellUser = {
       name: user.profile?.fullName ?? user.email,
       email: user.email,
+      role: user.role,
       avatarUrl: user.avatarUrl,
       avatarFrameId: user.avatarFrameId,
       level: progress.level,

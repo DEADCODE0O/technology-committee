@@ -31,12 +31,12 @@ export default async function AdminNotificationsPage() {
     <div className="mx-auto max-w-6xl space-y-6">
       <AdminSectionTabs tabs={[{ label: "منشورات المجتمع", href: "/admin/community", exact: true }, { label: "الاستبيانات", href: "/admin/surveys" }, { label: "الإشعارات", href: "/admin/notifications" }]} />
       <div>
-        <h1 className="text-2xl font-extrabold text-zinc-50">الإشعارات</h1>
-        <p className="mt-1 text-sm leading-6 text-zinc-500">
+        <h1 className="text-2xl font-extrabold text-foreground">الإشعارات</h1>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           أرسل رسالة مهمة لجمهور مستهدف — الإشعار المهم يظهر بنرًا أعلى لوحة الطالب حتى يضغط «تم»
           ويبقى دائمًا في مركز إشعاراته للرجوع إلى رابط الجروب أو الرسالة وقتما شاء.
-          يدعم <span className="font-bold text-gold-light">أزرارًا متعددة</span> و<span className="font-bold text-gold-light">صورًا</span> (درايف/رابط/رفع) ويمكنك
-          <span className="font-bold text-zinc-300">تعديل</span> أي إشعار مرسل أو حذفه.
+          يدعم <span className="font-bold text-gold-deep dark:text-gold-light">أزرارًا متعددة</span> و<span className="font-bold text-gold-deep dark:text-gold-light">صورًا</span> (درايف/رابط/رفع) ويمكنك
+          <span className="font-bold text-foreground/80">تعديل</span> أي إشعار مرسل أو حذفه.
         </p>
       </div>
 

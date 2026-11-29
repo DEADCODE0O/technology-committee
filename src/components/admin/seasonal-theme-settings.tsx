@@ -72,7 +72,7 @@ export function SeasonalThemeSettings({
               className={`relative flex flex-col justify-between rounded-2xl border p-4 transition-all ${
                 isActive
                   ? "border-gold bg-gold/[0.08] shadow-[0_0_30px_-5px_rgba(34,211,238,0.3)]"
-                  : "border-white/[0.08] bg-surface hover:border-white/20 hover:bg-white/[0.02]"
+                  : "border-border bg-surface hover:border-white/20 hover:bg-muted/40"
               }`}
             >
               <div>
@@ -80,8 +80,8 @@ export function SeasonalThemeSettings({
                   <div className="flex items-center gap-2">
                     <span className="text-2xl" aria-hidden="true">{theme.icon}</span>
                     <div>
-                      <h3 className="text-sm font-extrabold text-zinc-100">{theme.name}</h3>
-                      <p className="text-[11px] font-bold text-zinc-400">{theme.tagline}</p>
+                      <h3 className="text-sm font-extrabold text-foreground">{theme.name}</h3>
+                      <p className="text-[11px] font-bold text-muted-foreground">{theme.tagline}</p>
                     </div>
                   </div>
                   <span
@@ -96,13 +96,13 @@ export function SeasonalThemeSettings({
                   </span>
                 </div>
 
-                <p className="mt-3 text-xs leading-5 text-zinc-400">
+                <p className="mt-3 text-xs leading-5 text-muted-foreground">
                   {theme.description}
                 </p>
 
                 {/* ألوان الهوية */}
                 <div className="mt-3 flex items-center gap-1.5">
-                  <span className="text-[10px] text-zinc-500 font-bold">اللمسات:</span>
+                  <span className="text-[10px] text-muted-foreground font-bold">اللمسات:</span>
                   <span
                     className="h-3.5 w-3.5 rounded-full border border-white/20 shadow-sm"
                     style={{ backgroundColor: theme.accentColor }}
@@ -116,9 +116,9 @@ export function SeasonalThemeSettings({
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-white/[0.06]">
+              <div className="mt-4 pt-3 border-t border-border">
                 {isActive ? (
-                  <div className="flex items-center justify-center gap-1.5 rounded-xl bg-gold/20 py-2 text-xs font-extrabold text-gold-light">
+                  <div className="flex items-center justify-center gap-1.5 rounded-xl bg-gold/20 py-2 text-xs font-extrabold text-gold-deep dark:text-gold-light">
                     <CheckCircle2 className="h-4 w-4 text-gold" />
                     الثيم المفعل حالياً
                   </div>
@@ -127,7 +127,7 @@ export function SeasonalThemeSettings({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleApplyTheme(theme.id)}
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.04] py-2 text-xs font-bold text-zinc-300 hover:border-gold/40 hover:bg-gold/10 hover:text-gold-light transition-all disabled:opacity-50"
+                    className="w-full rounded-xl border border-border bg-muted/40 py-2 text-xs font-bold text-foreground/80 hover:border-gold/40 hover:bg-gold/10 hover:text-gold-light transition-all disabled:opacity-50"
                   >
                     {isPending ? "جاري التفعيل..." : "تفعيل هذا الثيم"}
                   </button>
@@ -141,18 +141,18 @@ export function SeasonalThemeSettings({
       {/* ── تخصيص شريط التهنئة والزينة ── */}
       <form
         onSubmit={handleSaveBannerSettings}
-        className="rounded-2xl border border-white/[0.08] bg-surface p-5 space-y-4"
+        className="rounded-2xl border border-border bg-surface p-5 space-y-4"
       >
         <div className="flex items-center gap-2">
           <Megaphone className="h-5 w-5 text-gold" />
-          <h3 className="text-sm font-extrabold text-zinc-100">
+          <h3 className="text-sm font-extrabold text-foreground">
             شريط التهنئة وزينة المناسبة
           </h3>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-zinc-400 mb-1">
+            <label className="block text-xs font-bold text-muted-foreground mb-1">
               نص التهنئة أو الإعلان الموسمي (يظهر أعلى الموقع):
             </label>
             <input
@@ -160,12 +160,12 @@ export function SeasonalThemeSettings({
               value={bannerText}
               onChange={(e) => setBannerText(e.target.value)}
               placeholder="مثال: 🌙 مبارك عليكم شهر رمضان المبارك..."
-              className="w-full rounded-xl border border-white/10 bg-night/80 px-4 py-2.5 text-xs text-zinc-100 placeholder:text-zinc-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
+              className="w-full rounded-xl border border-border bg-night/80 px-4 py-2.5 text-xs text-foreground placeholder:text-zinc-600 focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
             />
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-1">
-            <label className="flex items-center gap-2 text-xs font-bold text-zinc-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-bold text-foreground/80 cursor-pointer">
               <input
                 type="checkbox"
                 checked={showBanner}
@@ -175,7 +175,7 @@ export function SeasonalThemeSettings({
               إظهار شريط التهنئة أعلى كافة صفحات الموقع
             </label>
 
-            <label className="flex items-center gap-2 text-xs font-bold text-zinc-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-bold text-foreground/80 cursor-pointer">
               <input
                 type="checkbox"
                 checked={enableDecorations}

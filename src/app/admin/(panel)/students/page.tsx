@@ -234,7 +234,7 @@ export default async function AdminStudentsPage({
                 {students.map((s) => {
                   const points = s.pointEvents.reduce((sum, e) => sum + e.points, 0);
                   return (
-                    <tr key={s.id} className="border-b border-white/[0.04] transition-colors hover:bg-muted/35">
+                    <tr key={s.id} className="border-b border-border transition-colors hover:bg-muted/35">
                       <td className="px-4 py-3.5">
                         <Link href={`/admin/students/${s.id}`} className="group flex items-center gap-3">
                           <AvatarWithFrame
@@ -265,7 +265,7 @@ export default async function AdminStudentsPage({
                             </span>
                           )}
                           {!s.profile && (
-                            <span className="ms-1 inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-400/[0.1] px-1.5 py-0.5 text-[9px] font-bold text-amber-300" title="لم يكتمل الملف الطلابي بعد">
+                            <span className="ms-1 inline-flex items-center gap-1 rounded-md border border-amber-400/30 bg-amber-400/[0.1] px-1.5 py-0.5 text-[9px] font-bold text-amber-700 dark:text-amber-300" title="لم يكتمل الملف الطلابي بعد">
                               غير مكتمل
                             </span>
                           )}
@@ -285,7 +285,7 @@ export default async function AdminStudentsPage({
                         <p className="text-zinc-600">{GENDER_LABELS[s.profile?.gender ?? ""] ?? ""}</p>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="flex items-center gap-1 text-xs font-extrabold text-gold-light">
+                        <span className="flex items-center gap-1 text-xs font-extrabold text-gold-deep dark:text-gold-light">
                           <Zap className="h-3.5 w-3.5" />
                           {points} نقطة
                         </span>
@@ -296,10 +296,10 @@ export default async function AdminStudentsPage({
                       <td className="px-4 py-3.5">
                         <span className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
                           s.status === "ACTIVE"
-                            ? "border border-gold/25 bg-gold/[0.06] text-gold-light"
+                            ? "border border-gold/25 bg-gold/[0.06] text-gold-deep dark:text-gold-light"
                             : s.status === "PENDING_VERIFICATION"
-                            ? "border border-amber-500/30 bg-amber-500/10 text-amber-300"
-                            : "border border-red-500/25 bg-red-500/[0.06] text-red-300"
+                            ? "border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                            : "border border-red-500/25 bg-red-500/[0.06] text-red-700 dark:text-red-300"
                         }`}>
                           {s.status === "ACTIVE" ? "نشط" : s.status === "PENDING_VERIFICATION" ? "بانتظار تأكيد OTP" : "معلق"}
                         </span>
@@ -326,7 +326,7 @@ export default async function AdminStudentsPage({
                             />
                           )}
                           {canManage && <SuspendToggle userId={s.id} active={s.status === "ACTIVE"} />}
-                          <Link href={`/admin/students/${s.id}`} className="rounded-lg border border-gold/30 bg-gold/[0.08] px-3 py-1.5 text-xs font-extrabold text-gold-light hover:bg-gold/[0.15]">
+                          <Link href={`/admin/students/${s.id}`} className="rounded-lg border border-gold/30 bg-gold/[0.08] px-3 py-1.5 text-xs font-extrabold text-gold-deep dark:text-gold-light hover:bg-gold/[0.15]">
                             الملف
                           </Link>
                         </div>
@@ -349,7 +349,7 @@ export default async function AdminStudentsPage({
               السابق
             </Link>
           )}
-          <span className="rounded-xl border border-gold/30 bg-gold/[0.08] px-4 py-2 text-xs font-extrabold text-gold-light">
+          <span className="rounded-xl border border-gold/30 bg-gold/[0.08] px-4 py-2 text-xs font-extrabold text-gold-deep dark:text-gold-light">
             {page} / {totalPages}
           </span>
           {page < totalPages && (

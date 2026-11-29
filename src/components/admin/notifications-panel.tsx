@@ -123,15 +123,15 @@ export function NotificationsPanel({
             onDone={cancelEdit}
           />
         ) : (
-          <p className="rounded-3xl border border-white/[0.07] bg-surface p-6 text-center text-sm text-zinc-500">صلاحية العرض فقط</p>
+          <p className="rounded-3xl border border-border bg-surface p-6 text-center text-sm text-muted-foreground">صلاحية العرض فقط</p>
         )}
       </div>
 
       {/* السجل */}
       <div className="min-w-0 space-y-3">
-        <h2 className="text-base font-extrabold text-zinc-100">الإشعارات المرسلة ({notifications.length})</h2>
+        <h2 className="text-base font-extrabold text-foreground">الإشعارات المرسلة ({notifications.length})</h2>
         {notifications.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-gold/15 bg-white/[0.01] px-4 py-10 text-center text-sm text-zinc-500">
+          <p className="rounded-2xl border border-dashed border-gold/15 bg-muted/40 px-4 py-10 text-center text-sm text-muted-foreground">
             لم تُرسل إشعارات بعد
           </p>
         ) : (
@@ -144,11 +144,11 @@ export function NotificationsPanel({
                     ? "border-sky-400/40 bg-sky-400/[0.06]"
                     : n.pinned || n.type === "IMPORTANT"
                       ? "border-gold/30 bg-gold/[0.05]"
-                      : "border-white/[0.07] bg-surface"
+                      : "border-border bg-surface"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 text-sm font-bold text-zinc-100">
+                  <p className="min-w-0 text-sm font-bold text-foreground">
                     <span className="me-1.5">{NOTIFICATION_TYPE_ICONS[n.type] ?? "🔔"}</span>
                     {n.title}
                   </p>
@@ -161,7 +161,7 @@ export function NotificationsPanel({
                         className={`rounded-lg border p-1.5 transition-colors disabled:opacity-50 ${
                           editId === n.id
                             ? "border-sky-400/40 bg-sky-400/10 text-sky-300"
-                            : "border-white/10 bg-white/[0.03] text-zinc-500 hover:text-sky-300"
+                            : "border-border bg-muted/40 text-muted-foreground hover:text-sky-300"
                         }`}
                       >
                         {loadingEdit === n.id ? (
@@ -176,21 +176,21 @@ export function NotificationsPanel({
                         onClick={() => doDelete(n.id, n.title)}
                         disabled={deleting || loadingEdit === n.id}
                         title="حذف"
-                        className="rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-zinc-500 transition-colors hover:text-red-300 disabled:opacity-50"
+                        className="rounded-lg border border-border bg-muted/40 p-1.5 text-muted-foreground transition-colors hover:text-red-300 disabled:opacity-50"
                       >
                         {deleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
                       </button>
                     </div>
                   )}
                 </div>
-                {n.body && <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-zinc-500">{n.body}</p>}
+                {n.body && <p className="mt-1 line-clamp-2 text-[11px] leading-5 text-muted-foreground">{n.body}</p>}
                 {n.imageUrl && (
                   <div className="mt-2 w-fit">
                     <ImageWithPreview
                       src={n.imageUrl}
                       alt={n.title}
                       title={`صورة الإشعار: ${n.title}`}
-                      className="group relative h-16 w-28 overflow-hidden rounded-lg border border-white/[0.08] cursor-pointer"
+                      className="group relative h-16 w-28 overflow-hidden rounded-lg border border-border cursor-pointer"
                       imgClassName="h-full w-full object-cover transition-transform group-hover:scale-105"
                     />
                   </div>
@@ -208,7 +208,7 @@ export function NotificationsPanel({
                     ) : null;
                   })()}
                   {n.imageUrl && <span className="text-gold/70"><ImageIcon className="me-0.5 inline h-3 w-3" /> صورة</span>}
-                  {n.pinned && <span className="text-gold-light"><Pin className="me-0.5 inline h-3 w-3" /> مثبت</span>}
+                  {n.pinned && <span className="text-gold-deep dark:text-gold-light"><Pin className="me-0.5 inline h-3 w-3" /> مثبت</span>}
                   {n.expiresAt && <span title="ينتهي">⏳ {fmtDate(n.expiresAt)}</span>}
                   <span>{fmtDate(n.createdAt)}</span>
                 </div>
@@ -216,7 +216,7 @@ export function NotificationsPanel({
             ))}
           </ul>
         )}
-        <Link href="/admin/drive" className="block rounded-2xl border border-gold/20 bg-gold/[0.05] p-4 text-center text-xs font-bold text-gold-light hover:bg-gold/[0.1]">
+        <Link href="/admin/drive" className="block rounded-2xl border border-gold/20 bg-gold/[0.05] p-4 text-center text-xs font-bold text-gold-deep dark:text-gold-light hover:bg-gold/[0.1]">
           📁 مكتبة روابط جوجل درايف — أضف روابط تستخدمها في الإشعارات ←
         </Link>
       </div>

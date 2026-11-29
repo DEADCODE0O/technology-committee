@@ -47,11 +47,11 @@ export function PointRuleEditor({ rules, canManage }: { rules: Rule[]; canManage
         <li
           key={r.action}
           className={`flex items-center gap-3 rounded-2xl border px-4 py-3 ${
-            r.active ? "border-white/[0.06] bg-white/[0.02]" : "border-white/[0.06] bg-white/[0.01] opacity-60"
+            r.active ? "border-border bg-muted/40" : "border-border bg-muted/40 opacity-60"
           }`}
         >
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-zinc-200">{r.label}</p>
+            <p className="truncate text-sm font-bold text-foreground/90">{r.label}</p>
             <p className="text-[10px] text-zinc-600" dir="ltr">{r.action}</p>
           </div>
 
@@ -70,7 +70,7 @@ export function PointRuleEditor({ rules, canManage }: { rules: Rule[]; canManage
                 variant="outline"
                 disabled={busy === r.action}
                 onClick={() => save(r)}
-                className="h-10 rounded-lg border-gold/30 bg-gold/[0.08] px-3 text-xs font-extrabold text-gold-light"
+                className="h-10 rounded-lg border-gold/30 bg-gold/[0.08] px-3 text-xs font-extrabold text-gold-deep dark:text-gold-light"
               >
                 {busy === r.action ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
               </Button>
@@ -80,15 +80,15 @@ export function PointRuleEditor({ rules, canManage }: { rules: Rule[]; canManage
                 title={r.active ? "تعطيل القاعدة" : "تفعيل القاعدة"}
                 className={`rounded-lg border p-2 transition-colors ${
                   r.active
-                    ? "border-gold/30 bg-gold/[0.1] text-gold-light"
-                    : "border-white/10 bg-white/[0.03] text-zinc-500"
+                    ? "border-gold/30 bg-gold/[0.1] text-gold-deep dark:text-gold-light"
+                    : "border-border bg-muted/40 text-muted-foreground"
                 }`}
               >
                 <Power className="h-3.5 w-3.5" />
               </button>
             </>
           ) : (
-            <span className="text-sm font-extrabold text-gold-light">{r.points}</span>
+            <span className="text-sm font-extrabold text-gold-deep dark:text-gold-light">{r.points}</span>
           )}
         </li>
       ))}

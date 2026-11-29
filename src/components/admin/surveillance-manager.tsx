@@ -674,7 +674,7 @@ export function SurveillanceManager({
                         <p className="font-bold text-sm text-foreground">{st.displayName}</p>
                         <p className="text-xs text-muted-foreground">{st.email} · {st.phone}</p>
                       </div>
-                      <span className="rounded-full bg-gold/15 text-gold-light px-2.5 py-0.5 text-xs font-bold">
+                      <span className="rounded-full bg-gold/15 text-gold-deep dark:text-gold-light px-2.5 py-0.5 text-xs font-bold">
                         مستوى {st.level}
                       </span>
                     </div>

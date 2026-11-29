@@ -43,8 +43,8 @@ export default async function NotificationsPage() {
     >
       <div className="mx-auto max-w-3xl">
         <header className="mb-6">
-          <h1 className="text-2xl font-extrabold text-zinc-50">الإشعارات</h1>
-          <p className="mt-1.5 text-sm leading-6 text-zinc-400">
+          <h1 className="text-2xl font-extrabold text-foreground">الإشعارات</h1>
+          <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
             كل رسائل المنصة المهمة وروابط الجروبات والمهام — تبقى هنا دائمًا وترجع إليها وقتما تشاء.
           </p>
         </header>

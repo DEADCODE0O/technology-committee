@@ -312,6 +312,7 @@ export default async function StudentDashboardPage() {
       }}
       active="dashboard"
       unreadCount={badges.unreadCount}
+      openTaskCount={badges.openTaskCount}
     >
       <div className="space-y-6 max-w-4xl mx-auto">
         {/* 1) إعلانات مهمة مثبتة */}

@@ -22,7 +22,7 @@ export function DeleteNotificationButton({ notificationId }: { notificationId: s
       }}
       disabled={pending}
       title="حذف"
-      className="shrink-0 rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-zinc-500 transition-colors hover:text-red-300"
+      className="shrink-0 rounded-lg border border-border bg-muted/40 p-1.5 text-muted-foreground transition-colors hover:text-red-300"
     >
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
     </button>

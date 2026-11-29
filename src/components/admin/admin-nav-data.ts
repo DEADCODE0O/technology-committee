@@ -49,7 +49,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     href: "/admin/activities",
     iconKey: "activities",
     module: MODULES.WORKSHOPS,
-    matchPrefixes: ["/admin/activities", "/admin/sessions", "/admin/programs"],
+    matchPrefixes: ["/admin/activities", "/admin/sessions", "/admin/programs", "/admin/tasks"],
   },
   {
     key: "students",
