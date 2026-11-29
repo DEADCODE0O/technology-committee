@@ -75,7 +75,7 @@ import { A4PreviewModal } from "./a4-preview-modal";
 import {
   loadSessionPhotosFromVault,
   saveSessionPhotosToVault,
-} from "@/lib/documents/local-vault";
+} from "@/lib/documents/photo-vault";
 
 interface SessionDocumentsPanelProps {
   source: SessionDocSourceData;
