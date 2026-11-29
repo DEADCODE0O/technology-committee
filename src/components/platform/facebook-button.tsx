@@ -22,7 +22,8 @@ export function FacebookButton({
       return;
     }
     const safeReturnTo = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/panel";
-    const callback = `${window.location.origin}/auth/callback?returnTo=${encodeURIComponent(safeReturnTo)}`;
+    document.cookie = `oauth_return_to=${encodeURIComponent(safeReturnTo)}; max-age=600; path=/; SameSite=Lax`;
+    const callback = `${window.location.origin}/auth/callback`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "facebook",
       options: {

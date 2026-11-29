@@ -16,7 +16,10 @@ import { isAdminRole } from "@/lib/permissions";
 export async function GET(req: NextRequest) {
   const url = new URL(req.url);
   const code = url.searchParams.get("code");
-  const requestedReturnTo = url.searchParams.get("returnTo") || "/panel";
+  const cookieReturn = req.cookies.get("oauth_return_to")?.value;
+  const requestedReturnTo =
+    url.searchParams.get("returnTo") ||
+    (cookieReturn ? decodeURIComponent(cookieReturn) : "/panel");
   const returnTo = requestedReturnTo.startsWith("/") && !requestedReturnTo.startsWith("//") ? requestedReturnTo : "/panel";
   const oauthError = url.searchParams.get("error_description") || url.searchParams.get("error");
 
@@ -70,7 +73,9 @@ export async function GET(req: NextRequest) {
     const profile = await db.studentProfile.findUnique({ where: { userId: appUser.id } });
     const safeTarget = (!isAdminRole(appUser.role) && returnTo.startsWith("/admin")) ? "/panel" : returnTo;
     const target = profile ? safeTarget : "/profile/complete";
-    return NextResponse.redirect(new URL(target, req.url));
+    const res = NextResponse.redirect(new URL(target, req.url));
+    res.cookies.set("oauth_return_to", "", { maxAge: 0, path: "/" });
+    return res;
   } catch (err) {
     console.error("auth callback error:", err);
     return fail("oauth_failed");

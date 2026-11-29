@@ -68,6 +68,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.rewrite(fallback);
   }
 
+  // 0) التقاط عودة OAuth على الجذر /?code=... وتوجيهها فورًا إلى /auth/callback
+  if (request.nextUrl.pathname === "/" && request.nextUrl.searchParams.has("code")) {
+    const cb = request.nextUrl.clone();
+    cb.pathname = "/auth/callback";
+    return NextResponse.redirect(cb);
+  }
+
   // 1) تجاوز أي طلبات تحميل مسبق في الخلفية (Prefetch أو RSC navigation) لحماية Egress المصادقة تماماً
   const purpose =
     request.headers.get("purpose") ||
