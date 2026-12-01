@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════════════════════════
 
 import { revalidatePath } from "next/cache";
+import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { db } from "@/lib/db";
 import { requireActionUser, requireStudentAction, getCurrentUser } from "@/lib/auth";
 import { logAudit } from "@/lib/platform";
@@ -20,9 +21,13 @@ const COMMENT_LIMIT = 5; // 5 تعليقات في الساعة لكل طالب
 const COMMENT_WINDOW = 60 * 60 * 1000;
 
 function refreshCommunity(postId?: string) {
+  purgeCacheTag("community-posts");
+  purgeCacheTag("notifications");
   revalidatePath("/community");
   revalidatePath("/panel");
+  revalidatePath("/notifications");
   revalidatePath("/admin/community");
+  revalidatePath("/admin/notifications");
   if (postId) revalidatePath(`/community#${postId}`);
 }
 
@@ -107,15 +112,16 @@ export async function saveCommunityPost(input: PostInput): Promise<{ ok: boolean
       after: { title: created.title, pinned: created.pinned },
     });
 
-    // إشعار موجه للطلاب بالمنشور الجديد
+    // إشعار فوري موجه للطلاب بالمنشور الجديد (يتضمن الصورة + بث Push + تحديث فوري لتطبيق Spark)
     try {
       const { createNotificationForUsers } = await import("@/lib/notifications");
       const { parseTarget } = await import("@/lib/targeting");
       const targetObj = targetRaw ? parseTarget(targetRaw) : parseTarget("{}");
       await createNotificationForUsers({
         type: created.pinned ? "IMPORTANT" : "COMMUNITY",
-        title: `منشور جديد في المجتمع: ${created.title}`,
-        body: created.body.slice(0, 150) + (created.body.length > 150 ? "..." : ""),
+        title: `📢 ${created.title}`,
+        body: created.body.slice(0, 180) + (created.body.length > 180 ? "..." : ""),
+        imageUrl: created.imageUrl,
         linkUrl: `/community#${created.id}`,
         linkLabel: "قراءة المنشور والتفاعل",
         target: targetObj,

@@ -217,6 +217,25 @@ export async function saveActivity(input: ActivityInput): Promise<{ ok: boolean;
         summary: `تعديل النشاط «${title}»`,
         details: { before: { type: existing.type, programId: existing.programId, title: existing.title, teaser: existing.teaser, description: existing.description, image: existing.image, presenter: existing.presenter, level: existing.level, publish: existing.publish } },
       });
+      // عند تحويل النشاط من مسودة إلى منشور لأول مرة: أرسل إشعارًا تلقائيًا بالصورة للطلاب
+      if (existing.publish !== "PUBLISHED" && input.publish === "PUBLISHED") {
+        try {
+          const { createNotificationForUsers } = await import("@/lib/notifications");
+          const { DEFAULT_TARGET } = await import("@/lib/targeting");
+          const kindLabel = input.type === "COURSE" ? "📚 كورس جديد" : input.type === "EVENT" ? "✨ فعالية جديدة" : "🔥 ورشة جديدة";
+          await createNotificationForUsers({
+            type: "ANNOUNCEMENT",
+            title: `${kindLabel}: ${title}`,
+            body: (data.teaser || description).slice(0, 180),
+            imageUrl: data.image,
+            linkUrl: `/activities/${input.id}`,
+            linkLabel: "عرض التفاصيل والتسجيل",
+            target: DEFAULT_TARGET,
+            createdById: admin.id,
+            pinned: false,
+          });
+        } catch {}
+      }
       refreshAll({ activityId: input.id });
       return { ok: true, id: input.id };
     }
@@ -228,6 +247,24 @@ export async function saveActivity(input: ActivityInput): Promise<{ ok: boolean;
       entityId: activity.id,
       summary: `إنشاء ${input.type === "COURSE" ? "الكورس" : input.type === "EVENT" ? "الفعالية" : "الورشة"} «${title}»`,
     });
+    if (input.publish === "PUBLISHED") {
+      try {
+        const { createNotificationForUsers } = await import("@/lib/notifications");
+        const { DEFAULT_TARGET } = await import("@/lib/targeting");
+        const kindLabel = input.type === "COURSE" ? "📚 كورس جديد" : input.type === "EVENT" ? "✨ فعالية جديدة" : "🔥 ورشة جديدة";
+        await createNotificationForUsers({
+          type: "ANNOUNCEMENT",
+          title: `${kindLabel}: ${title}`,
+          body: (data.teaser || description).slice(0, 180),
+          imageUrl: data.image,
+          linkUrl: `/activities/${activity.id}`,
+          linkLabel: "عرض التفاصيل والتسجيل",
+          target: DEFAULT_TARGET,
+          createdById: admin.id,
+          pinned: false,
+        });
+      } catch {}
+    }
     refreshAll({ activityId: activity.id });
     return { ok: true, id: activity.id };
   } catch (err) {
@@ -438,6 +475,28 @@ export async function saveSession(input: SessionInput): Promise<{ ok: boolean; i
       entityId: session.id,
       summary: `إضافة «${finalTitle}» إلى «${activity.title}» — ${seats} مقعدًا`,
     });
+    // عند إضافة محاضرة / موعد جديد داخل نشاط منشور: أرسل إشعارًا تلقائيًا بالصورة للطلاب
+    if (activity.publish === "PUBLISHED") {
+      try {
+        const { createNotificationForUsers } = await import("@/lib/notifications");
+        const { DEFAULT_TARGET } = await import("@/lib/targeting");
+        const { formatCairoDate } = await import("@/lib/dates");
+        const when = formatCairoDate(startsAt, { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true });
+        await createNotificationForUsers({
+          type: "ANNOUNCEMENT",
+          title: activity.type === "COURSE"
+            ? `📅 ${finalTitle} — ${activity.title}`
+            : `🔥 موعد جديد: ${activity.title}`,
+          body: `${when}${data.location ? ` · 📍 ${data.location}` : ""} — افتح Spark واحجز مقعدك الآن!`,
+          imageUrl: data.image || activity.image,
+          linkUrl: `/sessions/${session.id}`,
+          linkLabel: "التفاصيل وحجز المقعد",
+          target: DEFAULT_TARGET,
+          createdById: admin.id,
+          pinned: false,
+        });
+      } catch {}
+    }
     refreshAll({ activityId: activity.id, sessionId: session.id, externalTokens: [externalToken] });
     return { ok: true, id: session.id };
   } catch (err) {

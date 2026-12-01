@@ -10,7 +10,13 @@ import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { Loader2, Trash2, Pencil, XCircle, Image as ImageIcon, Link2, Pin } from "lucide-react";
-import { NotificationComposer, type ComposerInitial } from "@/components/admin/notification-composer";
+import {
+  NotificationComposer,
+  type ComposerInitial,
+  type ComposerActivityItem,
+  type ComposerSessionItem,
+  type ComposerPostItem,
+} from "@/components/admin/notification-composer";
 import { getNotificationForEdit, deleteNotification } from "@/actions/notifications";
 import { NOTIFICATION_TYPE_ICONS } from "@/lib/constants";
 import { parseNotificationButtons } from "@/lib/links";
@@ -39,11 +45,17 @@ export function NotificationsPanel({
   canManage,
   notifications,
   runs,
+  activities = [],
+  sessionItems = [],
+  postItems = [],
   driveAssets,
 }: {
   canManage: boolean;
   notifications: AdminNotificationItem[];
   runs: { id: string; label: string }[];
+  activities?: ComposerActivityItem[];
+  sessionItems?: ComposerSessionItem[];
+  postItems?: ComposerPostItem[];
   driveAssets: { id: string; title: string; url: string }[];
 }) {
   const router = useRouter();
@@ -117,6 +129,9 @@ export function NotificationsPanel({
           <NotificationComposer
             key={editId ?? "new"}
             runs={runs}
+            activities={activities}
+            sessionItems={sessionItems}
+            postItems={postItems}
             driveAssets={driveAssets}
             notificationId={editId ?? undefined}
             initial={editInitial ?? undefined}

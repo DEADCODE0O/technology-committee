@@ -135,15 +135,18 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    // تجنّب تكرار إشعار المنشور إذا كان موجودًا بالفعل في جدول Notification
+    const existingPostUrls = new Set(items.map((x) => x.url));
     for (const p of recentPosts) {
+      if (existingPostUrls.has(`/community#${p.id}`)) continue;
       items.push({
         id: `post-${p.id}`,
         kind: "POST",
-        title: `إعلان جديد: ${p.title}`,
+        title: `📢 ${p.title}`,
         body: p.body.slice(0, 140),
         imageUrl: absImageUrl(p.imageUrl),
         activityId: null,
-        url: "/notifications",
+        url: `/community#${p.id}`,
         createdAt: p.createdAt.toISOString(),
       });
     }

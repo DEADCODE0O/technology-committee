@@ -7,8 +7,9 @@
 
 import "server-only";
 import { db } from "@/lib/db";
-import { parseTarget, type StudentTarget } from "@/lib/targeting";
-import { getCachedActiveNotifications } from "@/lib/cache/data-cache";
+import { isTargetEveryone, findTargetedStudentIds, parseTarget, type StudentTarget } from "@/lib/targeting";
+import { getCachedActiveNotifications, purgeCacheTag } from "@/lib/cache/data-cache";
+import { sendPushBroadcast } from "@/lib/push/web-push-server";
 
 export type StudentNotification = {
   id: string;
@@ -186,21 +187,27 @@ export async function createNotificationForUsers(params: {
   type: string; // INFO | IMPORTANT | ANNOUNCEMENT | TASK | COMMUNITY | POINTS
   title: string;
   body?: string | null;
+  imageUrl?: string | null;
   linkUrl?: string | null;
   linkLabel?: string | null;
   ctaNewTab?: boolean;
   target: StudentTarget;
   createdById: string;
   pinned?: boolean;
+  sendPush?: boolean;
 }): Promise<string | null> {
   try {
     const isInternal = params.linkUrl?.startsWith("/");
+    const cleanImage = params.imageUrl?.trim() || null;
+    const cleanTitle = params.title.slice(0, 140);
+    const cleanBody = params.body?.slice(0, 2000) ?? null;
     const notification = await db.notification.create({
       data: {
         type: params.type,
         pinned: params.pinned ?? false,
-        title: params.title.slice(0, 120),
-        body: params.body?.slice(0, 2000) ?? null,
+        title: cleanTitle,
+        body: cleanBody,
+        imageUrl: cleanImage,
         ctaLabel: params.linkLabel ?? null,
         ctaUrl: params.linkUrl ?? null,
         ctaNewTab: params.ctaNewTab ?? (isInternal ? false : true),
@@ -208,6 +215,22 @@ export async function createNotificationForUsers(params: {
         createdById: params.createdById,
       },
     });
+    purgeCacheTag("notifications");
+
+    if (params.sendPush !== false) {
+      const everyone = isTargetEveryone(params.target);
+      const userIds = everyone ? undefined : await findTargetedStudentIds(params.target);
+      if (everyone || (userIds && userIds.length > 0)) {
+        await sendPushBroadcast({
+          title: cleanTitle,
+          body: cleanBody || "افتح Spark لمعرفة التفاصيل",
+          url: params.linkUrl || "/notifications",
+          image: cleanImage,
+          userIds,
+        }).catch(() => {});
+      }
+    }
+
     return notification.id;
   } catch (err) {
     console.error("createNotificationForUsers error:", err);
