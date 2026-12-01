@@ -35,7 +35,7 @@ export default async function AdminSettingsPage() {
       getSupabaseHealthStats(),
       getAutomationKeyMeta(),
     ]);
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://spark-tech-eg.vercel.app").replace(/\/+$/, "");
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://thespark.vercel.app").replace(/\/+$/, "");
 
   return (
     <div className="mx-auto max-w-4xl space-y-5">

@@ -90,7 +90,7 @@ export async function GET(
       registrationOpen: session.registrationOpen,
       checkinOpen: session.checkinOpen,
       qrToken: session.qrToken,
-      qrUrl: `https://spark-tech-eg.vercel.app/checkin/${session.qrToken}`,
+      qrUrl: `https://thespark.vercel.app/checkin/${session.qrToken}`,
       qrRotatedAt: session.qrRotatedAt?.toISOString() ?? null,
       externalRegistrationUrl: externalLinkForToken(session.externalToken),
       state,
@@ -178,7 +178,7 @@ export async function PATCH(
       registrationOpen: updated.registrationOpen,
       checkinOpen: updated.checkinOpen,
       qrToken: updated.qrToken,
-      qrUrl: `https://spark-tech-eg.vercel.app/checkin/${updated.qrToken}`,
+      qrUrl: `https://thespark.vercel.app/checkin/${updated.qrToken}`,
       qrRotatedAt: updated.qrRotatedAt?.toISOString() ?? null,
     });
   } catch (err) {

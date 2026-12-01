@@ -62,7 +62,7 @@ export function SessionWorkflowBar({
     process.env.NEXT_PUBLIC_EXTERNAL_REG_URL || "https://k9m4x2v8q7.vercel.app"
   ).replace(/\/+$/, "");
   const externalUrl = externalToken ? `${extBase}/${externalToken}` : null;
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://spark-tech-eg.vercel.app";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://thespark.vercel.app";
   const checkinUrl = `${origin}/checkin/${qrToken}`;
 
   useEffect(() => {

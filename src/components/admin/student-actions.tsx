@@ -308,7 +308,7 @@ export function ResetPasswordButton({
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
-        : "https://spark-tech-eg.vercel.app";
+        : "https://thespark.vercel.app";
     const textToCopy = `بيانات الدخول للمنصة:
 البريد: ${studentEmail || "—"}
 كلمة السر: ${result}

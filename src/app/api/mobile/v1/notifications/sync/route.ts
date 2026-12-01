@@ -7,7 +7,7 @@ import { parseTarget } from "@/lib/targeting";
 
 export const dynamic = "force-dynamic";
 
-const WEB_ORIGIN = "https://spark-tech-eg.vercel.app";
+const WEB_ORIGIN = "https://thespark.vercel.app";
 
 function absImageUrl(raw: string | null | undefined): string | null {
   const src = resolveImageSrc(raw);

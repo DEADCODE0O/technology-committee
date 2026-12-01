@@ -14,7 +14,7 @@ import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://spark-tech-eg.vercel.app"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://thespark.vercel.app"),
   title: "Spark | منصة الأنشطة والورش",
   description:
     "منصة Spark — مساحة متكاملة للورش التطبيقية، الكورسات التعليمية، المسارات الإبداعية وتنمية المهارات.",
