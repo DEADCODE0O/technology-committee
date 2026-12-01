@@ -107,7 +107,7 @@ export async function GET(req: NextRequest) {
         createdBy: {
           select: { id: true, displayName: true, avatarUrl: true, avatarFrameId: true },
         },
-        reactions: { select: { userId: true } },
+        reactions: { select: { userId: true, kind: true } },
         _count: { select: { comments: true } },
       },
     }),
@@ -219,23 +219,34 @@ export async function GET(req: NextRequest) {
 
   // دمج منشورات اللجنة الرسمية + منشورات الطلاب لعرضها في الصفحة الرئيسية فورًا!
   const latestPosts = [
-    ...officialPosts.map((p) => ({
-      id: p.id,
-      kind: "OFFICIAL",
-      isOfficial: true,
-      title: p.title,
-      body: p.body,
-      imageUrl: p.imageUrl,
-      pinned: p.pinned,
-      authorName: p.createdBy?.displayName || "اللجنة التكنولوجية",
-      authorAvatarUrl: p.createdBy?.avatarUrl ?? null,
-      authorFrameId: p.createdBy?.avatarFrameId ?? null,
-      authorLevel: 12,
-      likes: p.reactions.length,
-      commentsCount: p._count.comments,
-      likedByMe: p.reactions.some((r) => r.userId === user.id),
-      createdAt: p.createdAt.toISOString(),
-    })),
+    ...officialPosts.map((p) => {
+      const reactionCounts: Record<string, number> = {};
+      let myReaction: string | null = null;
+      for (const r of p.reactions) {
+        reactionCounts[r.kind] = (reactionCounts[r.kind] || 0) + 1;
+        if (r.userId === user.id) myReaction = r.kind;
+      }
+      return {
+        id: p.id,
+        kind: "OFFICIAL",
+        isOfficial: true,
+        title: p.title,
+        body: p.body,
+        imageUrl: p.imageUrl,
+        pinned: p.pinned,
+        lockedComments: p.lockedComments,
+        authorName: p.createdBy?.displayName || "Spark",
+        authorAvatarUrl: p.createdBy?.avatarUrl ?? null,
+        authorFrameId: p.createdBy?.avatarFrameId ?? null,
+        authorLevel: 12,
+        likes: p.reactions.length,
+        reactionCounts,
+        myReaction,
+        commentsCount: p._count.comments,
+        likedByMe: Boolean(myReaction),
+        createdAt: p.createdAt.toISOString(),
+      };
+    }),
     ...studentPosts.map((p) => ({
       id: p.id,
       kind: "STUDENT",

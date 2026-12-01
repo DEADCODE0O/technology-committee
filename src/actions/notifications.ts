@@ -16,6 +16,7 @@ import { detectLinkType, safeExternalUrl } from "@/lib/links";
 import {
   markNotificationRead, markAllNotificationsRead, dismissNotification,
 } from "@/lib/notifications";
+import { sendPushBroadcast } from "@/lib/push/web-push-server";
 import { parseDateInput, toLocalInput } from "@/lib/dates";
 
 // ─── إدارة: إرسال إشعار ──────────────────────────────────────
@@ -147,6 +148,13 @@ export async function sendNotification(
     });
 
     purgeCacheTag("notifications");
+    // بث Push فوري لكل الأجهزة المشتركة (الويب والموبايل) عند إرسال إشعار من لوحة التحكم
+    await sendPushBroadcast({
+      title,
+      body: (input.body || "").trim() || "افتح Spark لمعرفة التفاصيل",
+      url: ctaUrl || "/notifications",
+      userIds: target.userIds.length > 0 ? reached : undefined,
+    }).catch(() => {});
     revalidatePath("/admin/notifications");
     revalidatePath("/panel");
     revalidatePath("/notifications");
