@@ -10,26 +10,40 @@ export async function GET(req: NextRequest) {
   if (auth.error) return auth.error;
   const user = auth.user;
 
-  const posts = await db.studentPost.findMany({
-    where: { status: "APPROVED" },
-    orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
-    take: 35,
-    include: {
-      user: {
-        select: {
-          id: true,
-          displayName: true,
-          avatarUrl: true,
-          avatarFrameId: true,
-          profile: { select: { fullName: true } },
+  const [officialPosts, studentPosts] = await Promise.all([
+    db.communityPost.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      take: 25,
+      include: {
+        createdBy: {
+          select: { id: true, displayName: true, avatarUrl: true, avatarFrameId: true },
         },
+        reactions: { select: { userId: true } },
+        _count: { select: { comments: true } },
       },
-      reactions: { select: { userId: true, type: true } },
-      _count: { select: { comments: true } },
-    },
-  });
+    }),
+    db.studentPost.findMany({
+      where: { status: "APPROVED" },
+      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      take: 35,
+      include: {
+        user: {
+          select: {
+            id: true,
+            displayName: true,
+            avatarUrl: true,
+            avatarFrameId: true,
+            profile: { select: { fullName: true } },
+          },
+        },
+        reactions: { select: { userId: true, type: true } },
+        _count: { select: { comments: true } },
+      },
+    }),
+  ]);
 
-  const authorIds = Array.from(new Set(posts.map((p) => p.userId)));
+  const authorIds = Array.from(new Set(studentPosts.map((p) => p.userId)));
   const xpGroups = authorIds.length
     ? await db.pointEvent.groupBy({
         by: ["userId"],
@@ -39,26 +53,53 @@ export async function GET(req: NextRequest) {
     : [];
   const xpMap = new Map(xpGroups.map((g) => [g.userId, g._sum.points ?? 0]));
 
-  return jsonOk({
-    posts: posts.map((p) => ({
+  const merged = [
+    ...officialPosts.map((p) => ({
       id: p.id,
+      kind: "OFFICIAL",
+      isOfficial: true,
+      title: p.title,
+      body: p.body,
+      imageUrl: p.imageUrl,
+      category: p.type,
+      pinned: p.pinned,
+      createdAt: p.createdAt.toISOString(),
+      likes: p.reactions.length,
+      likesCount: p.reactions.length,
+      commentsCount: p._count.comments,
+      likedByMe: p.reactions.some((r) => r.userId === user.id),
+      isMine: false,
+      authorName: p.createdBy?.displayName || "اللجنة التكنولوجية",
+      authorAvatarUrl: p.createdBy?.avatarUrl ?? null,
+      authorFrameId: p.createdBy?.avatarFrameId ?? null,
+      authorLevel: 12,
+    })),
+    ...studentPosts.map((p) => ({
+      id: p.id,
+      kind: "STUDENT",
+      isOfficial: false,
+      title: null,
       body: p.body,
       imageUrl: p.imageUrl,
       category: p.category,
       pinned: p.pinned,
       createdAt: p.createdAt.toISOString(),
+      likes: p.reactions.length,
       likesCount: p.reactions.length,
       commentsCount: p._count.comments,
       likedByMe: p.reactions.some((r) => r.userId === user.id),
-      author: {
-        id: p.user.id,
-        name: p.user.profile?.fullName || p.user.displayName || "طالب",
-        avatarUrl: p.user.avatarUrl,
-        avatarFrameId: p.user.avatarFrameId,
-        level: levelFromPoints(xpMap.get(p.user.id) ?? 0),
-      },
+      isMine: p.userId === user.id,
+      authorName: p.user.profile?.fullName || p.user.displayName || "طالب",
+      authorAvatarUrl: p.user.avatarUrl,
+      authorFrameId: p.user.avatarFrameId,
+      authorLevel: levelFromPoints(xpMap.get(p.user.id) ?? 0),
     })),
+  ].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
+
+  return jsonOk({ posts: merged });
 }
 
 export async function POST(req: NextRequest) {
@@ -68,13 +109,30 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as {
-      action?: "create" | "like";
+      action?: "create" | "like" | "delete";
       postId?: string;
+      kind?: "OFFICIAL" | "STUDENT";
       text?: string;
       category?: string;
     };
 
     if (body.action === "like" && body.postId) {
+      if (body.kind === "OFFICIAL") {
+        const existing = await db.postReaction.findUnique({
+          where: { postId_userId: { postId: body.postId, userId: user.id } },
+        });
+        if (existing) {
+          await db.postReaction.delete({
+            where: { postId_userId: { postId: body.postId, userId: user.id } },
+          });
+          return jsonOk({ liked: false });
+        }
+        await db.postReaction.create({
+          data: { postId: body.postId, userId: user.id, kind: "LIKE" },
+        });
+        return jsonOk({ liked: true });
+      }
+
       const existing = await db.studentPostReaction.findUnique({
         where: { postId_userId: { postId: body.postId, userId: user.id } },
       });
@@ -89,6 +147,13 @@ export async function POST(req: NextRequest) {
         });
         return jsonOk({ liked: true });
       }
+    }
+
+    if (body.action === "delete" && body.postId) {
+      await db.studentPost.deleteMany({
+        where: { id: body.postId, userId: user.id },
+      });
+      return jsonOk({ message: "تم حذف المنشور" });
     }
 
     const text = (body.text || "").trim();

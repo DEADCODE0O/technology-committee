@@ -14,11 +14,12 @@ function absImageUrl(raw: string | null | undefined): string | null {
   return src.startsWith("http") ? src : `${WEB_ORIGIN}${src}`;
 }
 
-/**
- * نقطة مزامنة الإشعارات الفورية والخلفية لتطبيق Starting (البداية)
- * ترجع الإشعارات الجديدة + الأنشطة/الورش المنشورة حديثًا (حتى لو كانت مسودة ونُشرت للتو!)
- * مع صورة البوستر ونوع التنبيه للعرض الاحترافي في أندرويد وداخل التطبيق.
- */
+function extractActivityId(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const m = url.match(/\/(?:activities|workshops)\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : null;
+}
+
 export async function GET(req: NextRequest) {
   try {
     const user = (await getMobileUser(req)) || (await getCurrentUser());
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
       ? new Date(Date.now() - 24 * 3600 * 1000)
       : sinceDate;
 
-    const [notifications, recentWorkshops] = await Promise.all([
+    const [notifications, recentWorkshops, recentPosts] = await Promise.all([
       db.notification.findMany({
         where: { createdAt: { gt: validSince } },
         orderBy: { createdAt: "desc" },
@@ -39,6 +40,7 @@ export async function GET(req: NextRequest) {
           title: true,
           body: true,
           imageUrl: true,
+          ctaUrl: true,
           target: true,
           createdAt: true,
         },
@@ -57,6 +59,21 @@ export async function GET(req: NextRequest) {
           image: true,
           createdAt: true,
           updatedAt: true,
+        },
+      }),
+      db.communityPost.findMany({
+        where: {
+          status: "PUBLISHED",
+          createdAt: { gt: validSince },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 3,
+        select: {
+          id: true,
+          title: true,
+          body: true,
+          imageUrl: true,
+          createdAt: true,
         },
       }),
     ]);
@@ -91,8 +108,8 @@ export async function GET(req: NextRequest) {
         title: n.title,
         body: n.body || "افتح تطبيق Starting (البداية) لمعرفة التفاصيل",
         imageUrl: absImageUrl(n.imageUrl),
-        activityId: null,
-        url: "/notifications",
+        activityId: extractActivityId(n.ctaUrl),
+        url: n.ctaUrl || "/notifications",
         createdAt: n.createdAt.toISOString(),
       });
     }
@@ -103,11 +120,24 @@ export async function GET(req: NextRequest) {
         id: `ws-${w.id}`,
         kind: "WORKSHOP",
         title: `${kindWord}: ${w.title}`,
-        body: "التسجيل متاح الآن في تطبيق Starting — احجز مقعدك قبل اكتمال العدد!",
+        body: "التسجيل متاح الآن في Starting — احجز مقعدك قبل اكتمال العدد!",
         imageUrl: absImageUrl(w.image),
         activityId: w.id,
         url: `/activities/${w.id}`,
         createdAt: w.updatedAt.toISOString(),
+      });
+    }
+
+    for (const p of recentPosts) {
+      items.push({
+        id: `post-${p.id}`,
+        kind: "POST",
+        title: `منشور جديد: ${p.title}`,
+        body: p.body.slice(0, 140),
+        imageUrl: absImageUrl(p.imageUrl),
+        activityId: null,
+        url: "/community",
+        createdAt: p.createdAt.toISOString(),
       });
     }
 

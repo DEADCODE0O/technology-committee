@@ -4,6 +4,7 @@ import { getSessionState } from "@/lib/activities";
 import { getStudentProgress } from "@/lib/progress";
 import { getStudentRank } from "@/lib/platform";
 import { getAccountFlair } from "@/lib/account-style";
+import { levelFromPoints } from "@/lib/constants";
 import { jsonOk, loadMobileAppConfig, requireMobileUser } from "@/lib/mobile-auth";
 
 export const dynamic = "force-dynamic";
@@ -13,72 +14,122 @@ export async function GET(req: NextRequest) {
   if (auth.error) return auth.error;
   const user = auth.user;
 
-  const [config, progress, rank, myRegs, publishedActivities, notifications, pendingTasksCount, badges] =
-    await Promise.all([
-      loadMobileAppConfig(),
-      getStudentProgress(user.id).catch(() => ({
-        xp: 0,
-        level: 1,
-        nextLevel: 2,
-        progressToNext: 0,
-        seasonXp: 0,
-        seasonName: null,
-        streakWeeks: 0,
-        attendedCount: 0,
-        tasksCompleted: 0,
-        questsCompleted: 0,
-      })),
-      getStudentRank(user.id).catch(() => null),
-      db.registration.findMany({
-        where: { userId: user.id, status: { in: ["REGISTERED", "WAITLISTED"] } },
-        orderBy: { session: { startsAt: "asc" } },
-        take: 15,
-        include: {
-          session: {
-            include: {
-              activity: {
-                select: {
-                  id: true,
-                  title: true,
-                  type: true,
-                  image: true,
-                  whatsappUrl: true,
-                  telegramUrl: true,
-                },
+  const [
+    config,
+    progress,
+    rank,
+    myRegs,
+    publishedActivities,
+    notifications,
+    pendingTasksCount,
+    badges,
+    officialPosts,
+    studentPosts,
+  ] = await Promise.all([
+    loadMobileAppConfig(),
+    getStudentProgress(user.id).catch(() => ({
+      xp: 0,
+      level: 1,
+      nextLevel: 2,
+      progressToNext: 0,
+      seasonXp: 0,
+      seasonName: null,
+      streakWeeks: 0,
+      attendedCount: 0,
+      tasksCompleted: 0,
+      questsCompleted: 0,
+    })),
+    getStudentRank(user.id).catch(() => null),
+    db.registration.findMany({
+      where: { userId: user.id, status: { in: ["REGISTERED", "WAITLISTED"] } },
+      orderBy: { session: { startsAt: "asc" } },
+      take: 25,
+      include: {
+        session: {
+          include: {
+            activity: {
+              select: {
+                id: true,
+                title: true,
+                type: true,
+                image: true,
+                whatsappUrl: true,
+                telegramUrl: true,
               },
             },
           },
-          attendance: { select: { present: true, method: true } },
         },
-      }),
-      db.activity.findMany({
-        where: { publish: "PUBLISHED" },
-        orderBy: { createdAt: "desc" },
-        take: 12,
-        include: {
-          sessions: {
-            orderBy: [{ order: "asc" }, { startsAt: "asc" }],
-            include: {
-              _count: { select: { registrations: { where: { status: "REGISTERED" } } } },
-            },
+        attendance: { select: { present: true, method: true } },
+      },
+    }),
+    db.activity.findMany({
+      where: { publish: "PUBLISHED" },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+      include: {
+        sessions: {
+          orderBy: [{ order: "asc" }, { startsAt: "asc" }],
+          include: {
+            _count: { select: { registrations: { where: { status: "REGISTERED" } } } },
           },
         },
-      }),
-      db.notification.findMany({
-        orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
-        take: 8,
-        select: { id: true, type: true, title: true, body: true, pinned: true, createdAt: true },
-      }),
-      db.taskAssignment.count({
-        where: { userId: user.id, status: "ASSIGNED" },
-      }),
-      db.studentBadge.findMany({
-        where: { userId: user.id },
-        include: { badge: true },
-        orderBy: { awardedAt: "desc" },
-        take: 20,
-      }),
-    ]);
+      },
+    }),
+    db.notification.findMany({
+      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      take: 10,
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        body: true,
+        imageUrl: true,
+        ctaLabel: true,
+        ctaUrl: true,
+        pinned: true,
+        createdAt: true,
+      },
+    }),
+    db.taskAssignment.count({
+      where: { userId: user.id, status: "ASSIGNED" },
+    }),
+    db.studentBadge.findMany({
+      where: { userId: user.id },
+      include: { badge: true },
+      orderBy: { awardedAt: "desc" },
+      take: 20,
+    }),
+    db.communityPost.findMany({
+      where: { status: "PUBLISHED" },
+      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      take: 8,
+      include: {
+        createdBy: {
+          select: { id: true, displayName: true, avatarUrl: true, avatarFrameId: true },
+        },
+        reactions: { select: { userId: true } },
+        _count: { select: { comments: true } },
+      },
+    }),
+    db.studentPost.findMany({
+      where: { status: "APPROVED" },
+      orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
+      take: 8,
+      include: {
+        user: {
+          select: {
+            id: true,
+            displayName: true,
+            avatarUrl: true,
+            avatarFrameId: true,
+            profile: { select: { fullName: true } },
+          },
+        },
+        reactions: { select: { userId: true } },
+        _count: { select: { comments: true } },
+      },
+    }),
+  ]);
 
   const now = new Date();
   const flair = getAccountFlair(progress.level);
@@ -166,6 +217,49 @@ export async function GET(req: NextRequest) {
     };
   });
 
+  // دمج منشورات اللجنة الرسمية + منشورات الطلاب لعرضها في الصفحة الرئيسية فورًا!
+  const latestPosts = [
+    ...officialPosts.map((p) => ({
+      id: p.id,
+      kind: "OFFICIAL",
+      isOfficial: true,
+      title: p.title,
+      body: p.body,
+      imageUrl: p.imageUrl,
+      pinned: p.pinned,
+      authorName: p.createdBy?.displayName || "اللجنة التكنولوجية",
+      authorAvatarUrl: p.createdBy?.avatarUrl ?? null,
+      authorFrameId: p.createdBy?.avatarFrameId ?? null,
+      authorLevel: 12,
+      likes: p.reactions.length,
+      commentsCount: p._count.comments,
+      likedByMe: p.reactions.some((r) => r.userId === user.id),
+      createdAt: p.createdAt.toISOString(),
+    })),
+    ...studentPosts.map((p) => ({
+      id: p.id,
+      kind: "STUDENT",
+      isOfficial: false,
+      title: null,
+      body: p.body,
+      imageUrl: p.imageUrl,
+      pinned: p.pinned,
+      authorName: p.user.profile?.fullName || p.user.displayName || "طالب",
+      authorAvatarUrl: p.user.avatarUrl,
+      authorFrameId: p.user.avatarFrameId,
+      authorLevel: levelFromPoints(0),
+      likes: p.reactions.length,
+      commentsCount: p._count.comments,
+      likedByMe: p.reactions.some((r) => r.userId === user.id),
+      createdAt: p.createdAt.toISOString(),
+    })),
+  ]
+    .sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    })
+    .slice(0, 10);
+
   return jsonOk({
     config,
     user: {
@@ -208,6 +302,7 @@ export async function GET(req: NextRequest) {
     attendedHistory,
     upcomingRegistrations,
     featuredActivities,
+    latestPosts,
     notifications: notifications.map((n) => ({
       ...n,
       createdAt: n.createdAt.toISOString(),

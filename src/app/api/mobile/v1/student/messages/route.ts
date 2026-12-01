@@ -302,3 +302,79 @@ export async function POST(req: NextRequest) {
 
   return jsonErr("حدد المستلم أو غرفة المحادثة", 400);
 }
+
+export async function PATCH(req: NextRequest) {
+  const auth = await requireMobileUser(req);
+  if (auth.error) return auth.error;
+  const me = auth.user;
+
+  const body = (await req.json().catch(() => ({}))) as {
+    messageId?: string;
+    scope?: "DM" | "ROOM";
+    body?: string;
+  };
+  const text = (body.body || "").trim();
+  if (!body.messageId || !text) return jsonErr("أدخل النص الجديد للرسالة", 400);
+
+  if (body.scope === "ROOM") {
+    const res = await db.chatMessage.updateMany({
+      where: { id: body.messageId, userId: me.id },
+      data: { body: text.slice(0, 500), editedAt: new Date() },
+    });
+    if (res.count === 0) return jsonErr("لا يمكنك تعديل هذه الرسالة", 403);
+    return jsonOk({ message: "تم تعديل الرسالة ✅" });
+  }
+
+  const res = await db.directMessage.updateMany({
+    where: { id: body.messageId, senderId: me.id },
+    data: { body: text.slice(0, 1000) },
+  });
+  if (res.count === 0) return jsonErr("لا يمكنك تعديل هذه الرسالة", 403);
+  return jsonOk({ message: "تم تعديل الرسالة ✅" });
+}
+
+export async function DELETE(req: NextRequest) {
+  const auth = await requireMobileUser(req);
+  if (auth.error) return auth.error;
+  const me = auth.user;
+
+  const messageId = req.nextUrl.searchParams.get("messageId");
+  const scope = req.nextUrl.searchParams.get("scope") || "DM";
+  const clearPeerId = req.nextUrl.searchParams.get("clearPeerId");
+
+  if (clearPeerId) {
+    await Promise.all([
+      db.directMessage.updateMany({
+        where: { senderId: me.id, receiverId: clearPeerId },
+        data: { deletedBySender: true },
+      }),
+      db.directMessage.updateMany({
+        where: { senderId: clearPeerId, receiverId: me.id },
+        data: { deletedByReceiver: true },
+      }),
+    ]);
+    return jsonOk({ message: "تم مسح المحادثة بنجاح" });
+  }
+
+  if (!messageId) return jsonErr("حدد الرسالة المطلوب حذفها", 400);
+
+  if (scope === "ROOM") {
+    await db.chatMessage.updateMany({
+      where: { id: messageId, userId: me.id },
+      data: { status: "DELETED" },
+    });
+    return jsonOk({ message: "تم حذف الرسالة" });
+  }
+
+  await Promise.all([
+    db.directMessage.updateMany({
+      where: { id: messageId, senderId: me.id },
+      data: { deletedBySender: true, deletedByReceiver: true },
+    }),
+    db.directMessage.updateMany({
+      where: { id: messageId, receiverId: me.id },
+      data: { deletedByReceiver: true },
+    }),
+  ]);
+  return jsonOk({ message: "تم حذف الرسالة" });
+}
