@@ -15,7 +15,7 @@ export default function AdminOnlyRejectionPage() {
         </h1>
         <p className="mt-3 text-sm leading-7 text-muted-foreground">
           هذا الحساب مسجّل كحساب طالب، ولا يملك صلاحية الدخول إلى تطبيق{" "}
-          <strong className="text-foreground">إدارة النهاية والبداية</strong>. يُرجى
+          <strong className="text-foreground">إدارة Spark</strong>. يُرجى
           تسجيل الدخول بحساب إداري أو استخدام تطبيق الطلاب الرسمي.
         </p>
         <form action={logoutAction} className="mt-6">

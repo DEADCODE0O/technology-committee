@@ -158,7 +158,7 @@ export function buildFormattedContacts(
       if (gradeLabel) noteParts.push(`الفرقة: ${gradeLabel}`);
       if (sectionLabel) noteParts.push(`الشعبة: ${sectionLabel}`);
       if (studentCode) noteParts.push(`كود الطالب: ${studentCode}`);
-      noteParts.push("منصة النهاية والبداية");
+      noteParts.push("منصة Spark");
 
       return {
         id: s.id,
@@ -199,7 +199,7 @@ export function generateVCardString(contacts: FormattedContact[]): string {
       lines.push(`EMAIL;TYPE=INTERNET:${cleanEmail}`);
     }
 
-    lines.push("ORG;CHARSET=UTF-8:النهاية والبداية");
+    lines.push("ORG;CHARSET=UTF-8:Spark");
 
     if (cleanNote) {
       lines.push(`NOTE;CHARSET=UTF-8:${cleanNote}`);
@@ -233,7 +233,7 @@ export function generateGoogleContactsCsv(contacts: FormattedContact[]): string 
       escapeCsv(c.phone),
       escapeCsv(c.email),
       escapeCsv(c.note),
-      escapeCsv("النهاية والبداية"),
+      escapeCsv("Spark"),
     ].join(",");
   });
 

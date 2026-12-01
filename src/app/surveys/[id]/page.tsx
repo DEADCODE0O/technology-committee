@@ -13,15 +13,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!survey) {
     return {
-      title: "الاستبيان غير موجود | النهاية والبداية",
+      title: "الاستبيان غير موجود | Spark",
     };
   }
 
   return {
-    title: `${survey.title} | استبيانات النهاية والبداية`,
-    description: survey.description || "شارك برأيك في استبيان واستطلاع رأي طلاب الكلية الرسمي من النهاية والبداية.",
+    title: `${survey.title} | استبيانات Spark`,
+    description: survey.description || "شارك برأيك في استبيان واستطلاع رأي طلاب الكلية الرسمي من Spark.",
     openGraph: {
-      title: `${survey.title} | النهاية والبداية`,
+      title: `${survey.title} | Spark`,
       description: survey.description || "استطلاع رأي رسمي لطلاب الكلية",
       type: "website",
     },

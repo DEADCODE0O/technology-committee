@@ -62,7 +62,7 @@ export function Hero() {
           />
           <Image
             src={siteConfig.logo}
-            alt={isEn ? "Official Logo of The End & The Beginning" : "الشعار الرسمي لمنصة النهاية والبداية"}
+            alt={isEn ? "Official Logo of Spark" : "الشعار الرسمي لمنصة Spark"}
             width={256}
             height={256}
             priority
@@ -76,10 +76,10 @@ export function Hero() {
         {/* الاسم */}
         <motion.h1 {...anim(0.12)} className="mt-9 sm:mt-11">
           <span className="block text-2xl font-bold text-foreground/90 drop-shadow-none dark:text-zinc-200 sm:text-3xl">
-            {isEn ? "THE END &" : siteConfig.nameFirstPart}
+            {isEn ? "WELCOME TO" : siteConfig.nameFirstPart}
           </span>
           <span className="text-gold-gradient mt-[calc(0.25rem_-_0.4em)] -mb-[0.4em] block text-6xl font-black leading-[1.95] sm:text-7xl lg:text-8xl">
-            {isEn ? "THE BEGINNING" : siteConfig.nameSecondPart}
+            {isEn ? "SPARK" : siteConfig.nameSecondPart}
           </span>
         </motion.h1>
 
@@ -87,7 +87,7 @@ export function Hero() {
           {...anim(0.22)}
           className="mt-4 font-latin text-[10px] font-medium tracking-[0.42em] text-gold-deep dark:text-gold/75 sm:text-xs sm:tracking-[0.5em]"
         >
-          {isEn ? "النهاية والبداية" : siteConfig.nameEn}
+          {isEn ? "SPARK TECH PLATFORM" : siteConfig.nameEn}
         </motion.p>
 
         {/* العبارة الرئيسية */}

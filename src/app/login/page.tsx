@@ -60,11 +60,11 @@ export default async function LoginPage({
 
       <div className="relative z-10 w-full max-w-md">
         {/* الشعار */}
-        <Link href="/" className="mb-8 flex items-center justify-center gap-3" aria-label="النهاية والبداية">
-          <Image src="/images/logo.png" alt="شعار النهاية والبداية" width={56} height={56} className="h-14 w-14" priority />
+        <Link href="/" className="mb-8 flex items-center justify-center gap-3" aria-label="Spark">
+          <Image src="/images/logo.png" alt="شعار Spark" width={56} height={56} className="h-14 w-14" priority />
           <span className="flex flex-col leading-tight">
-            <span className="text-lg font-extrabold text-foreground">النهاية والبداية</span>
-            <span className="font-latin text-[9px] font-medium tracking-[0.28em] text-gold-deep dark:text-gold/70">THE END &amp; THE BEGINNING</span>
+            <span className="text-lg font-extrabold text-foreground">Spark</span>
+            <span className="font-latin text-[9px] font-medium tracking-[0.28em] text-gold-deep dark:text-gold/70">SPARK PLATFORM</span>
           </span>
         </Link>
 
@@ -74,7 +74,7 @@ export default async function LoginPage({
               <Sparkles className="h-6 w-6" />
             </span>
             <h1 className="text-2xl font-extrabold text-foreground">
-              {isAdminApk ? "دخول إدارة النهاية والبداية" : "أهلاً بعودتك"}
+              {isAdminApk ? "دخول إدارة Spark" : "أهلاً بعودتك"}
             </h1>
             <p className="mt-1.5 text-sm font-semibold text-muted-foreground">
               {isAdminApk

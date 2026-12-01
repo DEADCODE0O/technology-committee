@@ -48,8 +48,8 @@ export async function generateMetadata(props: { params: Promise<{ username: stri
 
   const name = target?.displayName || target?.profile?.fullName || clean;
   return {
-    title: `${name} (@${target?.username || clean}) — مجتمع النهاية والبداية`,
-    description: `الملف الشخصي للطالب ${name} في منصة النهاية والبداية.`,
+    title: `${name} (@${target?.username || clean}) — مجتمع Spark`,
+    description: `الملف الشخصي للطالب ${name} في منصة Spark.`,
   };
 }
 

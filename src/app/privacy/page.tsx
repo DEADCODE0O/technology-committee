@@ -3,8 +3,8 @@ import Image from "next/image";
 import { ArrowRight, ShieldCheck, Lock, UserCheck, Trash2, Mail } from "lucide-react";
 
 export const metadata = {
-  title: "سياسة الخصوصية | النهاية والبداية",
-  description: "سياسة الخصوصية وحماية بيانات المستخدمين في منصة النهاية والبداية",
+  title: "سياسة الخصوصية | Spark",
+  description: "سياسة الخصوصية وحماية بيانات المستخدمين في منصة Spark",
 };
 
 export default function PrivacyPage() {
@@ -18,10 +18,10 @@ export default function PrivacyPage() {
       <header className="relative z-10 border-b border-white/[0.08] bg-black/40 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
-            <Image src="/images/logo.png" alt="شعار النهاية والبداية" width={40} height={40} className="h-10 w-10" />
+            <Image src="/images/logo.png" alt="شعار Spark" width={40} height={40} className="h-10 w-10" />
             <div>
-              <span className="block text-sm font-extrabold text-white">النهاية والبداية</span>
-              <span className="block text-[9px] font-medium tracking-widest text-gold/80">THE END &amp; THE BEGINNING</span>
+              <span className="block text-sm font-extrabold text-white">Spark</span>
+              <span className="block text-[9px] font-medium tracking-widest text-gold/80">SPARK PLATFORM</span>
             </div>
           </Link>
           <Link
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
               <h2>1. مقدمة والتزام بالخصوصية</h2>
             </div>
             <p className="text-sm leading-7 text-zinc-300">
-              نحن في <strong>منصة النهاية والبداية (The End &amp; The Beginning)</strong> نلتزم التزامًا تامًا بحماية خصوصية بيانات الأعضاء والزوار. توضح هذه السياسة كيف نجمع ونستخدم ونحمي بياناتك عند استخدامك لمنصتنا أو تسجيل الدخول عبر الخدمات المعتمدة مثل Google أو Facebook.
+              نحن في <strong>منصة Spark (Spark)</strong> نلتزم التزامًا تامًا بحماية خصوصية بيانات الأعضاء والزوار. توضح هذه السياسة كيف نجمع ونستخدم ونحمي بياناتك عند استخدامك لمنصتنا أو تسجيل الدخول عبر الخدمات المعتمدة مثل Google أو Facebook.
             </p>
           </section>
 
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
         </div>
 
         <div className="mt-8 text-center text-xs text-zinc-500">
-          © 2026 النهاية والبداية — The End &amp; The Beginning. جميع الحقوق محفوظة.
+          © 2026 Spark — Spark. جميع الحقوق محفوظة.
         </div>
       </main>
     </div>

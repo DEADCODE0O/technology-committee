@@ -159,7 +159,7 @@ export function RegisterWizard({ codeConfig, returnTo }: { codeConfig: CodeConfi
           );
           return;
         }
-        toast.success("أهلاً بيك في النهاية والبداية! 🎉");
+        toast.success("أهلاً بيك في Spark! 🎉");
         const safeTarget = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("/admin") ? returnTo : "/panel";
         window.location.href = safeTarget;
       } else {

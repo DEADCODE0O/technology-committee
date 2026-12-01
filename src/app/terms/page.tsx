@@ -3,8 +3,8 @@ import Image from "next/image";
 import { ArrowRight, FileText, CheckCircle2, AlertTriangle, ShieldCheck } from "lucide-react";
 
 export const metadata = {
-  title: "شروط الخدمة والاستخدام | النهاية والبداية",
-  description: "شروط وضوابط استخدام منصة النهاية والبداية للأنشطة والورش",
+  title: "شروط الخدمة والاستخدام | Spark",
+  description: "شروط وضوابط استخدام منصة Spark للأنشطة والورش",
 };
 
 export default function TermsPage() {
@@ -18,10 +18,10 @@ export default function TermsPage() {
       <header className="relative z-10 border-b border-white/[0.08] bg-black/40 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
-            <Image src="/images/logo.png" alt="شعار النهاية والبداية" width={40} height={40} className="h-10 w-10" />
+            <Image src="/images/logo.png" alt="شعار Spark" width={40} height={40} className="h-10 w-10" />
             <div>
-              <span className="block text-sm font-extrabold text-white">النهاية والبداية</span>
-              <span className="block text-[9px] font-medium tracking-widest text-gold/80">THE END &amp; THE BEGINNING</span>
+              <span className="block text-sm font-extrabold text-white">Spark</span>
+              <span className="block text-[9px] font-medium tracking-widest text-gold/80">SPARK PLATFORM</span>
             </div>
           </Link>
           <Link
@@ -50,7 +50,7 @@ export default function TermsPage() {
               <h2>1. قبول الشروط</h2>
             </div>
             <p className="text-sm leading-7 text-zinc-300">
-              باستخدامك لمنصة النهاية والبداية أو تسجيل الدخول عبر وسائل التسجيل المعتمدة (مثل Facebook أو Google)، فإنك توافق على الالتزام بجميع القواعد والشروط التنظيمية الموضحة هنا.
+              باستخدامك لمنصة Spark أو تسجيل الدخول عبر وسائل التسجيل المعتمدة (مثل Facebook أو Google)، فإنك توافق على الالتزام بجميع القواعد والشروط التنظيمية الموضحة هنا.
             </p>
           </section>
 
@@ -80,13 +80,13 @@ export default function TermsPage() {
               <h2>4. حقوق الملكية الفكرية</h2>
             </div>
             <p className="text-sm leading-7 text-zinc-300">
-              جميع محتويات المنصة من تصاميم وهوية وشعارات ومواد تدريبية هي ملك لمنصة النهاية والبداية، ولا يجوز إعادة نشرها أو استخدامها لأغراض تجارية دون إذن مسبق.
+              جميع محتويات المنصة من تصاميم وهوية وشعارات ومواد تدريبية هي ملك لمنصة Spark، ولا يجوز إعادة نشرها أو استخدامها لأغراض تجارية دون إذن مسبق.
             </p>
           </section>
         </div>
 
         <div className="mt-8 text-center text-xs text-zinc-500">
-          © 2026 النهاية والبداية — The End &amp; The Beginning. جميع الحقوق محفوظة.
+          © 2026 Spark — Spark. جميع الحقوق محفوظة.
         </div>
       </main>
     </div>

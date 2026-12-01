@@ -713,7 +713,7 @@ export function GroupChatRoom({
               {searchQuery ? "لا توجد رسائل تطابق بحثك" : `لا توجد رسائل بعد في ${room.name}`}
             </h4>
             <p className="text-xs text-muted-foreground mt-1.5 max-w-xs leading-relaxed">
-              كن أول من يبدأ المحادثة ويرحب بالزملاء وأعضاء منصة النهاية والبداية!
+              كن أول من يبدأ المحادثة ويرحب بالزملاء وأعضاء منصة Spark!
             </p>
           </div>
         ) : (

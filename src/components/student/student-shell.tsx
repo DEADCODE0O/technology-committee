@@ -88,10 +88,10 @@ export function StudentShell({
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/panel" className="flex items-center gap-2.5" aria-label="لوحة الطالب">
-            <Image src="/images/logo.png" alt="شعار النهاية والبداية" width={38} height={38} className="h-9 w-9" />
+            <Image src="/images/logo.png" alt="شعار Spark" width={38} height={38} className="h-9 w-9" />
             <span className="flex flex-col leading-tight">
-              <span className="text-sm font-extrabold text-foreground">النهاية والبداية</span>
-              <span className="font-latin text-[8px] tracking-[0.25em] text-gold">THE END &amp; THE BEGINNING</span>
+              <span className="text-sm font-extrabold text-foreground">Spark</span>
+              <span className="font-latin text-[8px] tracking-[0.25em] text-gold">SPARK PLATFORM</span>
             </span>
           </Link>
 

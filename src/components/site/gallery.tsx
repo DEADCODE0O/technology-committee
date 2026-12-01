@@ -213,7 +213,7 @@ export function Gallery() {
                 {items[activeIndex].caption}
               </p>
               <p className="mt-1.5 font-latin text-[10px] font-medium tracking-[0.3em] text-gold/50">
-                THE END & THE BEGINNING
+                SPARK PLATFORM
               </p>
             </div>
           </motion.div>

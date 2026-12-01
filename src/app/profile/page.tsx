@@ -16,7 +16,7 @@ import { GRADE_LABELS, SECTION_LABELS } from "@/lib/constants";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "الملف الشخصي للطالب | مجتمع النهاية والبداية",
+  title: "الملف الشخصي للطالب | مجتمع Spark",
   description: "ملف الطالب الشخصي والإنجازات والتقدمات والمنشورات",
 };
 

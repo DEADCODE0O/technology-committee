@@ -10,7 +10,7 @@ import { AnalyticsNavTabs } from "@/components/analytics/analytics-nav-tabs";
 import { Users, Ticket, CheckCircle, Star, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "منظومة الاستخبارات ودعم اتخاذ القرار | إدارة منصة النهاية والبداية",
+  title: "منظومة الاستخبارات ودعم اتخاذ القرار | إدارة منصة Spark",
 };
 
 export default async function AnalyticsDashboardPage() {

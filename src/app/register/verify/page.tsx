@@ -50,20 +50,20 @@ export default async function RegisterVerifyPage({
         <Link
           href="/"
           className="mb-8 flex items-center justify-center gap-3"
-          aria-label="النهاية والبداية"
+          aria-label="Spark"
         >
           <Image
             src="/images/logo.png"
-            alt="شعار النهاية والبداية"
+            alt="شعار Spark"
             width={56}
             height={56}
             className="h-14 w-14"
             priority
           />
           <span className="flex flex-col leading-tight">
-            <span className="text-lg font-extrabold text-zinc-100">النهاية والبداية</span>
+            <span className="text-lg font-extrabold text-zinc-100">Spark</span>
             <span className="font-latin text-[9px] font-medium tracking-[0.28em] text-gold/70">
-              THE END &amp; THE BEGINNING
+              SPARK PLATFORM
             </span>
           </span>
         </Link>

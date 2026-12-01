@@ -13,7 +13,7 @@ export function NotFoundView() {
       <div className="relative z-10 w-full max-w-md text-center">
         <Image
           src="/images/logo.png"
-          alt="شعار النهاية والبداية"
+          alt="شعار Spark"
           width={64}
           height={64}
           className="mx-auto h-16 w-16"

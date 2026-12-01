@@ -63,7 +63,7 @@ export async function sendPushBroadcast(input: PushBroadcastInput): Promise<{
 }> {
   const keys = await ensureVapidKeys();
   webpush.setVapidDetails(
-    "mailto:notifications@end-and-beginning.vercel.app",
+    "mailto:notifications@spark-tech-eg.vercel.app",
     keys.publicKey,
     keys.privateKey
   );

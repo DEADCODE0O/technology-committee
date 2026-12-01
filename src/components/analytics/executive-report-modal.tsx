@@ -67,7 +67,7 @@ export function ExecutiveReportModal({ data }: ExecutiveReportModalProps) {
                     المعهد العالي للعلوم التجارية والحاسب الآلي بالعريش
                   </h2>
                   <p className="text-sm font-bold text-gold-deep dark:text-gold">
-                    النهاية والبداية — منظومة الاستخبارات ودعم اتخاذ القرار
+                    Spark — منظومة الاستخبارات ودعم اتخاذ القرار
                   </p>
                   <p className="text-xs text-muted-foreground">
                     تقرير الموقف التنفيذي ومؤشرات الأداء الفصلية
@@ -169,7 +169,7 @@ export function ExecutiveReportModal({ data }: ExecutiveReportModalProps) {
               {/* توقيعات الاعتماد الرسمية */}
               <div className="mt-12 pt-8 border-t border-border/60 grid grid-cols-2 text-center text-xs">
                 <div className="space-y-6">
-                  <p className="font-bold">مسؤول ومسؤول منصة النهاية والبداية</p>
+                  <p className="font-bold">مسؤول ومسؤول منصة Spark</p>
                   <p className="font-mono text-muted-foreground">...................................</p>
                 </div>
                 <div className="space-y-6">

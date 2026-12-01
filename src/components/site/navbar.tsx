@@ -57,7 +57,7 @@ export function Navbar({ user, showTalents = false }: { user: NavUser; showTalen
         <Link href="/" prefetch={false} className="flex items-center gap-3" aria-label={siteConfig.nameEn}>
           <Image
             src={siteConfig.logo}
-            alt="شعار النهاية والبداية"
+            alt="شعار Spark"
             width={64}
             height={64}
             className="h-10 w-10 lg:h-12 lg:w-12"
@@ -66,7 +66,7 @@ export function Navbar({ user, showTalents = false }: { user: NavUser; showTalen
           />
           <span className="hidden flex-col leading-tight sm:flex">
             <span className={`text-sm font-extrabold transition-colors duration-300 ${scrolled ? "text-foreground" : "text-foreground drop-shadow-none dark:text-white dark:drop-shadow-sm"}`}>
-              النهاية والبداية
+              Spark
             </span>
             <span className="font-latin text-[9px] font-medium tracking-[0.28em] text-gold">
               {siteConfig.nameEn}

@@ -3,7 +3,7 @@ export type Locale = "ar" | "en";
 export const translations = {
   ar: {
     common: {
-      platformName: "النهاية والبداية",
+      platformName: "Spark",
       tagline: "بداية جديدة وتجربة متكاملة",
       home: "الرئيسية",
       discover: "اكتشف",
@@ -65,14 +65,14 @@ export const translations = {
       statsActivities: "نشاط وفعالية",
       statsWorkshops: "ورشة تدريبية",
       statsFree: "متاحة للجميع",
-      whyUs: "لماذا النهاية والبداية؟",
+      whyUs: "لماذا Spark؟",
       feature1Title: "أنشطة وورش عملية",
       feature1Desc: "ورش عمل تطبيقية ومسابقات وتجارب تفاعلية متنوعة.",
       feature2Title: "شهادات وأوسمة تقدير",
       feature2Desc: "احصل على شهادات وأوسمة إلكترونية توثق إنجازاتك ونشاطك.",
       feature3Title: "مجتمع ملهم",
       feature3Desc: "تعرف على زملاء يشاركونك نفس الشغف والاهتمامات وطوّر مهاراتك.",
-      footerCopyright: "جميع الحقوق محفوظة — النهاية والبداية",
+      footerCopyright: "جميع الحقوق محفوظة — Spark",
     },
     offerings: {
       label: "ماذا نقدم؟",
@@ -100,13 +100,13 @@ export const translations = {
     about: {
       label: "عن المنصة",
       title: "مجتمع يصنع الفرق",
-      description: "منصة النهاية والبداية مجتمع مستقل يجمع بين التعلم والإبداع والأنشطة والتجارب المختلفة، لنساعد الأعضاء على اكتشاف قدراتهم وصناعة إنجازات حقيقية.",
-      caption: "منصة النهاية والبداية",
+      description: "منصة Spark مجتمع مستقل يجمع بين التعلم والإبداع والأنشطة والتجارب المختلفة، لنساعد الأعضاء على اكتشاف قدراتهم وصناعة إنجازات حقيقية.",
+      caption: "منصة Spark",
     },
     joinCta: {
       titleBefore: "حسابك في",
       titleGold: "دقيقة واحدة",
-      textBefore: "سجّل في منصة النهاية والبداية وأنشئ حسابك — احجز مقعدك في الورش،",
+      textBefore: "سجّل في منصة Spark وأنشئ حسابك — احجز مقعدك في الورش،",
       textHighlight: "واجمع النقاط والشارات والأوسمة",
       textAfter: "واحتفظ بمواهبك في ملفك الخاص — التسجيل متاح ومجاني تمامًا.",
       button: "سجّل في المنصة الآن",
@@ -121,7 +121,7 @@ export const translations = {
       facebookAction: "تابعنا على Facebook",
     },
     footer: {
-      copyright: "© 2026 النهاية والبداية — جميع الحقوق محفوظة",
+      copyright: "© 2026 Spark — جميع الحقوق محفوظة",
       subtitle: "منصة الأنشطة والورش وتطوير المهارات",
     },
     auth: {
@@ -176,7 +176,7 @@ export const translations = {
   },
   en: {
     common: {
-      platformName: "The End & The Beginning",
+      platformName: "Spark",
       tagline: "A New Horizon of Learning",
       home: "Home",
       discover: "Discover",
@@ -238,14 +238,14 @@ export const translations = {
       statsActivities: "Activities & Events",
       statsWorkshops: "Workshops",
       statsFree: "100% Free for Students",
-      whyUs: "Why The End & The Beginning?",
+      whyUs: "Why Spark?",
       feature1Title: "Real-world Activities",
       feature1Desc: "Hands-on tech workshops, creative sessions, and competitive challenges.",
       feature2Title: "Certificates & Badges",
       feature2Desc: "Earn verified certificates and digital badges showcasing your accomplishments.",
       feature3Title: "Inspiring Community",
       feature3Desc: "Connect with like-minded peers, share passions, and expand your network.",
-      footerCopyright: "All rights reserved — The End & The Beginning",
+      footerCopyright: "All rights reserved — Spark",
     },
     offerings: {
       label: "WHAT WE OFFER",
@@ -273,8 +273,8 @@ export const translations = {
     about: {
       label: "ABOUT US",
       title: "A Community Making A Difference",
-      description: "The End & The Beginning is an independent community combining learning, innovation, and practical experiences to help members unlock their full potential.",
-      caption: "The End & The Beginning Platform",
+      description: "Spark is an independent community combining learning, innovation, and practical experiences to help members unlock their full potential.",
+      caption: "Spark Platform",
     },
     joinCta: {
       titleBefore: "Your Account in",
@@ -294,7 +294,7 @@ export const translations = {
       facebookAction: "Follow on Facebook",
     },
     footer: {
-      copyright: "© 2026 The End & The Beginning — All rights reserved.",
+      copyright: "© 2026 Spark — All rights reserved.",
       subtitle: "Workshops, Learning & Skill Development Platform",
     },
     auth: {

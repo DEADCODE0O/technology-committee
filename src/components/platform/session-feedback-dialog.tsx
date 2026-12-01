@@ -91,7 +91,7 @@ export function SessionFeedbackDialog({
                   شكراً لمساهمتك الصادقة!
                 </h3>
                 <p className="text-xs text-muted-foreground leading-relaxed max-w-sm mx-auto">
-                  تم استلام تقييمك وملاحظاتك بسرية تامة وتوجيهها مباشرة لإدارة منصة النهاية والبداية لتدارك العيوب وتطوير الورش القادمة.
+                  تم استلام تقييمك وملاحظاتك بسرية تامة وتوجيهها مباشرة لإدارة منصة Spark لتدارك العيوب وتطوير الورش القادمة.
                 </p>
                 <div className="pt-3">
                   <button

@@ -71,7 +71,7 @@ export function VideoSection() {
                   {/* الشريط العلوي */}
                   <div className="absolute start-4 top-4 z-10 flex items-center gap-2 sm:start-5 sm:top-5">
                     <span className="rounded-full bg-night/75 px-3.5 py-1.5 text-[11px] font-bold text-white backdrop-blur-md sm:text-xs">
-                      {isEn ? "THE END & THE BEGINNING" : "النهاية والبداية"}
+                      {isEn ? "SPARK PLATFORM" : "Spark"}
                     </span>
                     {hasVideo && (
                       <span className="hidden rounded-full border border-gold/50 bg-night/80 px-3 py-1.5 font-latin text-[10px] font-semibold tracking-[0.22em] text-white backdrop-blur-md sm:inline-block">

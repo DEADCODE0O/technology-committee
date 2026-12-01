@@ -14,13 +14,13 @@ import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "النهاية والبداية | منصة الأنشطة والورش",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://spark-tech-eg.vercel.app"),
+  title: "Spark | منصة الأنشطة والورش",
   description:
-    "منصة النهاية والبداية — مساحة مستقلة للورش التطبيقية، البرامج التعليمية، المسارات الإبداعية وتنمية المهارات.",
+    "منصة Spark — مساحة متكاملة للورش التطبيقية، الكورسات التعليمية، المسارات الإبداعية وتنمية المهارات.",
   keywords: [
-    "النهاية والبداية",
-    "THE END & THE BEGINNING",
+    "Spark",
+    "SPARK PLATFORM",
     "ورش عمل",
     "برامج تعليمية",
     "تطوير المهارات",
@@ -30,16 +30,16 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "النهاية والبداية",
+    title: "Spark",
   },
   icons: {
     icon: "/images/logo.png",
     apple: "/images/logo.png",
   },
   openGraph: {
-    title: "النهاية والبداية — THE END & THE BEGINNING",
+    title: "Spark — منصة الورش والأنشطة",
     description:
-      "منصة النهاية والبداية — مساحة مستقلة للورش التطبيقية والبرامج التعليمية وتنمية المهارات.",
+      "منصة Spark — مساحة متكاملة للورش التطبيقية، الكورسات التعليمية، وتنمية المهارات.",
     type: "website",
     images: ["/images/logo.png"],
   },

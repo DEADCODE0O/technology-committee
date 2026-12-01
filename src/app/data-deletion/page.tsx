@@ -3,8 +3,8 @@ import Image from "next/image";
 import { ArrowRight, Trash2, ShieldCheck, Mail, CheckCircle2 } from "lucide-react";
 
 export const metadata = {
-  title: "تعليمات حذف البيانات | النهاية والبداية",
-  description: "تعليمات وإرشادات طلب حذف بيانات المستخدم وحساب فيسبوك من منصة النهاية والبداية",
+  title: "تعليمات حذف البيانات | Spark",
+  description: "تعليمات وإرشادات طلب حذف بيانات المستخدم وحساب فيسبوك من منصة Spark",
 };
 
 export default function DataDeletionPage() {
@@ -18,10 +18,10 @@ export default function DataDeletionPage() {
       <header className="relative z-10 border-b border-white/[0.08] bg-black/40 backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="flex items-center gap-3">
-            <Image src="/images/logo.png" alt="شعار النهاية والبداية" width={40} height={40} className="h-10 w-10" />
+            <Image src="/images/logo.png" alt="شعار Spark" width={40} height={40} className="h-10 w-10" />
             <div>
-              <span className="block text-sm font-extrabold text-white">النهاية والبداية</span>
-              <span className="block text-[9px] font-medium tracking-widest text-gold/80">THE END &amp; THE BEGINNING</span>
+              <span className="block text-sm font-extrabold text-white">Spark</span>
+              <span className="block text-[9px] font-medium tracking-widest text-gold/80">SPARK PLATFORM</span>
             </div>
           </Link>
           <Link
@@ -50,7 +50,7 @@ export default function DataDeletionPage() {
               <h2>حقك في حذف البيانات وخصوصيتك</h2>
             </div>
             <p className="text-sm leading-7 text-zinc-300">
-              وفقًا لسياسات خصوصية Meta / Facebook ولوائح حماية البيانات العامة، يحق لأي مستخدم مسجل عبر Facebook Login طلب إزالة كافة بياناته وحذف ارتباط حسابه بمنصة النهاية والبداية في أي وقت.
+              وفقًا لسياسات خصوصية Meta / Facebook ولوائح حماية البيانات العامة، يحق لأي مستخدم مسجل عبر Facebook Login طلب إزالة كافة بياناته وحذف ارتباط حسابه بمنصة Spark في أي وقت.
             </p>
           </section>
 
@@ -90,7 +90,7 @@ export default function DataDeletionPage() {
         </div>
 
         <div className="mt-8 text-center text-xs text-zinc-500">
-          © 2026 النهاية والبداية — The End &amp; The Beginning. جميع الحقوق محفوظة.
+          © 2026 Spark — Spark. جميع الحقوق محفوظة.
         </div>
       </main>
     </div>

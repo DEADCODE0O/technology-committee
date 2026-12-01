@@ -30,7 +30,7 @@ export default function ErrorPage({
       <div className="gold-glow-bg pointer-events-none absolute inset-x-0 top-0 h-72 opacity-70" aria-hidden="true" />
 
       <div className="relative z-10 w-full max-w-md text-center">
-        <Image src="/images/logo.png" alt="شعار النهاية والبداية" width={64} height={64} className="mx-auto h-16 w-16" />
+        <Image src="/images/logo.png" alt="شعار Spark" width={64} height={64} className="mx-auto h-16 w-16" />
         <span className="mx-auto mt-6 mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/25 bg-gold/[0.08] text-gold">
           <AlertTriangle className="h-7 w-7" />
         </span>

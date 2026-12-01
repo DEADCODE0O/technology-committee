@@ -5,7 +5,7 @@ import { DecisionTradeoffTool } from "@/components/analytics/decision-tradeoff-t
 import { Scale, BookOpen, Sparkles, CheckCircle2, Calculator } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "محاكي المفاضلة والقرارات | إدارة منصة النهاية والبداية",
+  title: "محاكي المفاضلة والقرارات | إدارة منصة Spark",
 };
 
 export default function DecisionsAnalyticsPage() {

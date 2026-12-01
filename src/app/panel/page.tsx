@@ -33,7 +33,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "الرئيسية | النهاية والبداية",
+  title: "الرئيسية | Spark",
   description: "لوحة الطالب — جلساتك القادمة والورش المفتوحة وإعلانات واستبيانات المنصة",
 };
 
@@ -286,7 +286,7 @@ export default async function StudentDashboardPage() {
       type: p.type,
       pinned: p.pinned,
       createdAt: p.createdAt.toISOString(),
-      author: p.createdBy ? p.createdBy.displayName || p.createdBy.email.split("@")[0] : "النهاية والبداية",
+      author: p.createdBy ? p.createdBy.displayName || p.createdBy.email.split("@")[0] : "Spark",
       authorRole: p.createdBy?.role,
       authorAvatar: p.createdBy?.avatarUrl,
       authorFrameId: p.createdBy?.avatarFrameId,

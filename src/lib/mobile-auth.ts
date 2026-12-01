@@ -101,7 +101,7 @@ export interface MobileAppConfig {
 }
 
 export const DEFAULT_MOBILE_CONFIG: MobileAppConfig = {
-  appName: "النهاية والبداية",
+  appName: "Spark",
   studentVersion: "2.0.0",
   adminVersion: "2.0.0",
   enabledStudentTabs: ["home", "activities", "tasks", "leaderboard", "profile"],
