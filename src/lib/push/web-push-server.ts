@@ -52,6 +52,7 @@ export interface PushBroadcastInput {
   title: string;
   body: string;
   url?: string;
+  image?: string | null;
   userIds?: string[];
 }
 
@@ -80,7 +81,9 @@ export async function sendPushBroadcast(input: PushBroadcastInput): Promise<{
   const payload = JSON.stringify({
     title: input.title,
     body: input.body,
-    url: input.url || "/panel",
+    url: input.url || "/notifications",
+    image: input.image || undefined,
+    tag: `spark-${Date.now()}`,
   });
 
   let sent = 0;
@@ -103,7 +106,7 @@ export async function sendPushBroadcast(input: PushBroadcastInput): Promise<{
               keys: { p256dh: s.p256dh, auth: s.auth },
             },
             payload,
-            { TTL: 86400 }
+            { TTL: 86400, timeout: 8000 }
           );
           sent++;
         } catch (err: unknown) {

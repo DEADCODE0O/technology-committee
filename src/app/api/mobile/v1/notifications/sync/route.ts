@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getMobileUser } from "@/lib/mobile-auth";
 import { resolveImageSrc } from "@/lib/links";
+import { parseTarget } from "@/lib/targeting";
 
 export const dynamic = "force-dynamic";
 
@@ -24,16 +25,21 @@ export async function GET(req: NextRequest) {
   try {
     const user = (await getMobileUser(req)) || (await getCurrentUser());
     const sinceParam = req.nextUrl.searchParams.get("since");
-    const sinceDate = sinceParam ? new Date(sinceParam) : new Date(Date.now() - 24 * 3600 * 1000);
-    const validSince = isNaN(sinceDate.getTime())
-      ? new Date(Date.now() - 24 * 3600 * 1000)
-      : sinceDate;
+    const now = new Date();
+    const parsedSince = sinceParam ? new Date(sinceParam) : new Date(now.getTime() - 24 * 3600 * 1000);
+    // هامش أمان 90 ثانية للخلف لمنع ضياع أي إشعار بسبب فرق التوقيت بين Vercel و Postgres (التطبيق يمنع التكرار بـ seen_ids)
+    const validSince = isNaN(parsedSince.getTime())
+      ? new Date(now.getTime() - 24 * 3600 * 1000)
+      : new Date(parsedSince.getTime() - 90 * 1000);
 
     const [notifications, recentWorkshops, recentPosts] = await Promise.all([
       db.notification.findMany({
-        where: { createdAt: { gt: validSince } },
+        where: {
+          createdAt: { gt: validSince },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        },
         orderBy: { createdAt: "desc" },
-        take: 15,
+        take: 20,
         select: {
           id: true,
           type: true,
@@ -92,13 +98,14 @@ export async function GET(req: NextRequest) {
     for (const n of notifications) {
       let allowed = true;
       if (n.target) {
-        try {
-          const t = JSON.parse(n.target) as { userIds?: string[] };
-          if (Array.isArray(t.userIds) && t.userIds.length > 0) {
-            allowed = Boolean(user && t.userIds.includes(user.id));
-          }
-        } catch {
-          allowed = true;
+        const t = parseTarget(n.target);
+        if (t.userIds.length > 0) {
+          allowed = Boolean(user && t.userIds.includes(user.id));
+        }
+        if (allowed && user?.profile) {
+          if (t.grades.length > 0 && !t.grades.includes(user.profile.grade)) allowed = false;
+          if (t.sections.length > 0 && !t.sections.includes(user.profile.section)) allowed = false;
+          if (t.genders.length > 0 && !t.genders.includes(user.profile.gender)) allowed = false;
         }
       }
       if (!allowed) continue;
@@ -106,7 +113,7 @@ export async function GET(req: NextRequest) {
         id: n.id,
         kind: n.type || "INFO",
         title: n.title,
-        body: n.body || "افتح تطبيق Starting (البداية) لمعرفة التفاصيل",
+        body: n.body || "افتح تطبيق Spark لمعرفة التفاصيل",
         imageUrl: absImageUrl(n.imageUrl),
         activityId: extractActivityId(n.ctaUrl),
         url: n.ctaUrl || "/notifications",
@@ -120,7 +127,7 @@ export async function GET(req: NextRequest) {
         id: `ws-${w.id}`,
         kind: "WORKSHOP",
         title: `${kindWord}: ${w.title}`,
-        body: "التسجيل متاح الآن في Starting — احجز مقعدك قبل اكتمال العدد!",
+        body: "التسجيل متاح الآن في Spark — احجز مقعدك قبل اكتمال العدد!",
         imageUrl: absImageUrl(w.image),
         activityId: w.id,
         url: `/activities/${w.id}`,
@@ -132,21 +139,28 @@ export async function GET(req: NextRequest) {
       items.push({
         id: `post-${p.id}`,
         kind: "POST",
-        title: `منشور جديد: ${p.title}`,
+        title: `إعلان جديد: ${p.title}`,
         body: p.body.slice(0, 140),
         imageUrl: absImageUrl(p.imageUrl),
         activityId: null,
-        url: "/community",
+        url: "/notifications",
         createdAt: p.createdAt.toISOString(),
       });
     }
 
-    return NextResponse.json({
-      ok: true,
-      serverTime: new Date().toISOString(),
-      count: items.length,
-      items,
-    });
+    return NextResponse.json(
+      {
+        ok: true,
+        serverTime: new Date().toISOString(),
+        count: items.length,
+        items,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "sync error", items: [] },

@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import { requireActionUser, requireStudentAction } from "@/lib/auth";
 import { logAudit } from "@/lib/platform";
 import { MODULES } from "@/lib/permissions";
-import { parseTarget, findTargetedStudentIds, DEFAULT_TARGET, type StudentTarget } from "@/lib/targeting";
+import { parseTarget, findTargetedStudentIds, isTargetEveryone, DEFAULT_TARGET, type StudentTarget } from "@/lib/targeting";
 import { detectLinkType, safeExternalUrl } from "@/lib/links";
 import {
   markNotificationRead, markAllNotificationsRead, dismissNotification,
@@ -85,7 +85,7 @@ export async function sendNotification(
 
     const title = (input.title || "").trim();
     if (title.length < 3) return { ok: false, error: "عنوان الإشعار قصير جدًا" };
-    const VALID_TYPES = ["IMPORTANT", "WELCOME", "ANNOUNCEMENT", "TASK", "INFO"];
+    const VALID_TYPES = ["IMPORTANT", "WELCOME", "ANNOUNCEMENT", "TASK", "COMMUNITY", "POINTS", "INFO"];
     if (!VALID_TYPES.includes(input.type)) {
       return { ok: false, error: "نوع الإشعار غير صحيح" };
     }
@@ -148,13 +148,17 @@ export async function sendNotification(
     });
 
     purgeCacheTag("notifications");
-    // بث Push فوري لكل الأجهزة المشتركة (الويب والموبايل) عند إرسال إشعار من لوحة التحكم
-    await sendPushBroadcast({
-      title,
-      body: (input.body || "").trim() || "افتح Spark لمعرفة التفاصيل",
-      url: ctaUrl || "/notifications",
-      userIds: target.userIds.length > 0 ? reached : undefined,
-    }).catch(() => {});
+    // بث Push فوري لكل الأجهزة المشتركة (المتصفح + PWA) عند إرسال إشعار من لوحة التحكم
+    const everyone = isTargetEveryone(target);
+    if (everyone || reached.length > 0) {
+      await sendPushBroadcast({
+        title,
+        body: (input.body || "").trim() || "افتح Spark لمعرفة التفاصيل",
+        url: ctaUrl || "/notifications",
+        image: imageUrl,
+        userIds: everyone ? undefined : reached,
+      }).catch(() => {});
+    }
     revalidatePath("/admin/notifications");
     revalidatePath("/panel");
     revalidatePath("/notifications");
@@ -228,7 +232,7 @@ export async function updateNotification(
 
     const title = (input.title || "").trim();
     if (title.length < 3) return { ok: false, error: "عنوان الإشعار قصير جدًا" };
-    const VALID_TYPES = ["IMPORTANT", "WELCOME", "ANNOUNCEMENT", "TASK", "INFO"];
+    const VALID_TYPES = ["IMPORTANT", "WELCOME", "ANNOUNCEMENT", "TASK", "COMMUNITY", "POINTS", "INFO"];
     if (!VALID_TYPES.includes(input.type)) {
       return { ok: false, error: "نوع الإشعار غير صحيح" };
     }

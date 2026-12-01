@@ -130,14 +130,18 @@ export function NotificationComposer({
 
   const doPreview = () => {
     startTransition(async () => {
-      const res = await previewNotificationTarget(buildTarget());
-      if (res.ok) setPreview(res.count ?? 0);
-      else toast.error(res.error || "تعذر التقدير");
+      try {
+        const res = await previewNotificationTarget(buildTarget());
+        if (res.ok) setPreview(res.count ?? 0);
+        else toast.error(res.error || "تعذر التقدير");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "تعذر التقدير");
+      }
     });
   };
 
   const submit = () => {
-    if (v.title.trim().length < 3) return toast.error("اكتب عنوانًا واضحًا للإشعار");
+    if (v.title.trim().length < 3) return toast.error("اكتب عنوانًا واضحًا للإشعار (3 أحرف على الأقل)");
     // زر ناقص: نص بدون رابط أو رابط بدون نص
     for (const b of buttons) {
       const hasLabel = !!b.label.trim();
@@ -145,41 +149,45 @@ export function NotificationComposer({
       if (hasLabel !== hasUrl) return toast.error("كل زر يحتاج نصًا ورابطًا معًا (أو احذفه)");
     }
     startTransition(async () => {
-      const payload = {
-        type: v.type,
-        pinned: v.pinned,
-        title: v.title,
-        body: v.body || undefined,
-        buttons: filledButtons.map((b) => ({ label: b.label.trim(), url: b.url.trim(), newTab: b.newTab })),
-        imageUrl: image.trim() || undefined,
-        expiresAt: toUtcIso(v.expiresAt) || undefined,
-        target: buildTarget(),
-      };
-      // وضع التعديل — تحديث الإشعار القائم
-      if (editing && notificationId) {
-        const res = await updateNotification(notificationId, payload);
-        if (res.ok) {
-          toast.success(`تم حفظ التعديلات — يصل الآن إلى ${res.reached} طالبًا ✓`);
-          setPreview(null);
-          onDone?.();
-          router.refresh();
-        } else toast.error(res.error || "تعذر حفظ التعديلات");
-        return;
-      }
-      // وضع الإنشاء
-      const res = await sendNotification(payload);
-      if (res.ok) {
-        if (res.reached === 0) {
-          toast.success("تم إرسال وحفظ الإشعار بنجاح (سيصل لجميع الطلاب الحاليين والجدد المطابقين للاستهداف) ✓");
-        } else {
-          toast.success(`تم الإرسال بنجاح — يصل الآن إلى ${res.reached} طالبًا ويصل لأي طالب جديد يطابق الفلتر ✓`);
+      try {
+        const payload = {
+          type: v.type,
+          pinned: v.pinned,
+          title: v.title,
+          body: v.body || undefined,
+          buttons: filledButtons.map((b) => ({ label: b.label.trim(), url: b.url.trim(), newTab: b.newTab })),
+          imageUrl: image.trim() || undefined,
+          expiresAt: toUtcIso(v.expiresAt) || undefined,
+          target: buildTarget(),
+        };
+        // وضع التعديل — تحديث الإشعار القائم
+        if (editing && notificationId) {
+          const res = await updateNotification(notificationId, payload);
+          if (res.ok) {
+            toast.success(`تم حفظ التعديلات — يصل الآن إلى ${res.reached} طالبًا ✓`);
+            setPreview(null);
+            onDone?.();
+            router.refresh();
+          } else toast.error(res.error || "تعذر حفظ التعديلات");
+          return;
         }
-        setV((p) => ({ ...p, title: "", body: "" }));
-        setButtons([{ label: "", url: "", newTab: true }]);
-        setImage("");
-        setPreview(null);
-        router.refresh();
-      } else toast.error(res.error || "تعذر الإرسال");
+        // وضع الإنشاء
+        const res = await sendNotification(payload);
+        if (res.ok) {
+          if (res.reached === 0) {
+            toast.success("تم إرسال وحفظ الإشعار بنجاح (سيصل لجميع الطلاب الحاليين والجدد المطابقين للاستهداف) ✓");
+          } else {
+            toast.success(`تم الإرسال بنجاح — يصل فورًا لتطبيق Spark والمنصة (${res.reached} طالبًا) ✓`);
+          }
+          setV((p) => ({ ...p, title: "", body: "" }));
+          setButtons([{ label: "", url: "", newTab: true }]);
+          setImage("");
+          setPreview(null);
+          router.refresh();
+        } else toast.error(res.error || "تعذر الإرسال");
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "حدث خطأ غير متوقع أثناء إرسال الإشعار");
+      }
     });
   };
 
@@ -572,7 +580,7 @@ export function NotificationComposer({
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button variant="outline" size="sm" onClick={doPreview} disabled={pending} className="rounded-lg border-border text-xs text-foreground/80">
+          <Button type="button" variant="outline" size="sm" onClick={doPreview} disabled={pending} className="rounded-lg border-border text-xs text-foreground/80">
             {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />}
             سيصل إلى كم طالب؟
           </Button>
@@ -591,12 +599,12 @@ export function NotificationComposer({
       </div>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Button onClick={submit} disabled={pending} className="h-12 flex-1 rounded-xl bg-gradient-to-b from-gold-light to-gold text-base font-extrabold text-night hover:shadow-[0_10px_35px_-10px_rgba(34,211,238,0.6)]">
+        <Button type="button" onClick={submit} disabled={pending} className="h-12 flex-1 rounded-xl bg-gradient-to-b from-gold-light to-gold text-base font-extrabold text-night hover:shadow-[0_10px_35px_-10px_rgba(34,211,238,0.6)] cursor-pointer">
           {pending ? <Loader2 className="h-5 w-5 animate-spin" /> : editing ? <Save className="h-5 w-5" /> : <Send className="h-5 w-5" />}
           {editing ? "حفظ التعديلات" : "إرسال الإشعار"}
         </Button>
         {editing && (
-          <Button variant="outline" onClick={() => onDone?.()} disabled={pending} className="h-12 rounded-xl border-border text-sm font-bold text-foreground/80">
+          <Button type="button" variant="outline" onClick={() => onDone?.()} disabled={pending} className="h-12 rounded-xl border-border text-sm font-bold text-foreground/80">
             <XCircle className="h-4 w-4" /> إلغاء
           </Button>
         )}

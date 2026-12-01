@@ -13,7 +13,7 @@ export default async function AdminNotificationsPage() {
   const user = await requireAdmin();
   const canManage = canUser(user, MODULES.NOTIFICATIONS, "manage");
 
-  const [notifications, sessions, driveAssets, pushSubscribersCount] = await Promise.all([
+  const [notifications, sessions, driveAssets, pushSubscribersCount, studentsCount] = await Promise.all([
     db.notification.findMany({
       orderBy: { createdAt: "desc" },
       take: 50,
@@ -27,23 +27,30 @@ export default async function AdminNotificationsPage() {
     }),
     db.driveAsset.findMany({ orderBy: { createdAt: "desc" }, take: 20, select: { id: true, title: true, url: true } }),
     db.pushSubscription.count(),
+    db.user.count({ where: { role: "STUDENT", status: "ACTIVE" } }),
   ]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <AdminSectionTabs tabs={[{ label: "منشورات المجتمع", href: "/admin/community", exact: true }, { label: "الاستبيانات", href: "/admin/surveys" }, { label: "الإشعارات", href: "/admin/notifications" }]} />
+      <AdminSectionTabs
+        tabs={[
+          { label: "منشورات المجتمع", href: "/admin/community", exact: true },
+          { label: "الاستبيانات", href: "/admin/surveys" },
+          { label: "الإشعارات", href: "/admin/notifications" },
+        ]}
+      />
       <div>
         <h1 className="text-2xl font-extrabold text-foreground">الإشعارات</h1>
         <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          أرسل رسالة مهمة لجمهور مستهدف — الإشعار المهم يظهر بنرًا أعلى لوحة الطالب حتى يضغط «تم»
-          ويبقى دائمًا في مركز إشعاراته للرجوع إلى رابط الجروب أو الرسالة وقتما شاء.
-          يدعم <span className="font-bold text-gold-deep dark:text-gold-light">أزرارًا متعددة</span> و<span className="font-bold text-gold-deep dark:text-gold-light">صورًا</span> (درايف/رابط/رفع) ويمكنك
-          <span className="font-bold text-foreground/80">تعديل</span> أي إشعار مرسل أو حذفه.
+          أرسل إشعارًا فوريًا أو موجهًا لجمهور محدد — يصل فورًا لتطبيق{" "}
+          <span className="font-bold text-gold-deep dark:text-gold-light">Spark</span> ومركز إشعارات المنصة وإشعارات المتصفح،
+          ويدعم <span className="font-bold text-gold-deep dark:text-gold-light">أزرارًا متعددة</span> و
+          <span className="font-bold text-gold-deep dark:text-gold-light">صورًا</span> مع إمكانية التعديل والحذف.
         </p>
       </div>
 
-      {/* إرسال إشعار فوري لهواتف الطلاب (Web Push + Mobile) */}
-      {canManage && <PushBroadcastCard subscribersCount={pushSubscribersCount} />}
+      {/* إرسال إشعار فوري سريع للجميع (تطبيق Spark + المنصة + المتصفح) */}
+      {canManage && <PushBroadcastCard subscribersCount={pushSubscribersCount} studentsCount={studentsCount} />}
 
       <NotificationsPanel
         canManage={canManage}
@@ -61,7 +68,9 @@ export default async function AdminNotificationsPage() {
           linkType: n.linkType,
           target: n.target,
           targetDesc: describeTarget(parseTarget(n.target), {
-            grade: GRADE_LABELS, section: SECTION_LABELS, gender: GENDER_LABELS,
+            grade: GRADE_LABELS,
+            section: SECTION_LABELS,
+            gender: GENDER_LABELS,
           }),
           expiresAt: n.expiresAt ? n.expiresAt.toISOString() : null,
           createdAt: n.createdAt.toISOString(),

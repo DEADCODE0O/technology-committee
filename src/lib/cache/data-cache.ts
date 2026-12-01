@@ -15,7 +15,7 @@ import { monthStart, semesterStart } from "@/lib/constants";
 
 export function purgeCacheTag(tag: string) {
   try {
-    revalidateTag(tag, "max");
+    revalidateTag(tag, { expire: 0 });
   } catch {}
 }
 

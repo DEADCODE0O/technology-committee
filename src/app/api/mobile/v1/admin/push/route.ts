@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import { revalidatePath } from "next/cache";
+import { purgeCacheTag } from "@/lib/cache/data-cache";
 import { sendPushBroadcast } from "@/lib/push/web-push-server";
 import { createNotificationForUsers } from "@/lib/notifications";
 import { DEFAULT_TARGET } from "@/lib/targeting";
@@ -39,6 +41,11 @@ export async function POST(req: NextRequest) {
         pinned: Boolean(body.pinInApp),
       }).catch(() => null),
     ]);
+
+    purgeCacheTag("notifications");
+    revalidatePath("/admin/notifications");
+    revalidatePath("/panel");
+    revalidatePath("/notifications");
 
     return jsonOk({
       push: pushRes,

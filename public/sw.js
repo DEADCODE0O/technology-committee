@@ -1,4 +1,4 @@
-// Service Worker — منصة النهاية والبداية (PWA + Web Push Notifications)
+// Service Worker — Spark (PWA + Web Push Notifications)
 self.addEventListener("install", () => {
   self.skipWaiting();
 });
@@ -9,9 +9,11 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("push", (event) => {
   let data = {
-    title: "النهاية والبداية",
-    body: "لديك تحديث جديد على المنصة",
-    url: "/panel",
+    title: "Spark",
+    body: "لديك إشعار جديد — افتح المنصة لمعرفة التفاصيل",
+    url: "/notifications",
+    image: undefined,
+    tag: `spark-${Date.now()}`,
   };
   try {
     if (event.data) {
@@ -24,22 +26,28 @@ self.addEventListener("push", (event) => {
     }
   }
 
-  event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: "/images/logo.png",
-      badge: "/images/logo.png",
-      dir: "rtl",
-      lang: "ar",
-      data: { url: data.url || "/panel" },
-      vibrate: [150, 80, 150],
-    })
-  );
+  const options = {
+    body: data.body,
+    icon: "/images/logo.png",
+    badge: "/images/logo.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: data.tag || `spark-${Date.now()}`,
+    renotify: true,
+    requireInteraction: false,
+    data: { url: data.url || "/notifications" },
+    vibrate: [180, 80, 180],
+  };
+  if (data.image && typeof data.image === "string") {
+    options.image = data.image;
+  }
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || "/panel";
+  const targetUrl = (event.notification.data && event.notification.data.url) || "/notifications";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {

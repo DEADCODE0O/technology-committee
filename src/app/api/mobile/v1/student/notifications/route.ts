@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { jsonOk, requireMobileUser } from "@/lib/mobile-auth";
 import { parseNotificationButtons } from "@/lib/links";
+import { parseTarget } from "@/lib/targeting";
 
 export const dynamic = "force-dynamic";
 
@@ -15,8 +16,12 @@ export async function GET(req: NextRequest) {
   const auth = await requireMobileUser(req);
   if (auth.error) return auth.error;
   const user = auth.user;
+  const now = new Date();
 
   const list = await db.notification.findMany({
+    where: {
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+    },
     orderBy: [{ pinned: "desc" }, { createdAt: "desc" }],
     take: 40,
     include: {
@@ -29,15 +34,14 @@ export async function GET(req: NextRequest) {
 
   const filtered = list.filter((n) => {
     if (!n.target) return true;
-    try {
-      const t = JSON.parse(n.target) as { userIds?: string[] };
-      if (Array.isArray(t.userIds) && t.userIds.length > 0) {
-        return t.userIds.includes(user.id);
-      }
-      return true;
-    } catch {
-      return true;
+    const t = parseTarget(n.target);
+    if (t.userIds.length > 0 && !t.userIds.includes(user.id)) return false;
+    if (user.profile) {
+      if (t.grades.length > 0 && !t.grades.includes(user.profile.grade)) return false;
+      if (t.sections.length > 0 && !t.sections.includes(user.profile.section)) return false;
+      if (t.genders.length > 0 && !t.genders.includes(user.profile.gender)) return false;
     }
+    return true;
   });
 
   return jsonOk({

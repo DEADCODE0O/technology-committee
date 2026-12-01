@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { BellRing, Loader2, Send, Smartphone } from "lucide-react";
+import { BellRing, Loader2, Send, Smartphone, Users } from "lucide-react";
 import { sendAdminPushBroadcastAction } from "@/actions/push";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -11,12 +12,12 @@ const PRESETS = [
   {
     label: "🔥 ورشة جديدة",
     title: "🔥 ورشة جديدة مفتوحة للتسجيل الآن!",
-    body: "افتح التطبيق واحجز مقعدك الآن قبل اكتمال العدد.",
+    body: "افتح تطبيق Spark واحجز مقعدك الآن قبل اكتمال العدد.",
     url: "/activities",
   },
   {
     label: "👋 تذكير بالتطبيق",
-    title: "👋 وحشتنا! تفقد أحدث الورش والمهام",
+    title: "👋 تفقد أحدث الورش والمهام على Spark",
     body: "هناك أنشطة ومهام جديدة بانتظارك — شارك واجمع نقاط XP لصدارة الترتيب!",
     url: "/panel",
   },
@@ -30,9 +31,12 @@ const PRESETS = [
 
 export function PushBroadcastCard({
   subscribersCount,
+  studentsCount = 0,
 }: {
   subscribersCount: number;
+  studentsCount?: number;
 }) {
+  const router = useRouter();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [url, setUrl] = useState("/activities");
@@ -40,14 +44,25 @@ export function PushBroadcastCard({
 
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
+    if (title.trim().length < 2 || body.trim().length < 2) {
+      toast.error("أدخل عنوانًا ونصًا مناسبين للإشعار");
+      return;
+    }
     startTransition(async () => {
-      const res = await sendAdminPushBroadcastAction({ title, body, url });
-      if (res.ok) {
-        toast.success(`تم إرسال الإشعار الفوري إلى ${res.sent ?? 0} جهاز ✓`);
-        setTitle("");
-        setBody("");
-      } else {
-        toast.error(res.error || "تعذّر الإرسال");
+      try {
+        const res = await sendAdminPushBroadcastAction({ title, body, url });
+        if (res.ok) {
+          const studentPart = res.reached ? `${res.reached} طالب (تطبيق Spark والمنصة)` : "جميع الطلاب";
+          const webPart = res.sent ? ` + ${res.sent} متصفح` : "";
+          toast.success(`تم إرسال الإشعار بنجاح إلى ${studentPart}${webPart} ✓`);
+          setTitle("");
+          setBody("");
+          router.refresh();
+        } else {
+          toast.error(res.error || "تعذّر الإرسال");
+        }
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "حدث خطأ أثناء إرسال الإشعار");
       }
     });
   }
@@ -64,17 +79,25 @@ export function PushBroadcastCard({
           </span>
           <div>
             <h2 className="text-sm sm:text-base font-extrabold text-foreground">
-              إرسال إشعار فوري لهواتف الطلاب (Push Notification — مجاني 100%)
+              إرسال إشعار فوري سريع لكل الطلاب (تطبيق Spark + المنصة + المتصفح)
             </h2>
             <p className="text-[11px] text-muted-foreground">
-              يصل مباشرة لشاشة قفل الموبايل (Android APK + iPhone PWA + المتصفح) بالإضافة للتذكيرات التلقائية اليومية
+              يُحفظ في سجل الإشعارات ويصل مباشرة لشاشة قفل هواتف طلاب Spark ومركز إشعارات المنصة
             </p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-          <Smartphone className="h-3.5 w-3.5" />
-          {subscribersCount} جهاز مشترك
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+            <Users className="h-3.5 w-3.5" />
+            {studentsCount} طالب نشط
+          </span>
+          {subscribersCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/35 bg-sky-500/10 px-3 py-1 text-xs font-extrabold text-sky-700 dark:text-sky-300">
+              <Smartphone className="h-3.5 w-3.5" />
+              {subscribersCount} متصفح مشترك
+            </span>
+          )}
+        </div>
       </div>
 
       {/* قوالب سريعة */}
