@@ -12,6 +12,12 @@ function extractActivityId(url: string | null | undefined): string | null {
   return m ? m[1] : null;
 }
 
+function extractSessionId(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const m = url.match(/\/sessions\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : null;
+}
+
 export async function GET(req: NextRequest) {
   const auth = await requireMobileUser(req);
   if (auth.error) return auth.error;
@@ -61,10 +67,12 @@ export async function GET(req: NextRequest) {
         ctaLabel: buttons[0]?.label || n.ctaLabel || null,
         ctaUrl: primaryUrl,
         activityId: extractActivityId(primaryUrl),
+        sessionId: extractSessionId(primaryUrl),
         buttons: buttons.map((b) => ({
           label: b.label,
           url: b.url,
           activityId: extractActivityId(b.url),
+          sessionId: extractSessionId(b.url),
         })),
         pinned: n.pinned,
         read: n.reads.length > 0,

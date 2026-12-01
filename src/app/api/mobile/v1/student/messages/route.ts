@@ -4,6 +4,20 @@ import { jsonErr, jsonOk, requireMobileUser } from "@/lib/mobile-auth";
 
 export const dynamic = "force-dynamic";
 
+async function areFriends(userA: string, userB: string): Promise<boolean> {
+  const f = await db.friendship.findFirst({
+    where: {
+      status: "ACCEPTED",
+      OR: [
+        { senderId: userA, receiverId: userB },
+        { senderId: userB, receiverId: userA },
+      ],
+    },
+    select: { id: true },
+  });
+  return Boolean(f);
+}
+
 export async function GET(req: NextRequest) {
   const auth = await requireMobileUser(req);
   if (auth.error) return auth.error;
@@ -13,6 +27,11 @@ export async function GET(req: NextRequest) {
   const roomId = req.nextUrl.searchParams.get("roomId");
 
   if (peerId) {
+    if (peerId === me.id) return jsonErr("لا يمكنك مراسلة نفسك", 400);
+    const friendsOk = await areFriends(me.id, peerId);
+    if (!friendsOk && me.role === "STUDENT") {
+      return jsonErr("لا يمكن المراسلة إلا بين الأصدقاء فقط — أرسل طلب صداقة أولاً 🤝", 403);
+    }
     const [peer, messages] = await Promise.all([
       db.user.findUnique({
         where: { id: peerId },
@@ -259,6 +278,11 @@ export async function POST(req: NextRequest) {
   if (!text) return jsonErr("اكتب رسالة أولاً", 400);
 
   if (body.peerId) {
+    if (body.peerId === me.id) return jsonErr("لا يمكنك مراسلة نفسك", 400);
+    const friendsOk = await areFriends(me.id, body.peerId);
+    if (!friendsOk && me.role === "STUDENT") {
+      return jsonErr("لا يمكن إرسال رسائل إلا للأصدقاء فقط — أرسل طلب صداقة وانتظر القبول أولاً 🤝", 403);
+    }
     const msg = await db.directMessage.create({
       data: {
         senderId: me.id,

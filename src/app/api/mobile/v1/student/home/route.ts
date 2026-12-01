@@ -108,7 +108,7 @@ export async function GET(req: NextRequest) {
           select: { id: true, displayName: true, avatarUrl: true, avatarFrameId: true },
         },
         reactions: { select: { userId: true, kind: true } },
-        _count: { select: { comments: true } },
+        _count: { select: { comments: { where: { status: "APPROVED" } } } },
       },
     }),
     db.studentPost.findMany({

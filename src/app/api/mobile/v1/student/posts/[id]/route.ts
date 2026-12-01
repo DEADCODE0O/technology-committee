@@ -113,15 +113,23 @@ export async function POST(
     const text = (body.body || "").trim();
     if (text.length < 1) return jsonErr("اكتب تعليقًا أولاً", 400);
 
+    const commentStatus = post.autoApproveComments ? "APPROVED" : "PENDING";
     const comment = await db.comment.create({
       data: {
         postId: id,
         userId: me.id,
         body: text.slice(0, 600),
-        status: post.autoApproveComments ? "APPROVED" : "APPROVED",
+        status: commentStatus,
       },
     });
-    return jsonOk({ commentId: comment.id, message: "تم إضافة تعليقك ✅" });
+    return jsonOk({
+      commentId: comment.id,
+      status: commentStatus,
+      message:
+        commentStatus === "APPROVED"
+          ? "تم نشر تعليقك بنجاح ✅"
+          : "تم إرسال تعليقك للمراجعة — سيظهر للجميع فور موافقة الإدارة ⏳",
+    });
   }
 
   return jsonErr("إجراء غير معروف", 400);
