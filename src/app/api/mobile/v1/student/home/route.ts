@@ -114,6 +114,20 @@ export async function GET(req: NextRequest) {
     })
     .filter((r) => r.state !== "COMPLETED" || r.checkinOpen);
 
+  const attendedHistory = myRegs
+    .filter((r) => r.attendance.some((a) => a.present))
+    .map((r) => ({
+      registrationId: r.id,
+      sessionId: r.session.id,
+      sessionTitle: r.session.title,
+      activityId: r.session.activity.id,
+      activityTitle: r.session.activity.title,
+      activityType: r.session.activity.type,
+      image: r.session.activity.image,
+      startsAt: r.session.startsAt.toISOString(),
+      location: r.session.location,
+    }));
+
   const myRegSessionMap = new Map(myRegs.map((r) => [r.sessionId, r]));
 
   const featuredActivities = publishedActivities.map((a) => {
@@ -123,7 +137,9 @@ export async function GET(req: NextRequest) {
     return {
       id: a.id,
       title: a.title,
+      teaser: a.teaser,
       type: a.type,
+      level: a.level,
       description: a.description,
       presenter: a.presenter,
       image: a.image,
@@ -132,7 +148,11 @@ export async function GET(req: NextRequest) {
         ? {
             id: nextSession.id,
             title: nextSession.title,
+            image: nextSession.image,
             startsAt: nextSession.startsAt.toISOString(),
+            endsAt: nextSession.endsAt?.toISOString() ?? null,
+            registrationOpensAt: nextSession.registrationOpensAt?.toISOString() ?? null,
+            registrationClosesAt: nextSession.registrationClosesAt?.toISOString() ?? null,
             location: nextSession.location,
             seats: nextSession.seats,
             closingMode: nextSession.closingMode,
@@ -152,6 +172,7 @@ export async function GET(req: NextRequest) {
       id: user.id,
       email: user.email,
       fullName: user.profile?.fullName || user.displayName || user.email.split("@")[0],
+      displayName: user.displayName,
       username: user.username,
       bio: user.bio,
       avatarUrl: user.avatarUrl,
@@ -159,7 +180,9 @@ export async function GET(req: NextRequest) {
       hasProfile: Boolean(user.profile),
       grade: user.profile?.grade ?? null,
       section: user.profile?.section ?? null,
+      gender: user.profile?.gender ?? null,
       phone: user.profile?.phone ?? null,
+      studentCode: user.profile?.studentCode ?? null,
       unexcusedAbsences: user.unexcusedAbsences,
       attendanceRestricted: user.attendanceRestricted,
       rankTitle: flair.rankTitle,
@@ -182,6 +205,7 @@ export async function GET(req: NextRequest) {
       description: b.badge.description,
       icon: b.badge.icon,
     })),
+    attendedHistory,
     upcomingRegistrations,
     featuredActivities,
     notifications: notifications.map((n) => ({

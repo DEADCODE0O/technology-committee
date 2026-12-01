@@ -2,13 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { getMobileUser } from "@/lib/mobile-auth";
+import { resolveImageSrc } from "@/lib/links";
 
 export const dynamic = "force-dynamic";
 
+const WEB_ORIGIN = "https://end-and-beginning.vercel.app";
+
+function absImageUrl(raw: string | null | undefined): string | null {
+  const src = resolveImageSrc(raw);
+  if (!src) return null;
+  return src.startsWith("http") ? src : `${WEB_ORIGIN}${src}`;
+}
+
 /**
- * نقطة مزامنة الإشعارات الخلفية لتطبيق أندرويد (WorkManager)
- * تعمل مجانًا 100% عبر كوكي الجلسة أو Bearer Token، وترجع الإشعارات الجديدة
- * + تنبيه الورش المفتوحة القادمة لتصل للطالب حتى لو التطبيق مغلق!
+ * نقطة مزامنة الإشعارات الفورية والخلفية لتطبيق Starting (البداية)
+ * ترجع الإشعارات الجديدة + الأنشطة/الورش المنشورة حديثًا (حتى لو كانت مسودة ونُشرت للتو!)
+ * مع صورة البوستر ونوع التنبيه للعرض الاحترافي في أندرويد وداخل التطبيق.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -19,25 +28,46 @@ export async function GET(req: NextRequest) {
       ? new Date(Date.now() - 24 * 3600 * 1000)
       : sinceDate;
 
-    const notifications = await db.notification.findMany({
-      where: {
-        createdAt: { gt: validSince },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 10,
-      select: {
-        id: true,
-        title: true,
-        body: true,
-        target: true,
-        createdAt: true,
-      },
-    });
+    const [notifications, recentWorkshops] = await Promise.all([
+      db.notification.findMany({
+        where: { createdAt: { gt: validSince } },
+        orderBy: { createdAt: "desc" },
+        take: 15,
+        select: {
+          id: true,
+          type: true,
+          title: true,
+          body: true,
+          imageUrl: true,
+          target: true,
+          createdAt: true,
+        },
+      }),
+      db.activity.findMany({
+        where: {
+          publish: "PUBLISHED",
+          OR: [{ createdAt: { gt: validSince } }, { updatedAt: { gt: validSince } }],
+        },
+        orderBy: { updatedAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          title: true,
+          type: true,
+          image: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+    ]);
 
     const items: Array<{
       id: string;
+      kind: string;
       title: string;
       body: string;
+      imageUrl: string | null;
+      activityId: string | null;
       url: string;
       createdAt: string;
     }> = [];
@@ -57,31 +87,27 @@ export async function GET(req: NextRequest) {
       if (!allowed) continue;
       items.push({
         id: n.id,
+        kind: n.type || "INFO",
         title: n.title,
-        body: n.body || "افتح تطبيق النهاية والبداية لمعرفة التفاصيل",
+        body: n.body || "افتح تطبيق Starting (البداية) لمعرفة التفاصيل",
+        imageUrl: absImageUrl(n.imageUrl),
+        activityId: null,
         url: "/notifications",
         createdAt: n.createdAt.toISOString(),
       });
     }
 
-    // إشعار تلقائي للورش الجديدة المنشورة بعد آخر فحص
-    const recentWorkshops = await db.activity.findMany({
-      where: {
-        publish: "PUBLISHED",
-        createdAt: { gt: validSince },
-      },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-      select: { id: true, title: true, createdAt: true },
-    });
-
     for (const w of recentWorkshops) {
+      const kindWord = w.type === "COURSE" ? "كورس جديد" : w.type === "EVENT" ? "فعالية جديدة" : "ورشة جديدة";
       items.push({
         id: `ws-${w.id}`,
-        title: `ورشة جديدة متاحة للتسجيل! 🚀`,
-        body: `تم فتح التسجيل في «${w.title}» — احجز مكانك الآن قبل اكتمال العدد`,
+        kind: "WORKSHOP",
+        title: `${kindWord}: ${w.title}`,
+        body: "التسجيل متاح الآن في تطبيق Starting — احجز مقعدك قبل اكتمال العدد!",
+        imageUrl: absImageUrl(w.image),
+        activityId: w.id,
         url: `/activities/${w.id}`,
-        createdAt: w.createdAt.toISOString(),
+        createdAt: w.updatedAt.toISOString(),
       });
     }
 

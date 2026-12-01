@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { db } from "@/lib/db";
-import { decideRegistration, getSessionState } from "@/lib/activities";
+import { decideRegistration, getSessionState, sessionDisplayName } from "@/lib/activities";
 import { jsonErr, jsonOk, requireMobileUser } from "@/lib/mobile-auth";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,7 @@ export async function GET(
     where: { id },
     include: {
       term: { select: { id: true, name: true } },
+      program: { select: { id: true, name: true, icon: true } },
       sessions: {
         orderBy: [{ order: "asc" }, { startsAt: "asc" }],
         include: {
@@ -36,22 +37,28 @@ export async function GET(
   }
 
   const now = new Date();
-  const hasAnyConfirmed = activity.sessions.some((s) =>
+  const activeSessions = activity.sessions.filter((s) => s.status !== "CANCELLED");
+  const hasAnyConfirmed = activeSessions.some((s) =>
     s.registrations.some((r) => r.status === "REGISTERED")
   );
 
   return jsonOk({
+    serverTime: now.toISOString(),
     activity: {
       id: activity.id,
       title: activity.title,
+      teaser: activity.teaser,
       type: activity.type,
+      level: activity.level,
       description: activity.description,
       presenter: activity.presenter,
       image: activity.image,
       termName: activity.term?.name ?? null,
+      programName: activity.program?.name ?? null,
+      programIcon: activity.program?.icon ?? null,
       whatsappUrl: hasAnyConfirmed ? activity.whatsappUrl : null,
       telegramUrl: hasAnyConfirmed ? activity.telegramUrl : null,
-      sessions: activity.sessions.map((s) => {
+      sessions: activeSessions.map((s) => {
         const myReg = s.registrations.find((r) => r.status !== "CANCELLED") ?? null;
         const decision = decideRegistration(
           { session: s, registeredCount: s._count.registrations, seats: s.seats },
@@ -62,9 +69,14 @@ export async function GET(
           id: s.id,
           order: s.order,
           title: s.title,
+          label: sessionDisplayName(s, activity.type),
           description: s.description,
+          image: s.image,
           startsAt: s.startsAt.toISOString(),
           endsAt: s.endsAt?.toISOString() ?? null,
+          registrationOpensAt: s.registrationOpensAt?.toISOString() ?? null,
+          registrationClosesAt: s.registrationClosesAt?.toISOString() ?? null,
+          registrationOpen: s.registrationOpen,
           location: s.location,
           presenter: s.presenter || activity.presenter,
           materialUrl: isConfirmed ? s.materialUrl : null,
@@ -78,6 +90,7 @@ export async function GET(
           state: getSessionState(s, now),
           checkinOpen: s.checkinOpen,
           canRegister: decision.open,
+          decisionReason: decision.reason ?? null,
           registerMessage: decision.open ? null : decision.message,
           myRegistrationId: myReg?.id ?? null,
           myRegistrationStatus: myReg?.status ?? null,
